@@ -3,29 +3,37 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Paraways | Paraguay Residency: temporary residency, cédula, RUC and banking</title>
-    <meta name="description" content="Temporary residency in Paraguay handled from start to finish: cédula, RUC and bank account. Clear requirements, a written quote, and a legal team in Asunción by your side. Reply within 48 hours." />
+    <title>Paraways | Residency in Paraguay, cédula, RUC and bank account</title>
+    <meta name="description" content="Temporary residency in Paraguay handled from start to finish: cédula, RUC and bank account. Clear requirements, a written quote and a legal team in Asunción by your side. We reply within 48 hours." />
     <link rel="canonical" href="https://paraways.com/en/" />
     <link rel="alternate" hreflang="es" href="https://paraways.com/" />
     <link rel="alternate" hreflang="pt" href="https://paraways.com/pt/" />
     <link rel="alternate" hreflang="en" href="https://paraways.com/en/" />
     <link rel="alternate" hreflang="fr" href="https://paraways.com/fr/" />
     <link rel="alternate" hreflang="x-default" href="https://paraways.com/" />
-    <link rel="icon" type="image/svg+xml" href="/assets/paraways-mark.svg" />
-    <link rel="alternate" type="application/rss+xml" title="Observatorio Paraways" href="/observatorio/feed.xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/assets/icono.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/icono-180.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#F2EDE0" />
+    <link rel="alternate" type="application/rss+xml" title="Paraways Observatory" href="/observatorio/feed.xml" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Paraways" />
     <meta property="og:title" content="Paraways | Your residency in Paraguay, handled from start to finish" />
-    <meta property="og:description" content="Temporary residency, cédula, RUC and bank account. Clear requirements, a written quote, and a legal team in Asunción. Reply within 48 hours." />
+    <meta property="og:description" content="Temporary residency, cédula, RUC and bank account. Clear requirements, a written quote and a legal team in Asunción. We reply within 48 hours." />
     <meta property="og:url" content="https://paraways.com/en/" />
-    <meta property="og:image" content="https://paraways.com/assets/og-en.png" />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://paraways.com/assets/og-en.png?v=2" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Paraways: your residency in Paraguay, handled from start to finish." />
+    <meta property="og:locale" content="en_GB" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+    <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/newsreader-italica.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/styles.css" />
-    <noscript><style>.reveal, .hero .line span { opacity: 1; transform: none; filter: none; } .umbral .umbral-bar i { width: var(--w); } h1 em::after, h2 em::after { transform: scaleX(1); } .glifo { display: none; }</style></noscript>
+    <link rel="stylesheet" href="/impresion.css" media="print" />
+    <noscript><style>.reveal, .hero .line span { opacity: 1; transform: none; filter: none; } .umbral .umbral-bar i { width: var(--w); } h1 em, h2 em { text-decoration-color: var(--gold); text-underline-offset: 0.15em; } .glifo { display: none; }</style></noscript>
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script defer src="/_vercel/insights/script.js"></script>
     <script type="application/ld+json">
@@ -35,12 +43,12 @@
       "name": "Paraways",
       "url": "https://paraways.com/en/",
       "logo": "https://paraways.com/assets/paraways-mark.svg",
-      "description": "Temporary residency in Paraguay, cédula (national ID), RUC tax registration and bank account assistance, with a legal team in Asunción. Service in English.",
+      "description": "Temporary residency in Paraguay, cédula (national ID card), RUC and assistance with opening a bank account, with a legal team in Asunción.",
       "email": "ricardo@paraways.com",
       "telephone": "+595993474309",
       "address": { "@type": "PostalAddress", "addressLocality": "Asunción", "addressCountry": "PY" },
       "areaServed": { "@type": "Country", "name": "Paraguay" },
-      "serviceType": ["Temporary residency", "Residency by investment", "ID card (cédula)", "RUC tax registration", "Bank account opening"],
+      "serviceType": ["Temporary residency", "Residency by investment", "Cédula (national ID card)", "RUC", "Bank account opening"],
       "availableLanguage": ["es", "pt", "en", "fr"],
       "sameAs": ["https://wa.me/595993474309"]
     }
@@ -53,63 +61,107 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "How long does temporary residency in Paraguay take?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Processing times are set by the public agencies and vary by route and nationality. In your initial assessment you receive an estimated timeline for your case, in writing, and we notify you at every step of the file." }
+          "name": "How long does residency take?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Processing times are set by the public authorities and vary by route and nationality, which is why we do not publish timescales we do not control. What you do receive is an estimated timeline for your case, in writing, in the free assessment, and an update at every step."
+          }
         },
         {
           "@type": "Question",
-          "name": "Which documents do I need for residency?",
-          "acceptedAnswer": { "@type": "Answer", "text": "A valid passport or national ID, birth certificate, a recently issued criminal record certificate from the country where you lived over the last 5 years, and civil status certificate where applicable — all apostilled. Brazilian documents in Portuguese: no translation needed before Migraciones. We confirm the exact list for your case in the first consultation, free of charge." }
+          "name": "Which documents do I need?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A valid passport, a birth certificate, a recent criminal record certificate from the country where you have lived for the last three years (under the general rules) and a civil status certificate, where applicable. All except the passport must be apostilled. Migraciones accepts Brazilian documents in Portuguese without translation. We give you the exact list for your case in the free assessment."
+          }
         },
         {
           "@type": "Question",
-          "name": "How many times do I have to travel to Paraguay?",
-          "acceptedAnswer": { "@type": "Answer", "text": "The filing before Migraciones is done in person, so at least one trip is required. We coordinate the agenda so a single short trip is enough: local clearances, filing and biometrics on consecutive days. Preparation is remote and follow-up can continue under a power of attorney." }
+          "name": "How many times do I have to travel?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The filing with Migraciones is done in person, so at least one trip is required. We coordinate the schedule so that a single short trip is enough: local police certificates, filing and biometrics on consecutive days. Afterwards, if you have already returned home, we continue on your behalf under a power of attorney signed by you."
+          }
         },
         {
           "@type": "Question",
           "name": "How much does it cost in total?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Every case is quoted privately. Before you commit, you receive a single all-inclusive quote in writing: it covers professional fees, government fees, notary costs and every filing. Only apostilles in your home country and translations, where needed, are separate. No surprise costs." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Every case is quoted privately: write to us on WhatsApp and, before we start, you receive a single fixed quote in writing. It includes government fees, notarial costs and our work on the services you choose. Only apostilles in your home country and translations, where needed, are not included."
+          }
         },
         {
           "@type": "Question",
-          "name": "When do I receive the Paraguayan cédula?",
-          "acceptedAnswer": { "@type": "Answer", "text": "The cédula is issued by Identificaciones once residency is granted, but enrolment (photo, biometrics and signatures) can be completed during the same stay. Paraways handles collection and delivery, with no need to come back." }
+          "name": "When do I receive the cédula?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The cédula is issued by Identificaciones once residency is granted, but enrolment (photo, biometrics and signatures) can be completed during the same stay. We handle collection and delivery, so you do not need to come back."
+          }
         },
         {
           "@type": "Question",
-          "name": "Can you guarantee my residency or bank account will be approved?",
-          "acceptedAnswer": { "@type": "Answer", "text": "The final decision rests with Migraciones and with each bank; no one can guarantee it. What we do control: filing complete, correct cases — which is what prevents rejections and delays in practice." }
+          "name": "Can you guarantee approval?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The final decision rests with Migraciones and with each bank; no one can guarantee it. What we do control is how your file goes in: complete and correct, which in practice is what reduces refusals and delays."
+          }
         },
         {
           "@type": "Question",
           "name": "Why do banks turn foreigners away?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Almost always for one of three reasons. The most frequent: undocumented source of funds — that file is built before you walk into the bank. The second: asking for a personal account without a Paraguayan cédula, close to impossible in practice. The third: a freshly issued cédula takes a few days to appear in the banks' systems, so the interview is scheduled once the bank can see it. The final decision belongs to each bank; what can be controlled is arriving with everything they will ask for." }
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Almost always for one of three reasons, and all three can be addressed. The first, and the most common, is failing to document the source of funds: the bank wants to see where your money and your wealth come from. That file (tax returns, bank statements, deeds, contracts) is prepared before the interview. The second is applying for a personal account without a Paraguayan cédula: in practice, opening one without it is almost impossible. The third surprises many people: a newly issued cédula takes a few days to appear in the banks’ systems, so we schedule the interview once it shows up there. We prepare the file with you, choose the bank and branch to match your profile, and go with you. The final decision rests with each bank."
+          }
         },
         {
           "@type": "Question",
-          "name": "Does Paraguayan residency mean I stop paying taxes in my home country?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Not automatically. Migration residency and tax residency are two different things: Paraguay does not tax its residents' foreign-source income, but your home country only stops taxing you if you exit its system properly — something to plan with a tax adviser there. Be wary of anyone promising zero taxes on the strength of a residency card alone." }
+          "name": "Does residency mean I stop paying tax in my home country?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not automatically, and be wary of anyone who says otherwise. Paraguay does not tax your foreign-source income, such as a pension or rent received abroad; it does tax what you earn working from here, even if your client is abroad. Your home country, for its part, stops treating you as a tax resident only if you leave its system properly, and that is something to plan with a tax adviser there. We handle the Paraguayan side and tell you what does not depend on Paraguay."
+          }
         },
         {
           "@type": "Question",
-          "name": "Is Paraguay's residency by investment direct?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes: the Investor Pass (Res. MIC 0283/2026) grants permanent residency without a prior temporary stage, with a 10-year cédula. Categories: productive from USD 70,000 (business plan and five formal jobs), tourism from 150,000, real estate and financial instruments from 200,000. Eligibility and granting are decided by SUACE and Migraciones." }
+          "name": "Does the RUC make me a tax resident?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No: these are three different things. Migration residency is granted by Migraciones. The RUC is your registration as a taxpayer with the DNIT: an entry in a register, with returns to file even if you have invoiced nothing. Tax residence is evidenced by a certificate issued by the DNIT and valid for one year (RG 65/2020). Under Paraguayan law, a tax resident is an individual who holds permanent residency (Decree 3181/2019). The certificate also requires a valid cédula and an official record of your entries and exits. How your country treats it depends on its own rules and on the treaty it has with Paraguay, if there is one."
+          }
         },
         {
           "@type": "Question",
-          "name": "Is family included in residency by investment?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes: spouse and minor children are included under a single investment. The status is kept with one day of presence in the country every three years." }
+          "name": "Is residency by investment really direct?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes: the Investor Pass (Res. MIC 0283/2026) leads to permanent residency without the temporary stage, with a 10-year cédula. The investment must be completed or verifiably under way, and it is monitored afterwards. SUACE certifies the investment and Migraciones decides on residency; we prepare the complete file. You keep permanent residency as long as you do not spend more than three consecutive years outside the country: in practice, one trip every three years."
+          }
         },
         {
           "@type": "Question",
-          "name": "What if I don't want to invest?",
-          "acceptedAnswer": { "@type": "Answer", "text": "The classic route remains intact: temporary residency for two years, no investment required, converting to permanent once the requirements are met. It is the most used route." }
+          "name": "Can my family live with me in Paraguay?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The law recognises family reunification with your spouse and your unmarried minor children (Law 6984/2022, art. 10). Under the Investor Pass each family member has their own file, and Migraciones determines their category: we set this out in writing before you invest."
+          }
         },
         {
           "@type": "Question",
-          "name": "Can I handle the residency process myself, without a lawyer?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Yes — the law does not require you to hire anyone, and some steps only you can do, such as apostilles and criminal records in your home country. A lawyer adds the right choice of route, a file that enters correctly the first time, representation at every office and follow-up to the end." }
+          "name": "What if I don’t want to invest?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The classic route remains open: temporary residency for two years, with no investment, and then permanent residency. Since July 2026, that second step has required proof of solvency through actual income and activity (Res. DNM 407/2026). That is why we plan it from the start, along with the calendar of your stays in the country. It is the most widely used route, and we assess it the same way: free of charge and in writing."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I handle the process myself, without a lawyer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes: the law does not require you to hire anyone, and some parts are done in your own country, such as the apostilles and the criminal record certificate. What you hire us for is the choice of route, a well-presented file and someone who answers for it to the end. We tell you from the start what you can do yourself and what is worth leaving to us."
+          }
         }
       ]
     }
@@ -124,7 +176,7 @@
         <nav class="top-nav" aria-label="Main navigation">
           <a class="brand" href="#inicio"><svg class="brand-mark" viewBox="0 0 120 120" aria-hidden="true"><g stroke="#6B1018" stroke-width="2.6" stroke-linecap="round"><line x1="60" y1="24" x2="60" y2="49"/><line x1="60" y1="71" x2="60" y2="96"/><line x1="24" y1="60" x2="49" y2="60"/><line x1="71" y1="60" x2="96" y2="60"/><line x1="34.5" y1="34.5" x2="52.2" y2="52.2"/><line x1="67.8" y1="67.8" x2="85.5" y2="85.5"/><line x1="85.5" y1="34.5" x2="67.8" y2="52.2"/><line x1="52.2" y1="67.8" x2="34.5" y2="85.5"/></g><circle cx="60" cy="60" r="5" fill="none" stroke="#B8935A" stroke-width="2"/></svg>paraways</a>
           <div class="nav-links"><a href="#services">Services</a><a href="#investment">Investment</a><a href="/en/le-petit-trianon/">Le Petit Trianon</a><a href="#requirements">Requirements</a><a href="#process">Process</a><a href="#faq">Questions</a><a href="/observatorio/">Observatory</a><a href="#consulta">Contact</a></div>
-          <div class="langs" aria-label="Service languages"><a href="/">ES</a><a href="/pt/">PT</a><b>EN</b><a href="/fr/">FR</a></div>
+          <div class="langs" aria-label="Languages we work in"><a href="/">ES</a><a href="/pt/">PT</a><b>EN</b><a href="/fr/">FR</a></div>
         </nav>
         <div class="hero-copy">
           <p class="eyebrow line-up">RESIDENCY IN PARAGUAY · ASUNCIÓN</p>
@@ -132,21 +184,36 @@
             <span class="line"><span>Your residency in Paraguay,</span></span>
             <span class="line"><span><em>handled from start to finish.</em></span></span>
           </h1>
-          <p class="lead line-up">Temporary residency, cédula, RUC and bank account. We tell you exactly which documents you need and how the process works, in writing — and we stand next to you at every government office, in your language.</p>
+          <p class="lead line-up">Temporary residency, cédula (identity card), RUC and bank account. We tell you in writing which documents you need and how the process works, and we are with you at every office, in English.</p>
           <div class="hero-actions line-up">
-            <a class="cta" href="https://wa.me/595993474309?text=Hello%2C%20I%20would%20like%20an%20assessment%20of%20my%20residency%20case." target="_blank" rel="noopener" data-hero-cta data-wa-from="hero-en">Free assessment on WhatsApp <span class="arw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-            <a class="quiet-link" href="#services">See the services <span class="arw down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+            <a class="cta" href="https://wa.me/595993474309?text=Hello%2C%20I%20would%20like%20an%20assessment%20of%20my%20residency%20case." target="_blank" rel="noopener" data-hero-cta data-wa-from="hero">Free assessment on WhatsApp <span class="arw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+            <a class="quiet-link" href="#services">See our services <span class="arw down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
           </div>
-          <div class="regla line-up" aria-hidden="true"><span class="regla-lectura">25°16′S · 57°38′W — ASU&nbsp;</span></div>
+          <div class="regla line-up" aria-hidden="true"><span class="regla-lectura">25°16′S · 57°38′W · ASU&nbsp;</span></div>
         </div>
         <div class="stat-row reveal">
-          <div><strong>48h</strong><small>reply with an assessment of your case</small></div>
-          <div><strong>1 trip</strong><small>is enough, with a coordinated agenda</small></div>
-          <div><strong>100%</strong><small>handled by a licensed attorney</small></div>
+          <div><strong>48 h</strong><small>for an assessment of your case</small></div>
+          <div><strong>1 trip</strong><small>is enough, with a coordinated schedule</small></div>
+          <div><strong>100%</strong><small>of the legal work, by a licensed lawyer</small></div>
           <div class="stat-langs"><strong>ES · PT · EN · FR</strong><small>direct contact, no middlemen</small></div>
         </div>
       </div>
-      <div class="thread-field" aria-hidden="true"><div class="thread-core"></div></div>
+      <div class="carta" aria-hidden="true">
+        <img src="/assets/carta-papel.svg" width="1480" height="1480" alt="" decoding="async" />
+        <svg viewBox="-740 -740 1480 1480">
+          <circle class="c-pulso" r="26" />
+          <text class="c-ciudad" x="-40" y="18" text-anchor="end">Asunción</text>
+          <text class="c-dato" x="-40" y="46" text-anchor="end">25°16′S · 57°38′W</text>
+          <circle class="c-punto" cx="30.9" cy="4.4" r="3.6" />
+          <text class="c-lugar" x="44" y="12">San Bernardino</text>
+          <text class="c-agua" transform="translate(30 -128) rotate(-84)">Paraguay River</text>
+          <text class="c-agua" transform="translate(300 40) rotate(98)">Paraná River</text>
+          <text class="c-agua" transform="translate(-318 -192) rotate(34)">Pilcomayo River</text>
+          <text class="c-pais" x="-372" y="206">ARGENTINA</text>
+          <text class="c-pais c-norte" x="-210" y="-622">BOLIVIA</text>
+          <text class="c-pais" x="104" y="-392">BRAZIL</text>
+        </svg>
+      </div>
     </header>
 
     <main>
@@ -154,102 +221,103 @@
         <div class="wrap">
           <span class="marginalia" aria-hidden="true">I</span>
           <p class="eyebrow">SERVICES</p>
-          <h2 class="reveal">Everything you need<br />to <em>settle in and operate.</em></h2>
-          <p class="section-lead reveal">The scope of each service, clear from the start. Fees and an estimated timeline for your case: in writing, in your private assessment.</p>
+          <h2 class="reveal">Everything you need<br />to <em>settle in and do business.</em></h2>
+          <p class="section-lead reveal">Four services, available together or separately, with the scope of each clear from the start.</p>
           <div class="service-grid">
             <article class="reveal">
               <div class="svc-head"><svg class="glifo" viewBox="0 0 120 120" data-fase="1" aria-hidden="true"></svg><span class="code">01</span></div>
               <h3>Temporary residency</h3>
-              <p>The right route for your nationality and your goal — defined in your assessment, in writing.</p>
+              <p>The right route for your nationality and your goal, set out in writing in your assessment.</p>
               <ul class="inc">
                 <li>Full review of your documents before you travel</li>
-                <li>Local and INTERPOL clearances arranged on arrival</li>
-                <li>Filing before Migraciones, with you at the office</li>
-                <li>Case tracking until your card is issued</li>
+                <li>Local police and Interpol certificates, arranged with you</li>
+                <li>Filing with Migraciones, the immigration authority: we go with you</li>
+                <li>Follow-up on your file until your residence card is issued</li>
               </ul>
             </article>
             <article class="reveal delay-1">
               <div class="svc-head"><svg class="glifo" viewBox="0 0 120 120" data-fase="2" aria-hidden="true"></svg><span class="code">02</span></div>
-              <h3>Cédula — national ID</h3>
-              <p>Your Paraguayan ID, as soon as residency is granted.</p>
+              <h3>Cédula (identity card)</h3>
+              <p>Your Paraguayan ID, once residency is granted.</p>
               <ul class="inc">
-                <li>Appointment booked at Identificaciones</li>
-                <li>Enrolment possible during your same stay</li>
-                <li>Delivery notified and coordinated</li>
+                <li>Appointment at Identificaciones, the office that issues the cédula</li>
+                <li>Enrolment possible during the same stay</li>
+                <li>Delivery arranged, with notice to you</li>
               </ul>
             </article>
             <article class="reveal delay-1">
               <div class="svc-head"><svg class="glifo" viewBox="0 0 120 120" data-fase="3" aria-hidden="true"></svg><span class="code">03</span></div>
               <h3>RUC and tax registration</h3>
-              <p>Your tax identity, ready to invoice.</p>
+              <p>Your registration as a taxpayer, so that you can issue invoices.</p>
               <ul class="inc">
-                <li>Registration with the DNIT — Paraguay's tax authority</li>
-                <li>Marángatu access credentials</li>
+                <li>Registration with the DNIT, the tax authority</li>
+                <li>Access credentials for Marangatu, its online portal</li>
                 <li>Electronic invoicing enabled</li>
               </ul>
             </article>
             <article class="reveal delay-2">
               <div class="svc-head"><svg class="glifo" viewBox="0 0 120 120" data-fase="4" aria-hidden="true"></svg><span class="code">04</span></div>
               <h3>Bank account</h3>
-              <p>Full assistance with the opening. Final approval rests with each bank — we tell you that upfront. The personal account opens once your cédula is in hand: we schedule the interview for that moment.</p>
+              <p>Full assistance with opening your account. A personal account is opened once you have your cédula, and we time the interview accordingly. Final approval rests with each bank, and we say so up front.</p>
               <ul class="inc">
-                <li>KYC file prepared and reviewed</li>
+                <li>Source-of-funds file (KYC), prepared and reviewed</li>
                 <li>Bank chosen to match your profile</li>
-                <li>By your side at the opening interview</li>
+                <li>By your side at the account-opening interview</li>
               </ul>
             </article>
           </div>
-          <p class="grid-note reveal">Fees and estimated timeline: in writing, in your private assessment. One fixed, all-inclusive amount that already covers government fees, notary costs and every filing — only apostilles and translations, where needed, remain on your end: they happen in your home country, and we tell you exactly which ones.</p>
+          <p class="grid-note reveal">Fees and estimated timeline: in writing, in your free assessment. One fixed amount that already includes government fees, notarial costs and our work on the services you choose. Only apostilles and translations, where needed, are at your own expense.</p>
         </div>
       </section>
 
-      <section id="investment" class="statement section" style="background:var(--paper)">
+      <section id="investment" class="statement papel section">
         <div class="wrap">
           <span class="marginalia" aria-hidden="true">II</span>
-          <p class="eyebrow">RESIDENCY BY INVESTMENT · RES. MIC 0283/2026</p>
-          <h2 class="reveal">The Investor Pass:<br />permanent, <em>directly.</em></h2>
-          <p class="section-lead reveal">Since April 2026, Paraguay grants permanent residency without the temporary stage: a 10-year cédula, family included under a single investment, and one day of presence every three years to keep the status. Eligibility and granting are decided by the authorities (SUACE and Migraciones) — our job is making sure your file arrives impeccable.</p>
+          <p class="eyebrow">RESIDENCY BY INVESTMENT<i class="sep"> · </i>RES.&nbsp;MIC&nbsp;0283/2026</p>
+          <h2 class="reveal">The Investor Pass:<br />direct <em>permanent residency.</em></h2>
+          <p class="section-lead reveal">Four ways to invest that lead to permanent residency without the temporary stage, with a 10-year cédula. SUACE, part of the Ministry of Industry and Commerce, certifies the investment and Migraciones decides on residency. Our job is to make sure your file arrives in impeccable order.</p>
           <div class="ip-grid">
-            <article class="ip-card destacada reveal">
-              <span class="ip-chip">Lowest threshold</span>
-              <h3>Productive</h3>
-              <div class="ip-monto"><small>Investment from</small>USD 70,000</div>
-              <p>Business plan and five formal jobs — in a new company, or by acquiring a stake in an existing one.</p>
+            <article class="ip-card reveal">
+              <span class="ip-chip">Business</span>
+              <h3>Productive business</h3>
+              <div class="ip-monto"><small>Investment from</small>USD 70,000</div>
+              <p>A business plan and five formal jobs, in a new company or in an established one in which you buy a stake.</p>
             </article>
             <article class="ip-card reveal delay-1">
-              <span class="ip-chip">Tourism</span>
+              <span class="ip-chip">Project</span>
               <h3>Tourism</h3>
-              <div class="ip-monto"><small>Investment from</small>USD 150,000</div>
+              <div class="ip-monto"><small>Investment from</small>USD 150,000</div>
               <p>A tourism-related project, with an approved business plan.</p>
             </article>
-            <article class="ip-card reveal delay-1">
-              <span class="ip-chip">Real estate</span>
+            <article class="ip-card destacada reveal delay-1">
+              <span class="ip-chip">Property</span>
               <h3>Real estate</h3>
-              <div class="ip-monto"><small>Investment from</small>USD 200,000</div>
-              <p>For rental, appreciation or productive use — exclusively personal use is excluded.</p>
-              <a class="quiet-link lpt-ip-link" href="/en/le-petit-trianon/">Le Petit Trianon: your plot and the construction of your house, under the Investor&nbsp;Pass <span class="arw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+              <div class="ip-monto"><small>Investment from</small>USD 200,000</div>
+              <p>For rental, capital appreciation or commercial operation. The regulation excludes personal or family use.</p>
+              <a class="quiet-link lpt-ip-link" href="/en/le-petit-trianon/">Le Petit Trianon, <span class="junto">in San&nbsp;Bernardino <span class="arw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></a>
             </article>
             <article class="ip-card reveal delay-2">
               <span class="ip-chip">Portfolio</span>
               <h3>Financial instruments</h3>
-              <div class="ip-monto"><small>Investment from</small>USD 200,000</div>
-              <p>Minimum two-year holding, with annual reporting on the investment.</p>
+              <div class="ip-monto"><small>Investment from</small>USD 200,000</div>
+              <p>Minimum holding period of two years, with annual reporting on the investment.</p>
             </article>
           </div>
-          <p class="ip-common reveal"><span>Permanent from day one</span><span>10-year cédula</span><span>Family included</span><span>1 day every 3 years</span></p>
-          <figure class="umbral reveal" aria-label="The threshold rule: legal minimum investment in Greece, Portugal and Paraguay, in proportion">
-            <p class="umbral-kicker">The threshold rule · legal minimum investment</p>
+          <p class="ip-common reveal"><span>Direct permanent residency</span><span>10-year cédula</span><span>Family, by separate application</span><span>Presence: 1&nbsp;day every 3&nbsp;years</span></p>
+          <figure class="umbral reveal" aria-label="Thresholds to scale: legal minimum investment by category in Greece, Portugal and Paraguay">
+            <p class="umbral-kicker">Thresholds to scale · legal minimum investment, by category</p>
             <ol class="umbral-list">
-              <li style="--w:100%"><span class="umbral-pais">Greece</span><span class="umbral-bar"><i></i></span><span class="umbral-val">€800,000</span></li>
-              <li style="--w:62.5%"><span class="umbral-pais">Portugal</span><span class="umbral-bar"><i></i></span><span class="umbral-val">€500,000</span></li>
-              <li class="py" style="--w:8.75%"><span class="umbral-pais">Paraguay</span><span class="umbral-bar"><i></i></span><span class="umbral-val">USD 70,000</span><small class="umbral-nota">legal threshold — Res. MIC 0283/2026</small></li>
+              <li style="--w:100%"><span class="umbral-pais">Greece<small>Real estate, prime areas</small></span><span class="umbral-bar"><i></i></span><span class="umbral-val">€800,000</span></li>
+              <li style="--w:62.5%"><span class="umbral-pais">Portugal<small>Investment funds</small></span><span class="umbral-bar"><i></i></span><span class="umbral-val">€500,000</span></li>
+              <li style="--w:50%"><span class="umbral-pais">Greece<small>Real estate, rest of the country</small></span><span class="umbral-bar"><i></i></span><span class="umbral-val">€400,000</span></li>
+              <li class="py" style="--w:25%"><span class="umbral-pais">Paraguay<small>Real estate</small></span><span class="umbral-bar"><i></i></span><span class="umbral-val">USD 200,000</span></li>
+              <li class="py" style="--w:8.75%"><span class="umbral-pais">Paraguay<small>Productive business</small></span><span class="umbral-bar"><i></i></span><span class="umbral-val">USD 70,000</span></li>
             </ol>
-            <figcaption class="umbral-foot">European programme figures as of August 2026, with sources in the Observatory. Bars proportional to each programme's nominal amount.</figcaption>
+            <figcaption class="umbral-foot">Legal thresholds verified in December 2026; bars proportional to the nominal amount. Paraguay: Res.&nbsp;MIC&nbsp;0283/2026. Greece: Law&nbsp;5100/2024, with a €250,000 tier for conversion or restoration. Portugal: no real-estate route, and €250,000 for cultural heritage.</figcaption>
           </figure>
-          <p class="ip-compare reveal">For perspective: Portugal asks for <b>€500,000</b> in investment funds; Greece, <b>€800,000</b> in its prime areas. Paraguay: <b>from USD 70,000</b> — the lowest entry threshold among the relevant jurisdictions, with permanent residency from day one.</p>
           <div class="ip-actions reveal">
-            <a class="cta" href="https://wa.me/595993474309?text=Hello%2C%20I%20would%20like%20to%20assess%20my%20residency-by-investment%20case." target="_blank" rel="noopener" data-wa-from="inversion-en">Assess my investment case <span class="arw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-            <span class="ip-brief"><a class="quiet-link" href="https://wa.me/595993474309?text=Hello%2C%20I%20would%20like%20to%20receive%20Private%20Briefing%20No.%2001%20%E2%80%94%20Paraguay%2C%20on%20its%20merits." target="_blank" rel="noopener" data-wa-from="briefing-en">Request Private Briefing No. 01 <span class="arw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><small>Three pages on Paraguay, with sources.</small></span>
+            <a class="cta" href="https://wa.me/595993474309?text=Hello%2C%20I%20would%20like%20my%20case%20assessed%20for%20residency%20by%20investment." target="_blank" rel="noopener" data-wa-from="inversion">Assess my case as an investor <span class="arw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+            <span class="ip-brief"><a class="quiet-link" href="https://wa.me/595993474309?text=Hello%2C%20I%20would%20like%20to%20receive%20Private%20Briefing%20No.%2001%3A%20Paraguay%2C%20on%20its%20merits." target="_blank" rel="noopener" data-wa-from="briefing">Request Private Briefing No.&nbsp;01 <span class="arw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a><small>Three pages on Paraguay, with sources.</small></span>
           </div>
         </div>
       </section>
@@ -257,13 +325,13 @@
       <section id="trianon" class="lpt-band section" aria-labelledby="trianon-title">
         <div class="wrap">
           <figure class="lpt-band__figure reveal">
-            <a href="/en/le-petit-trianon/" aria-label="View Le Petit Trianon"><img src="/assets/trianon-foto-casa.jpg" srcset="/assets/trianon-foto-casa-800.jpg 800w, /assets/trianon-foto-casa.jpg 1920w" sizes="(max-width: 900px) calc(88vw - 22px), 560px" width="1920" height="1088" loading="lazy" decoding="async" alt="The house at Le Petit Trianon: single-storey, with sand-coloured walls, lanterns on the facade and a wooden door, facing a lawn with flower beds and tall trees." /></a>
-            <figcaption>PHOTO OF THE PROPERTY · THE&nbsp;HOUSE&nbsp;ON&nbsp;PLOT&nbsp;1</figcaption>
+            <a href="/en/le-petit-trianon/" aria-label="View Le Petit Trianon"><picture><source type="image/avif" srcset="/assets/trianon-foto-casa-800.avif 800w, /assets/trianon-foto-casa-1280.avif 1280w, /assets/trianon-foto-casa.avif 1920w" sizes="(max-width: 900px) calc(88vw - 22px), 560px" /><img src="/assets/trianon-foto-casa.jpg" srcset="/assets/trianon-foto-casa-800.jpg 800w, /assets/trianon-foto-casa.jpg 1920w" sizes="(max-width: 900px) calc(88vw - 22px), 560px" width="1920" height="1088" loading="lazy" decoding="async" alt="The house at Le Petit Trianon: single-storey, with sand-coloured walls, lanterns on the facade and a wooden door, facing a lawn with flower beds and tall trees." /></picture></a>
+            <figcaption>PHOTO OF THE PROPERTY · THE HOUSE ON PLOT 1</figcaption>
           </figure>
           <div class="lpt-band__copy reveal delay-1">
             <p class="eyebrow">LE PETIT TRIANON · SAN BERNARDINO</p>
-            <h2 id="trianon-title">Your plot and your house in San&nbsp;Bernardino,<br /><em>under the Investor Pass.</em></h2>
-            <p class="lpt-band__lead">Seven plots on a site with an entrance gate, a house, a pool with jacuzzi and gardens. A real-estate investment from USD&nbsp;200,000 (the plot and the construction of your house), permanent residency and every formality, all in one offer.</p>
+            <h2 id="trianon-title">A house and six plots in San&nbsp;Bernardino, <em>for the Investor&nbsp;Pass.</em></h2>
+            <p class="lpt-band__lead">On plot&nbsp;1, the house with its pool and jacuzzi; the other six are land on which you can build. The house, or a plot and the building work on it, can be submitted under the Investor&nbsp;Pass as an investment of USD 200,000 or more, for rental, capital appreciation or commercial operation.</p>
             <div class="ip-actions">
               <a class="cta" href="/en/le-petit-trianon/">View Le Petit Trianon <span class="arw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
             </div>
@@ -276,15 +344,15 @@
           <span class="marginalia" aria-hidden="true">III</span>
           <div class="arrival-intro reveal">
             <p class="eyebrow">REQUIREMENTS</p>
-            <h2>The documents you will need, <em>no runaround.</em></h2>
-            <p>Four documents, apostilled in your home country. If you are Brazilian: for the filing before Migraciones, your Portuguese-language documents are accepted without translation. We confirm the exact list for your case in the first consultation, free of charge.</p>
+            <h2>The documents you will need, <em>one by one.</em></h2>
+            <p>Four documents; all except the passport must be apostilled. We arrange the Paraguayan certificates, from the National Police and Interpol, here with you. If you are Brazilian, Migraciones accepts your documents in Portuguese without translation. We give you the exact list for your case in the free assessment.</p>
           </div>
           <div class="arrival-card reveal delay-1">
             <p class="card-kicker">BASIC CHECKLIST</p>
             <ol>
               <li><span>01</span><strong>Passport or national ID</strong><small>Valid. No apostille needed.</small></li>
               <li><span>02</span><strong>Birth certificate</strong><small>Apostilled in your country.</small></li>
-              <li><span>03</span><strong>Criminal record certificate</strong><small>From the country (or countries) where you lived over the last 5 years. Recently issued, apostilled.</small></li>
+              <li><span>03</span><strong>Criminal record certificate</strong><small>From the country where you have lived for the last three years, under the general rules. Recently issued, apostilled.</small></li>
               <li><span>04</span><strong>Civil status certificate</strong><small>Only where applicable (marriage, divorce). Apostilled.</small></li>
             </ol>
           </div>
@@ -296,32 +364,34 @@
           <span class="marginalia" aria-hidden="true">IV</span>
           <div>
             <p class="eyebrow">HOW WE WORK</p>
-            <h2 class="reveal">Four steps,<br />with <em>dates and owners.</em></h2>
+            <h2 class="reveal">Four steps, with<br /><em>dates and responsibilities.</em></h2>
             <p class="lead">You know where your file stands without having to ask: we notify you at every step.</p>
           </div>
           <ol class="reveal">
-            <li><b>I</b><div><h3>Free assessment</h3><p>You write to us on WhatsApp with your nationality and your goal. Within 48 hours you receive the viability of your case, the document list and a written quote.</p></div></li>
-            <li><b>II</b><div><h3>Remote preparation</h3><p>We gather your documents with you and guide you through the apostilles in your country. Everything is reviewed before you travel: nobody lands in Asunción with an incomplete file.</p></div></li>
-            <li><b>III</b><div><h3>Filing in Asunción</h3><p>One short trip with a coordinated agenda: your entry duly recorded (keep the slip), local clearances, filing before Migraciones and biometrics. We are with you at every office.</p></div></li>
-            <li><b>IV</b><div><h3>Tracking and delivery</h3><p>We monitor the file until your card is issued and leave your cédula on track — enrolment can be completed during your same stay, and we handle collection and delivery. If you have already flown home, follow-up continues under a power of attorney.</p></div></li>
+            <li><b>I</b><div><h3>Free assessment</h3><p>You write to us on WhatsApp with your nationality and your goal. Within 48&nbsp;hours we tell you in writing whether your case is viable, and send you the list of documents and the quote.</p></div></li>
+            <li><b>II</b><div><h3>Remote preparation</h3><p>We gather your documents with you and guide you through the apostilles in your country. Everything is reviewed before you travel: nobody arrives in Asunción with an incomplete file.</p></div></li>
+            <li><b>III</b><div><h3>Filing in Asunción</h3><p>One short trip with a coordinated schedule: your entry into Paraguay duly recorded (keep the proof), local police certificates, filing with Migraciones and biometrics. We are with you at every office.</p></div></li>
+            <li><b>IV</b><div><h3>Follow-up and delivery</h3><p>We monitor the file until your residence card is issued and get your cédula under way: enrolment can be completed during the same stay, and we handle the delivery. If you have already returned home, we continue on your behalf under a power of attorney signed by you.</p></div></li>
           </ol>
+        </div>
+        <div class="wrap">
           <div class="expediente reveal">
-            <p class="expediente-kicker">This is what your file looks like</p>
+            <p class="expediente-kicker">What your timeline looks like</p>
             <div class="expediente-doc">
               <div class="expediente-head"><span><b>Paraways</b> · File timeline</span><span>Applicant: ____________</span><span>No. ____ / ____</span></div>
               <table>
-                <thead><tr><th>Stage</th><th>Owner</th><th>Deliverable</th><th>Date</th></tr></thead>
+                <thead><tr><th>Stage</th><th>Handled by</th><th>Deliverable</th><th>Date</th></tr></thead>
                 <tbody>
-                  <tr><td class="etapa"><b>I</b>Documents</td><td data-l="Owner">You, with our guidance — reviewed by the team</td><td data-l="Deliverable">Complete, apostilled document set, checked before you travel</td><td class="fecha" data-l="Date">__ / __ / ____</td></tr>
-                  <tr><td class="etapa"><b>II</b>Filing</td><td data-l="Owner">A lawyer from the team, with you at the office</td><td data-l="Deliverable">File lodged with Migraciones, filing receipt in hand</td><td class="fecha" data-l="Date">__ / __ / ____</td></tr>
-                  <tr><td class="etapa"><b>III</b>Cédula</td><td data-l="Owner">Dedicated associate</td><td data-l="Deliverable">Enrolment at Identificaciones and coordinated delivery</td><td class="fecha" data-l="Date">__ / __ / ____</td></tr>
-                  <tr><td class="etapa"><b>IV</b>RUC</td><td data-l="Owner">Accountant from the team</td><td data-l="Deliverable">DNIT registration and Marángatu access credentials</td><td class="fecha" data-l="Date">__ / __ / ____</td></tr>
+                  <tr><td class="etapa"><b>I</b>Documents</td><td data-l="Responsable">You, with our guidance and review</td><td data-l="Entregable">Complete, apostilled document set, checked before you travel</td><td class="fecha" data-l="Fecha">__ / __ / ____</td></tr>
+                  <tr><td class="etapa"><b>II</b>Filing</td><td data-l="Responsable">A lawyer from the firm, with you at the office</td><td data-l="Entregable">File lodged with Migraciones, receipt in hand</td><td class="fecha" data-l="Fecha">__ / __ / ____</td></tr>
+                  <tr><td class="etapa"><b>III</b>Cédula</td><td data-l="Responsable">The firm</td><td data-l="Entregable">Enrolment at Identificaciones, and delivery arranged</td><td class="fecha" data-l="Fecha">__ / __ / ____</td></tr>
+                  <tr><td class="etapa"><b>IV</b>RUC</td><td data-l="Responsable">Accounting</td><td data-l="Entregable">DNIT registration and Marangatu access credentials</td><td class="fecha" data-l="Fecha">__ / __ / ____</td></tr>
                 </tbody>
               </table>
             </div>
-            <p class="expediente-note">Mock-up of the timeline you receive in writing with your assessment. Dates are set around your schedule and each agency's pace — and we notify you at every step.</p>
+            <p class="expediente-note">A sample of the timeline you receive with your assessment. Dates are set around your schedule and each authority’s pace.</p>
           </div>
-          <p class="after-note reveal">And the cédula is not the end: RUC, accounting, annual compliance, a company if your project calls for it — the same team stays with you for what comes next, without starting from zero with anyone.</p>
+          <p class="after-note reveal">And the cédula is not the end: RUC, accounting, annual compliance and, if your project calls for one, a company. The same firm stays with you for what comes next, so you do not have to start from scratch with another.</p>
         </div>
       </section>
 
@@ -329,40 +399,41 @@
         <div class="wrap reveal">
           <span class="marginalia" aria-hidden="true">V</span>
           <p class="eyebrow">THE TEAM</p>
-          <h2>A complete team,<br />a single <em>case file.</em></h2>
-          <p class="statement-note">Your case does not depend on one person: it is carried by a team covering every front of the process, with a single point of contact who keeps you informed at every step.</p>
+          <h2>One point of contact,<br />one <em>file.</em></h2>
+          <p class="statement-note">Each part of the process is handled by a professional in that field. You always deal with the same firm, which coordinates them all.</p>
           <div class="py-map" aria-hidden="true">
-            <svg viewBox="0 0 900 870">
-              <path class="py-borde" d="M 35 324 C 35 324 63 231 70 205 C 77 179 93 81 105 65 C 117 49 171 51 190 48 C 209 45 275 32 295 33 C 315 34 371 47 390 55 C 409 63 472 102 484 115 C 496 128 502 176 505 190 C 508 204 514 248 515 260 C 516 272 508 304 515 310 C 522 316 566 320 580 320 C 594 320 640 314 655 315 C 670 316 716 327 725 335 C 734 343 740 383 745 395 C 750 407 766 446 775 455 C 784 464 825 485 835 490 C 845 495 872 505 872 505 C 872 505 858 546 855 560 C 852 574 843 636 840 650 C 837 664 832 686 828 695 C 824 704 803 730 795 740 C 787 750 758 780 750 790 C 742 800 721 830 710 835 C 699 840 654 842 640 842 C 626 842 584 832 570 830 C 556 828 513 820 500 820 C 487 820 440 825 440 825 C 440 825 468 780 475 770 C 482 760 504 731 510 720 C 516 709 532 671 535 662 C 538 653 537 628 537 628 C 537 628 469 600 450 590 C 431 580 368 541 350 530 C 332 519 287 491 270 480 C 253 469 197 431 180 420 C 163 409 114 380 100 370 C 86 360 35 324 35 324 Z" />
-              <line class="py-lead" x1="531" y1="636" x2="497" y2="684" />
-              <circle class="py-ring" cx="537" cy="628" r="9" />
-              <circle class="py-asu" cx="537" cy="628" r="6" />
-              <text class="py-coord" x="40" y="702">ASUNCIÓN · 25°16′S · 57°38′W</text>
+            <svg viewBox="-470 -602 790 848">
+              <path class="py-agua" d="M-467-311l8 8l0 5l23 16l8 2l5 7l-2 5l5 2l1 8l14 18l7 15l17 13l4 8l20 10l1 6l19 8l2 4l15 8l-1 6l11 14l6 1l9 6l20 2l4 5l22 7l28-1l33 23l6 6l13 6l16 17l27 13l18 13l33 9l10 13l11-5l9 7l11 3l2 3l10 2l18 20M-4 2l3 9l8 7l-2 12l-18 14l3 2l-7 6l1 6l-6 4l2 3l-5 7l4 1l-1 3l-20 12l-3 8l-3-3l4 6l-5 4l0 6l-4 9l2 3l-3 8l5 7l-2 2l1 4l-5 0l-2 11l-3 1l0 4l-5 0l-1 2l3 5l-15 6l1 4l-4 9l-3-2l-2 8l-8 4l0 4l5 5l0 7M312-123l-2 1l-7 9l7 21l-7 14l2 13l-8 20l-5 22l3 11l-17 29l3 22l-5 0l-1 4l5 12l-2 14l-5 4l2 8l-2 9l2 5l-5 24l-8 10l-1 12l-11 3l-6 12l-7 2l-6 6l-2 9l-13-2l-12 5l-4 12l-7 0l-2 6l-4 1l3 8l-2 9l-15 12l-9-5l-4-7l-21-3l-15 9l-1 9l-7 11l-3 0l-13-13l-6-1l-15 6l-12-9l-16 7l-9 0l-15-8l-16 0l-18-8l-29-8l-45 2l-8 4M-41-514l-7 5l3 5l-4 3l3 3l3-1l3 12l7 4l-2 7l3 19l2 1l4-4l5 7l-7 6l7 3l-5 8l6 5l1-2l2 4l-3 6l1 13l-6 10l4 6l-8 17l3 6l-2 7l4 5l-4 7l-2 9l3 5l-6 16l2 19l7 3l6 9l-2 4l2 14l5 10l-11 1l-4 5l13 14l-2 5l4 6l-1 6l7 6l6 1l2 7l13 11l-2 7l5 6l0 17l5 7l11 9l-3 3l1 10l-4 6l5 3l2 8l3 0l0 6l6 3l-3 6l7 8l5 24l-6 14l4 4l-3 8l-5 1l-7 13l3 1l2 8l-8 0l-5 8l-8 5l-9 0l-4 11l-10 7" />
+              <path class="py-borde" d="M-462-305l35-115l1-51l29-44l18-45l161-34l86 0l83 52l2 17l-1 18l3 3l-4 3l3 3l4-1l1 11l8 5l-2 7l3 19l2 1l4-3l5 6l-7 6l7 3l-5 8l9 4l-3 9l2 13l-7 10l5 6l-9 17l3 6l-2 7l4 5l-4 7l-2 9l3 5l-5 17l4 5l9 2l6-3l10-1l5 7l14 1l7 3l16-2l1 2l10 3l12-1l4 3l1-3l5 6l12-8l7 5l-1-3l13-14l10-2l5 11l13 9l19 0l12 4l1-2l9 10l4 18l9 6l0 9l-3 9l2 19l9 22l-2 8l4 7l-3 9l1 14l8 13l3 22l4 4l19 2l20-4l5-5l23-12l18 10l7 8l12 7l-9 10l7 21l-7 14l2 13l-8 20l-5 22l3 11l-17 29l3 22l-5 0l-1 4l5 12l-2 14l-5 4l2 8l-2 9l3 5l-6 24l-8 10l-1 12l-11 3l-5 12l-8 2l-6 6l-1 9l-14-2l-12 5l-4 12l-7 0l-2 6l-4 1l3 8l-2 9l-15 12l-9-5l-4-7l-21-3l-14 9l-2 9l-7 11l-3 0l-13-13l-6-1l-15 6l-12-9l-16 7l-9 0l-15-8l-16 0l-18-8l-29-8l-45 2l-8 4l0-7l-5-5l0-4l8-4l2-8l3 2l4-9l0-4l14-6l-3-5l1-2l5 0l0-4l3-1l2-11l5 0l-1-4l2-2l-5-7l3-8l-2-3l4-9l0-6l6-4l-5-6l3 3l3-8l20-12l1-3l-4-1l5-7l-2-3l6-4l-1-6l7-6l-3-2l18-14l2-12l-8-7l-10-20l-11-9l-10-2l-2-3l-11-3l-9-7l-11 5l-12-14l-31-8l-18-13l-31-16l-12-14l-13-6l-6-6l-33-23l-28 1l-22-7l-5-5l-19-2l-9-6l-6-1l-11-14l1-6l-15-8l-2-4l-19-8l-1-6l-20-10l-4-8l-17-13l-7-15l-14-18l0-8l-6-2l2-5l-5-7l-8-2l-18-14l-5-2l0-5l-3-2z" />
+              <circle class="py-ring" r="11" />
+              <circle class="py-asu" r="7.5" />
+              <text class="py-nombre" x="-58" y="36" text-anchor="end">Asunción</text>
+              <text class="py-coord" x="-58" y="74" text-anchor="end">25°16′S · 57°38′W</text>
             </svg>
           </div>
           <ul class="team">
-            <li><b>Immigration lawyers</b> Licensed in Asunción, in charge of strategy and of every filing before Migraciones and Identificaciones.</li>
-            <li><b>Accountants and tax compliance</b> RUC registration, applicable regime and obligations kept current with the DNIT from day one.</li>
-            <li><b>Case execution and tracking</b> A dedicated associate minds your file at all times and notifies you at every step — without you having to ask.</li>
-            <li><b>Local support network</b> Notaries, translations and filings before public bodies, coordinated from our office in Asunción.</li>
+            <li><b>Immigration law</b> A lawyer licensed in Asunción, in charge of strategy and of every filing with Migraciones and Identificaciones.</li>
+            <li><b>Accounting and tax compliance</b> RUC registration, the applicable tax regime and your obligations to the DNIT, all in order from the start.</li>
+            <li><b>Follow-up on your file</b> One person sees your application through from start to finish and answers your questions.</li>
+            <li><b>Notarial work, translations and formalities</b> What each authority requires, coordinated from our office in Asunción.</li>
           </ul>
-          <p class="statement-note reveal">We are not an agency that outsources the legal work: your file is submitted and answered for by a licensed attorney from our own team, at every step.</p>
+          <p class="statement-note reveal">The legal work is not delegated: a licensed lawyer from the firm submits your file and answers for it at every step.</p>
         </div>
       </section>
 
-      <section id="claro" class="statement section" style="background:#E8E0D1">
+      <section id="claro" class="statement banda section">
         <div class="wrap">
           <span class="marginalia" aria-hidden="true">VI</span>
           <p class="eyebrow">BEFORE YOU PAY ANYONE</p>
           <h2 class="reveal">Four truths,<br /><em>free of charge.</em></h2>
           <p class="statement-note">Some things you should know for free, whether you hire us or not. We start there.</p>
           <ul class="why reveal">
-            <li><b>Government fees are public.</b> The official fee schedule of Migraciones is published on its website and updated every year. Our quote is one fixed, all-inclusive amount that already includes it — and because the schedule is public, you can always verify which part belongs to the State. Anyone hiding that number is charging you for opacity.</li>
-            <li><b>Apostilles can only be done by you — nobody can do them on your behalf.</b> They are issued in your home country, often online and same-day. We tell you exactly which ones you need, free of charge; paying for remote "apostille management" is usually paying for nothing.</li>
-            <li><b>Your Paraguayan residency does not erase your home-country taxes by itself.</b> Migration residency and tax residency are two different things: the second is built, and your exit from your home country's system is planned with a tax adviser there. Anyone promising "zero taxes" on the strength of a card alone is selling you a future problem.</li>
-            <li><b>The USD 5,000 bank deposit no longer exists.</b> The Migration Law in force (6984/2022) does not contemplate it: no deposit in a Paraguayan bank is required to obtain residency today. Solvency is evidenced through other means — we tell you which one applies to your case. Anyone still asking for it is working with the rules of years past.</li>
+            <li><b>Government fees are public.</b> The official fee schedule of Migraciones is published on its website and updated every year. Our quote is one fixed amount that already includes those fees and, because the schedule is public, you can always verify which part belongs to the State. Anyone hiding that number is charging you for opacity.</li>
+            <li><b>Apostilles can only be done by you: nobody can do them on your behalf.</b> They are issued in your home country, often online and same-day. We tell you exactly which ones you need, free of charge; paying for remote “apostille management” is usually paying for nothing.</li>
+            <li><b>Your Paraguayan residency does not erase your home-country taxes by itself.</b> Migration residency and tax residence are two different things: the second is evidenced by a certificate from the DNIT, and your exit from your home country’s system is planned with a tax adviser there. Anyone promising “zero taxes” on the strength of a residence card alone is selling you a future problem.</li>
+            <li><b>The USD 5,000 bank deposit no longer exists.</b> The Migration Law in force (6984/2022) does not require one for temporary residency: no deposit in a Paraguayan bank is needed to obtain it today. Solvency is evidenced through other means, and we tell you which one applies to your case. Anyone still asking for it is working with the rules of years past.</li>
           </ul>
-          <p class="statement-note reveal">So what do we charge for? What genuinely earns a fee: choosing the right route, filing a correct case the first time, and answering for it to the end. That — in writing.</p>
+          <p class="statement-note reveal">So what do we charge for? What genuinely earns a fee: choosing the right route, filing a correct case the first time, and answering for it to the end. And all of it in writing.</p>
         </div>
       </section>
 
@@ -370,83 +441,87 @@
         <div class="wrap">
           <span class="marginalia" aria-hidden="true">VII</span>
           <p class="eyebrow">THE PROFILE</p>
-          <h2 class="reveal">Who it's for —<br />and who it <em>isn't.</em></h2>
-          <p class="statement-note">Our work pays off for a specific profile. If it's yours, the assessment confirms it; if it isn't, we tell you that too — free.</p>
+          <h2 class="reveal">Who it is for,<br />and who <em>it is not.</em></h2>
+          <p class="statement-note">Our work pays off for a particular kind of client. If that is you, the assessment will confirm it; if it is not, we will tell you that too, free of charge.</p>
           <div class="fit-grid reveal">
             <div class="fit yes">
-              <h3>It's for you if…</h3>
+              <h3>It is for you if…</h3>
               <ul>
-                <li>You want to live and operate by the book: residency, cédula, RUC and a bank account in your name.</li>
-                <li>You want to put your tax life in order with advice in both countries — Paraguay and your own.</li>
-                <li>You're going to invest and want a flawless file, submitted and answered for by a lawyer.</li>
+                <li>You want to live and do business by the book: residency, cédula, RUC and a bank account in your name.</li>
+                <li>You want to put your tax affairs in order with advice in both countries: Paraguay and your own.</li>
+                <li>You are going to invest and want a flawless file, submitted and answered for by a lawyer.</li>
               </ul>
             </div>
             <div class="fit no">
-              <h3>It's not for you if…</h3>
+              <h3>It is not for you if…</h3>
               <ul>
-                <li>You're after an express passport: residency is not citizenship, and we don't sell shortcuts.</li>
-                <li>You want to hide income or stop declaring in your country without exiting its system properly.</li>
-                <li>You can't appear in person at Migraciones: the filing is done in person, and nobody can change that.</li>
+                <li>You are after a fast-track passport: residency is not citizenship, and we do not sell shortcuts.</li>
+                <li>You want to hide income, or to stop filing tax returns in your country without leaving its system properly.</li>
+                <li>You cannot go to Migraciones yourself: the filing has to be done in person, and nobody can change that.</li>
               </ul>
             </div>
           </div>
-          <p class="statement-note reveal">If you recognise yourself in the first column, write to us. If in the second, we'll tell you just as clearly — at no cost.</p>
+          <p class="statement-note reveal">If you recognise yourself in the first column, write to us. If it is the second, we will tell you so just as clearly, at no cost.</p>
         </div>
       </section>
 
-      <section id="faq" class="statement section" style="background:var(--paper)">
+      <section id="faq" class="statement papel section">
         <div class="wrap">
           <span class="marginalia" aria-hidden="true">VIII</span>
           <p class="eyebrow">FREQUENTLY ASKED QUESTIONS</p>
-          <h2 class="reveal">What everyone asks,<br />answered <em>straight.</em></h2>
+          <h2 class="reveal">What everyone asks,<br />answered <em>plainly.</em></h2>
           <div class="faq-list reveal">
             <details>
               <summary>How long does residency take?</summary>
-              <p class="faq-a">Processing times are set by the public agencies and vary by route and nationality — which is why we don't publish timelines that don't depend on us. What you do get: an estimated timeline for your case, in writing, in the initial assessment, and notice at every step of the file.</p>
+              <p class="faq-a">Processing times are set by the public authorities and vary by route and nationality, which is why we do not publish timescales we do not control. What you do receive is an estimated timeline for your case, in writing, in the free assessment, and an update at every step.</p>
             </details>
             <details>
               <summary>Which documents do I need?</summary>
-              <p class="faq-a">A valid passport, birth certificate, a recently issued criminal record certificate from the country where you lived over the last 5 years, and civil status certificate where applicable — all apostilled. Brazilian documents in Portuguese: no translation needed before Migraciones. We confirm the exact list for your case in the first consultation, free of charge.</p>
+              <p class="faq-a">A valid passport, a birth certificate, a recent criminal record certificate from the country where you have lived for the last three years (under the general rules) and a civil status certificate, where applicable. All except the passport must be apostilled. Migraciones accepts Brazilian documents in Portuguese without translation. We give you the exact list for your case in the free assessment.</p>
             </details>
             <details>
               <summary>How many times do I have to travel?</summary>
-              <p class="faq-a">The filing before Migraciones is done in person, so at least one trip is required. We coordinate the agenda so a single short trip is enough: local clearances, filing and biometrics on consecutive days. Afterwards, if you have already flown home, we follow the file under a power of attorney.</p>
+              <p class="faq-a">The filing with Migraciones is done in person, so at least one trip is required. We coordinate the schedule so that a single short trip is enough: local police certificates, filing and biometrics on consecutive days. Afterwards, if you have already returned home, we continue on your behalf under a power of attorney signed by you.</p>
             </details>
             <details>
               <summary>How much does it cost in total?</summary>
-              <p class="faq-a">Every case is quoted privately: write to us on WhatsApp and you receive a single all-inclusive quote in writing before you commit — it covers professional fees, government fees, notary costs and every filing. Only apostilles in your home country and translations, where needed, are separate. No surprise costs.</p>
+              <p class="faq-a">Every case is quoted privately: write to us on WhatsApp and, before we start, you receive a single fixed quote in writing. It includes government fees, notarial costs and our work on the services you choose. Only apostilles in your home country and translations, where needed, are not included.</p>
             </details>
             <details>
               <summary>When do I receive the cédula?</summary>
-              <p class="faq-a">The cédula is issued by Identificaciones once residency is granted — but enrolment (photo, biometrics and signatures) can be completed during your same stay. We handle collection and delivery, with no need to come back.</p>
+              <p class="faq-a">The cédula is issued by Identificaciones once residency is granted, but enrolment (photo, biometrics and signatures) can be completed during the same stay. We handle collection and delivery, so you do not need to come back.</p>
             </details>
             <details>
               <summary>Can you guarantee approval?</summary>
-              <p class="faq-a">The final decision rests with Migraciones and with each bank; no one can guarantee it. What we do control: that your file enters complete and correct — which is what prevents rejections and delays in practice.</p>
+              <p class="faq-a">The final decision rests with Migraciones and with each bank; no one can guarantee it. What we do control is how your file goes in: complete and correct, which in practice is what reduces refusals and delays.</p>
             </details>
             <details>
               <summary>Why do banks turn foreigners away?</summary>
-              <p class="faq-a">Almost always for one of three reasons — and all three can be worked on. The first and most frequent: undocumented source of funds. The bank wants to see where your money and your wealth come from — tax returns from your country, statements, deeds, contracts — and that file is built before you walk into the bank, not at the counter. The second: asking for a personal account without a Paraguayan cédula; without it, an opening is close to impossible in practice — which is why the account comes after residency, not before. The third surprises many: a freshly issued cédula takes a few days to appear in the banks' systems — reported practice, confirmed at the branch — so the interview is scheduled once the bank can actually see it. We build the file with you, choose the bank and branch for your profile, and sit next to you at the interview. The final decision belongs to each bank; what we control is that you arrive with everything they will ask for.</p>
+              <p class="faq-a">Almost always for one of three reasons, and all three can be addressed. The first, and the most common, is failing to document the source of funds: the bank wants to see where your money and your wealth come from. That file (tax returns, bank statements, deeds, contracts) is prepared before the interview. The second is applying for a personal account without a Paraguayan cédula: in practice, opening one without it is almost impossible. The third surprises many people: a newly issued cédula takes a few days to appear in the banks’ systems, so we schedule the interview once it shows up there. We prepare the file with you, choose the bank and branch to match your profile, and go with you. The final decision rests with each bank.</p>
             </details>
             <details>
-              <summary>Do I stop paying taxes in my home country?</summary>
-              <p class="faq-a">Not automatically — and be wary of anyone who says otherwise. Migration residency and tax residency are two different things: Paraguay does not tax your foreign-source income, but your home country only stops taxing you if you exit its system properly, and that is planned with a tax adviser there. We handle the Paraguayan side; your tax adviser handles your country's — and we tell you honestly which part doesn't depend on Paraguay.</p>
+              <summary>Does residency mean I stop paying tax in my home country?</summary>
+              <p class="faq-a">Not automatically, and be wary of anyone who says otherwise. Paraguay does not tax your foreign-source income, such as a pension or rent received abroad; it does tax what you earn working from here, even if your client is abroad. Your home country, for its part, stops treating you as a tax resident only if you leave its system properly, and that is something to plan with a tax adviser there. We handle the Paraguayan side and tell you what does not depend on Paraguay.</p>
+            </details>
+            <details>
+              <summary>Does the RUC make me a tax resident?</summary>
+              <p class="faq-a">No: these are three different things. Migration residency is granted by Migraciones. The RUC is your registration as a taxpayer with the DNIT: an entry in a register, with returns to file even if you have invoiced nothing. Tax residence is evidenced by a certificate issued by the DNIT and valid for one year (RG&nbsp;65/2020). Under Paraguayan law, a tax resident is an individual who holds permanent residency (Decree&nbsp;3181/2019). The certificate also requires a valid cédula and an official record of your entries and exits. How your country treats it depends on its own rules and on the treaty it has with Paraguay, if there is one.</p>
             </details>
             <details>
               <summary>Is residency by investment really direct?</summary>
-              <p class="faq-a">Yes: the Investor Pass (Res. MIC 0283/2026) grants permanent residency without the temporary stage, with a 10-year cédula. The investment must be executed or verifiably in execution, and the plan is monitored — it is residency for real investors. Eligibility and granting are decided by SUACE and Migraciones; we prepare the file so it arrives impeccable.</p>
+              <p class="faq-a">Yes: the Investor Pass (Res.&nbsp;MIC&nbsp;0283/2026) leads to permanent residency without the temporary stage, with a 10-year cédula. The investment must be completed or verifiably under way, and it is monitored afterwards. SUACE certifies the investment and Migraciones decides on residency; we prepare the complete file. You keep permanent residency as long as you do not spend more than three consecutive years outside the country: in practice, one trip every three years.</p>
             </details>
             <details>
-              <summary>Is my family included in the investment?</summary>
-              <p class="faq-a">Yes: your spouse and minor children are included under a single investment. Investors who are not immediate family each make their own qualifying amount. And the status is kept with one day of presence in the country every three years.</p>
+              <summary>Can my family live with me in Paraguay?</summary>
+              <p class="faq-a">The law recognises family reunification with your spouse and your unmarried minor children (Law&nbsp;6984/2022, art.&nbsp;10). Under the Investor&nbsp;Pass each family member has their own file, and Migraciones determines their category: we set this out in writing before you invest.</p>
             </details>
             <details>
-              <summary>What if I don't want to invest?</summary>
-              <p class="faq-a">The classic route remains intact: temporary residency for two years, no investment required, converting to permanent once the requirements are met — with the presence calendar planned properly from the start. It is the most used route, and we assess it the same way: free of charge and in writing.</p>
+              <summary>What if I don’t want to invest?</summary>
+              <p class="faq-a">The classic route remains open: temporary residency for two years, with no investment, and then permanent residency. Since July 2026, that second step has required proof of solvency through actual income and activity (Res.&nbsp;DNM&nbsp;407/2026). That is why we plan it from the start, along with the calendar of your stays in the country. It is the most widely used route, and we assess it the same way: free of charge and in writing.</p>
             </details>
             <details>
-              <summary>Can I do the process myself, without a lawyer?</summary>
-              <p class="faq-a">Yes — the law does not require you to hire anyone, and some steps only you can do (your apostilles, your criminal records). What you hire us for is something else: the right choice of route, a file that enters correctly the first time, someone who answers at every office, and follow-up to the end. We tell you from the start what you can do yourself and what is worth leaving to us.</p>
+              <summary>Can I handle the process myself, without a lawyer?</summary>
+              <p class="faq-a">Yes: the law does not require you to hire anyone, and some parts are done in your own country, such as the apostilles and the criminal record certificate. What you hire us for is the choice of route, a well-presented file and someone who answers for it to the end. We tell you from the start what you can do yourself and what is worth leaving to us.</p>
             </details>
           </div>
         </div>
@@ -455,34 +530,34 @@
       <section id="observatorio" class="obs-band">
         <div class="wrap obs-inner reveal">
           <div>
-            <p class="eyebrow">OBSERVATORY · EDITION I — AUGUST 2026 · IN SPANISH</p>
-            <h2>What is moving in Paraguay,<br /><em>measured and explained.</em></h2>
-            <p class="obs-lead">Regulatory news, official migration statistics and economic signals — read by the team, with sources. No noise.</p>
+            <p class="eyebrow">OBSERVATORY<i class="sep"> · </i>EDITION I · AUGUST 2026 · IN SPANISH</p>
+            <h2>What is changing in Paraguay,<br /><em>measured and explained.</em></h2>
+            <p class="obs-lead">Regulatory news, official statistics from Migraciones and economic signals, interpreted by our team, with sources.</p>
           </div>
-          <a class="cta obs-cta" href="/observatorio/">Read the edition <span class="arw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+          <a class="cta obs-cta" href="/observatorio/">Read this edition <span class="arw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
         </div>
       </section>
 
       <section id="diagnosis" class="statement section">
         <div class="wrap">
           <span class="marginalia" aria-hidden="true">IX</span>
-          <p class="eyebrow">30-SECOND CHECK · INDICATIVE</p>
+          <p class="eyebrow">30-SECOND CHECK<i class="sep"> · </i>FOR GUIDANCE ONLY</p>
           <h2 class="reveal">Three answers,<br />and your <em>likely route.</em></h2>
-          <p class="statement-note">No forms, no personal data: three taps and we show you the route a case like yours usually takes. The definitive route is confirmed in your assessment, in writing.</p>
+          <p class="statement-note">No forms, no personal data: three taps and we show you the route a case like yours usually takes.</p>
           <div class="diag reveal">
             <div class="diag-qs">
               <div class="diag-q" role="group" aria-labelledby="dq1">
                 <p id="dq1"><small>01 · Nationality</small>Where is your passport from?</p>
                 <div class="diag-opts">
                   <button type="button" class="diag-opt" data-q="nac" data-v="brasil" aria-pressed="false">Brazil</button>
-                  <button type="button" class="diag-opt" data-q="nac" data-v="mercosur" aria-pressed="false">Argentina, Uruguay or another MERCOSUR country</button>
+                  <button type="button" class="diag-opt" data-q="nac" data-v="mercosur" aria-pressed="false">Argentina, Uruguay or another Mercosur country</button>
                   <button type="button" class="diag-opt" data-q="nac" data-v="resto" aria-pressed="false">Rest of the world</button>
                 </div>
               </div>
               <div class="diag-q" role="group" aria-labelledby="dq2">
                 <p id="dq2"><small>02 · Goal</small>What are you looking for in Paraguay?</p>
                 <div class="diag-opts">
-                  <button type="button" class="diag-opt" data-q="obj" data-v="operar" aria-pressed="false">Live and operate</button>
+                  <button type="button" class="diag-opt" data-q="obj" data-v="operar" aria-pressed="false">Live and do business</button>
                   <button type="button" class="diag-opt" data-q="obj" data-v="invertir" aria-pressed="false">Live and invest</button>
                   <button type="button" class="diag-opt" data-q="obj" data-v="documentos" aria-pressed="false">Documents only (I already have residency)</button>
                 </div>
@@ -490,14 +565,14 @@
               <div class="diag-q" role="group" aria-labelledby="dq3">
                 <p id="dq3"><small>03 · Timing</small>When do you want to start?</p>
                 <div class="diag-opts">
-                  <button type="button" class="diag-opt" data-q="mom" data-v="ahora" aria-pressed="false">This year</button>
+                  <button type="button" class="diag-opt" data-q="mom" data-v="ahora" aria-pressed="false">In the next few months</button>
                   <button type="button" class="diag-opt" data-q="mom" data-v="calma" aria-pressed="false">No rush</button>
                 </div>
               </div>
             </div>
             <div class="diag-card is-waiting" aria-live="polite">
               <p class="card-kicker">YOUR LIKELY ROUTE</p>
-              <p class="diag-wait">Answer the three questions and your likely route appears here — based on what we already publish on this page, no new figures.</p>
+              <p class="diag-wait">Answer the three questions and your likely route will appear here.</p>
               <span class="diag-count">0 / 3 answered</span>
               <div class="diag-fill">
                 <p class="diag-via"></p>
@@ -505,9 +580,9 @@
                 <ul class="diag-notes"></ul>
                 <div class="diag-actions">
                   <a class="cta" href="https://wa.me/595993474309" target="_blank" rel="noopener" data-wa-from="diagnostico">Confirm my route on WhatsApp <span class="arw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-                  <button type="button" class="diag-reset">Start over</button>
+                  <button type="button" class="diag-reset">Start again</button>
                 </div>
-                <p class="diag-fine">Indicative — the definitive route is confirmed in your assessment, in writing and free of charge.</p>
+                <p class="diag-fine">For guidance only: we confirm your final route in the assessment, in writing and free of charge.</p>
               </div>
             </div>
           </div>
@@ -516,22 +591,37 @@
 
       <section id="consulta" class="contact section" data-fab-stop>
         <div class="constellation" aria-hidden="true"></div>
+        <div class="mundo" aria-hidden="true">
+          <img src="/assets/carta-mundo.svg" width="1480" height="1480" alt="" loading="lazy" decoding="async" />
+          <svg viewBox="-740 -740 1480 1480">
+          <g><path pathLength="1" style="--t:0.1s" d="M62.7 -8.2L29.7 -3.9" /><circle cx="62.7" cy="-8.2" r="3.6" /><text x="74.7" y="-2.2">São Paulo</text></g>
+          <g><path pathLength="1" style="--t:0.25s" d="M-144.9 -313.7L-12.6 -27.2" /><circle cx="-144.9" cy="-313.7" r="3.6" /><text x="-156.9" y="-306.7" text-anchor="end">Miami</text></g>
+          <g><path pathLength="1" style="--t:0.35s" d="M-97.4 -410.2L-6.9 -29.2" /><circle cx="-97.4" cy="-410.2" r="3.6" /><text x="-109.4" y="-403.2" text-anchor="end">New York</text></g>
+          <g><path pathLength="1" style="--t:0.45s" d="M291.3 -392L17.9 -24.1" /><circle cx="291.3" cy="-392" r="3.6" /><text x="279.3" y="-384" text-anchor="end">Lisbon</text></g>
+          <g class="m-propia"><path pathLength="1" style="--t:1.15s" d="M300.3 -486.5L15.8 -25.5" /><circle cx="300.3" cy="-486.5" r="5" /><text x="288.3" y="-483" text-anchor="end">London</text></g>
+          <g><path pathLength="1" style="--t:0.65s" d="M360.1 -501.9L17.5 -24.4" /><circle cx="360.1" cy="-501.9" r="3.6" /><text x="372.1" y="-497.9">Berlin</text></g>
+          <g><path pathLength="1" style="--t:0.75s" d="M362.7 -458L18.6 -23.5" /><circle cx="362.7" cy="-458" r="3.6" /><text x="374.7" y="-450">Zurich</text></g>
+          <g><path pathLength="1" style="--t:0.55s" d="M319.2 -403.4L18.6 -23.5" /><circle cx="319.2" cy="-403.4" r="3.6" /><text x="331.2" y="-391.4">Madrid</text></g>
+            <text class="m-asu" x="-36" y="9" text-anchor="end">Asunción</text>
+            <text class="m-km" x="206" y="220">5,000&#160;km</text><text class="m-km" x="336" y="474">10,000&#160;km</text>
+          </svg>
+        </div>
         <div class="wrap">
           <p class="eyebrow gold">FREE ASSESSMENT</p>
-          <h2 class="reveal">Tell us your case.</h2>
-          <p class="contact-lead">Your nationality, your goal and your estimated date. We reply within 48 hours with the viability, the document list and a written quote.</p>
+          <h2 class="reveal">Tell us about your case.</h2>
+          <p class="contact-lead">Let us know your nationality, your goal and an approximate date. Within 48&nbsp;hours we will tell you whether your case is viable, and send you the list of documents and the quote.</p>
           <div class="contact-options">
-            <a class="whatsapp-link" href="https://wa.me/595993474309" target="_blank" rel="noopener" data-wa-from="contact-en">WhatsApp Business <span class="arw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-            <small>The fastest channel — in your language.</small>
+            <a class="whatsapp-link" href="https://wa.me/595993474309" target="_blank" rel="noopener" data-wa-from="contact">Message us on WhatsApp <span class="arw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+            <small>The quickest way to reach us, in your language.</small>
           </div>
           <form id="lead-form">
-            <input type="hidden" name="lang" value="en" />
+            <input type="hidden" name="lang" value="es" />
             <label class="hp-field" aria-hidden="true">Website<input tabindex="-1" autocomplete="off" name="website" /></label>
             <label>What do you need?
               <select required name="interest">
                 <option value="" selected disabled>Select an option</option>
                 <option value="residencia">Temporary residency</option>
-                <option value="cedula">Cédula — national ID</option>
+                <option value="cedula">Cédula (identity card)</option>
                 <option value="ruc">RUC / tax registration</option>
                 <option value="banco">Bank account</option>
                 <option value="inversion">Residency by investment</option>
@@ -540,13 +630,13 @@
             </label>
             <label>Full name<input required name="name" autocomplete="name" maxlength="120" placeholder="Your name" /></label>
             <label>Email<input required type="email" name="email" autocomplete="email" maxlength="254" placeholder="name@company.com" /></label>
-            <label>WhatsApp (optional)<input name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="+44 ..." /></label>
-            <label class="full">Tell us briefly<textarea name="message" rows="3" maxlength="2000" placeholder="Your nationality, goal and estimated date..."></textarea></label>
-            <div class="form-actions"><button class="cta" type="submit">Send inquiry <span class="arw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><span class="form-note">We reply within 48 hours</span></div>
+            <label>WhatsApp (optional)<input name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="With country code" /></label>
+            <label class="full">Your case in brief<textarea name="message" rows="3" maxlength="2000" placeholder="Your nationality, your goal and an approximate date…"></textarea></label>
+            <div class="form-actions"><button class="cta" type="submit">Send enquiry <span class="arw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><span class="form-note">We reply within 48&nbsp;hours</span></div>
             <p id="form-message" role="status"></p>
           </form>
           <p class="form-fallback">Prefer email? <a href="mailto:ricardo@paraways.com">ricardo@paraways.com</a></p>
-          <p class="fine-print">Please don't send sensitive documents in this first contact.</p>
+          <p class="fine-print">Please do not send sensitive documents with this first message.</p>
         </div>
       </section>
     </main>
@@ -557,7 +647,7 @@
         <p>Asunción · Paraguay</p>
         <a href="mailto:ricardo@paraways.com">ricardo@paraways.com</a>
         <span class="coords">25°16′S · 57°38′W</span>
-        <p class="disclaimer">Paraways provides legal management and coordination services. The information published here is general and does not constitute individualized advice until a service agreement is signed. Timelines and outcomes are subject to processing by the competent authorities (Migraciones, Identificaciones, DNIT, banking institutions).</p>
+        <p class="disclaimer">Paraways provides legal management and coordination services. The information published here is general and does not constitute individualised advice until a service agreement is signed. Timelines and outcomes are subject to processing by the relevant bodies (Migraciones, Identificaciones, DNIT, banking institutions).</p>
       </div>
     </footer>
 
@@ -570,27 +660,72 @@
     </a>
     <script type="application/json" id="pw-i18n">
     {
-      "fab": { "text": "Hello, I'm writing from the “{s}” section of paraways.com and would like a free assessment of my case." },
-      "sections": { "inicio": "Home", "services": "Services", "investment": "Investor Pass", "trianon": "Le Petit Trianon", "requirements": "Requirements", "process": "How we work", "team": "Team", "claro": "Before you pay anyone", "who-its-for": "Who it's for", "faq": "FAQ", "observatorio": "Observatory", "diagnosis": "30-second check" },
+      "fab": {
+        "text": "Hello, I am writing from the “{s}” section of paraways.com and would like a free assessment of my case."
+      },
+      "sections": {
+        "inicio": "Home",
+        "services": "Services",
+        "investment": "Investor Pass",
+        "trianon": "Le Petit Trianon",
+        "requirements": "Requirements",
+        "process": "How we work",
+        "team": "Team",
+        "claro": "Before you pay anyone",
+        "who-its-for": "Who it is for",
+        "faq": "Frequently asked questions",
+        "observatorio": "Observatory",
+        "diagnosis": "Quick check",
+        "consulta": "Contact"
+      },
+      "indice": {
+        "abrir": "Contents",
+        "cerrar": "Close"
+      },
       "diag": {
         "via": {
-          "operar": { "via": "Temporary residency, <em>the classic route.</em>", "chips": ["1 trip, coordinated agenda", "4 core documents", "cédula: enrolment possible during the same stay"] },
-          "invertir": { "via": "Investor Pass: <em>permanent, from day one.</em>", "chips": ["10-year cédula", "family included", "legal threshold from USD 70,000"] },
-          "documentos": { "via": "Cédula, RUC and bank account, <em>on the residency you already hold.</em>", "chips": ["appointment at Identificaciones", "DNIT registration", "account once the ID card is in hand"] }
+          "operar": {
+            "via": "Temporary residency, <em>under the general rules.</em>",
+            "chips": [
+              "1 trip with a coordinated schedule",
+              "4 basic documents",
+              "cédula: enrolment possible during the same stay"
+            ]
+          },
+          "invertir": {
+            "via": "Investor Pass: <em>direct permanent residency.</em>",
+            "chips": [
+              "10-year cédula",
+              "family, by separate application",
+              "legal threshold from USD 70,000"
+            ]
+          },
+          "documentos": {
+            "via": "Cédula, RUC and bank account, <em>building on your residency.</em>",
+            "chips": [
+              "appointment at Identificaciones",
+              "registration with the DNIT",
+              "bank account once you have your cédula"
+            ]
+          }
         },
         "nac": {
-          "brasil": "Your Portuguese-language documents are accepted without translation at Migraciones.",
-          "mercosur": "Your Spanish-language documents are apostilled in your country — no translation needed.",
-          "resto": "Your documents are apostilled in your country and, if they are not in Spanish, translated."
+          "brasil": "Your documents need an apostille from your country; Migraciones accepts them in Portuguese, without translation.",
+          "mercosur": "Your documents in Spanish need an apostille from your country, but no translation.",
+          "resto": "Your documents need an apostille from your country and, if they are not in Spanish, a translation."
         },
         "mom": {
           "ahora": "We start with remote preparation: documents and apostilles in your country, before you travel.",
-          "calma": "You get the exact list and the order to follow. When you set a date, the file is already under way."
+          "calma": "We give you the exact list and the order to follow. By the time you set a date, your file will already be under way."
         },
-        "wa": "Hello, I did the 30-second check on paraways.com — {nac} · {obj} · {mom}. I would like a free assessment of my case.",
+        "wa": "Hello, I did the quick check on paraways.com: {nac} · {obj} · {mom}. I would like a free assessment of my case.",
         "form": "30-second check: {nac} · {obj} · {mom}.",
-        "interest": { "operar": "residencia", "invertir": "inversion", "documentos": "cedula" },
-        "count": "{n} / 3 answered"
+        "count": "{n} / 3 answered",
+        "interest": {
+          "operar": "residencia",
+          "invertir": "inversion",
+          "documentos": "cedula"
+        }
       }
     }
     </script>
