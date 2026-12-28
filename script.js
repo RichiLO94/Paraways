@@ -100,16 +100,15 @@ form?.addEventListener('submit', (event) => {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   })
-    .then(async (response) => {
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || formText.fail);
+    .then((response) => {
+      if (!response.ok) throw new Error('contact');
       message.textContent = formText.ok;
       message.classList.add('ok');
       form.reset();
       track('form_submit', data.interest || '');
     })
-    .catch((error) => {
-      message.textContent = error.message || formText.fail;
+    .catch(() => {
+      message.textContent = formText.fail; /* siempre en el idioma de la página: el texto del navegador o de la API no lo está */
     })
     .finally(() => {
       submit.disabled = false;
@@ -442,7 +441,7 @@ if (!reducedMotion) {
   /* En móvil, el FAB cede el paso a los CTAs con los que compite en pantalla. */
   if (matchMedia('(max-width: 720px)').matches) {
     const yielding = new Set();
-    document.querySelectorAll('.diag-actions, .ip-actions').forEach((el) => {
+    document.querySelectorAll('.diag-actions, .diag-qs, .ip-actions, .lpt-stage__open').forEach((el) => {
       new IntersectionObserver(([e]) => {
         if (e.isIntersecting) yielding.add(el); else yielding.delete(el);
         fab.classList.toggle('is-yield', yielding.size > 0);

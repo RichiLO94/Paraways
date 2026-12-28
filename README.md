@@ -23,7 +23,7 @@ Landing de paraways.com — residencia temporaria, cédula, RUC y cuenta bancari
 
 ### Al cambiar un archivo ya publicado
 
-`assets/` se guarda siete días en el navegador del visitante y los archivos de la maqueta, uno. Por eso, si se reemplaza un archivo conservando el nombre (la película, el loop, los pósters, las tarjetas, los módulos de la maqueta), hay que subir el número `?v=` en todas las páginas que lo piden. `styles.css`, `impresion.css`, `script.js` y las páginas se revalidan en cada visita y no lo necesitan.
+`assets/` se guarda siete días en el navegador del visitante y los archivos de la maqueta, uno. Las tipografías (`assets/fonts/`) se guardan un año: una nueva lleva otro nombre de archivo. Por eso, si se reemplaza un archivo conservando el nombre (la película, el loop, los pósters, las tarjetas, los módulos de la maqueta), hay que subir el número `?v=` en todas las páginas que lo piden. `styles.css`, `impresion.css`, `script.js` y las páginas se revalidan en cada visita y no lo necesitan.
 
 ### Los cuatro idiomas
 

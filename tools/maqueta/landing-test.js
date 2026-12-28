@@ -36,8 +36,8 @@ const OUT = path.join(__dirname, 'out');
 fs.mkdirSync(OUT, { recursive: true });
 const IGNORE = /_vercel\/insights\/script\.js/;
 const PENDING = /\/assets\/(trianon-film|trianon-foto|trianon-aerea)[^/]*$/;
-/* La página nació con un tope de 1.100; los tres puntos que pidió el socio (casa y lotes, residencia fiscal, condiciones de uso
-   del Investor Pass) y las preguntas de verificación lo llevaron a este. El francés necesita más palabras para decir lo mismo. */
+/* La página nació con un tope de 1.100; tres temas nuevos (casa y lotes, residencia fiscal, condiciones de uso del Investor Pass)
+   y las preguntas de verificación lo llevaron a este. El francés necesita más palabras para decir lo mismo. */
 const MAX_WORDS = { es: 1320, pt: 1370, en: 1400, fr: 1480 }; // el mismo texto ocupa más palabras fuera del español
 /* Frases retiradas en la v2: la misma lista que home-banda-test.js (banda de las homes) … */
 const BANNED = /ya existe|ya construida|proyecto en papel|já existe|já construída|already exists|already built|on paper|existe déjà|déjà construite|sur plan|mensura|medição|survey|relevé|casa modelo|show home|maison témoin|en regla|barrio cerrado|frente al lago|vista al lago/i;
@@ -97,6 +97,7 @@ const VIEWS = [[1440, 900, 'desktop'], [390, 844, 'mobile']];
       if (IGNORE.test(u)) return;
       if (PENDING.test(u)) { pending.add(new URL(u).pathname); return; }
       if (/\/assets\/trianon-loop\./.test(u) && /ERR_ABORTED/.test((r.failure() || {}).errorText || '')) return; /* el loop del marco se retira al abrir la maqueta */
+      if (/\/maqueta\//.test(u) && /ERR_ABORTED/.test((r.failure() || {}).errorText || '')) return; /* pedir otro lote mientras la maqueta carga cancela lo que estaba bajando */
       errs.push('requestfailed: ' + u + ' ' + (r.failure() || {}).errorText);
     });
     p.on('response', (r) => {
@@ -355,6 +356,18 @@ const VIEWS = [[1440, 900, 'desktop'], [390, 844, 'mobile']];
     const c2 = await p.evaluate(() => document.querySelector('.lpt2-lb__count').textContent);
     check(`${label}: la flecha derecha pasa a la foto 2`, /^2\D+9$/.test(c2.trim()), true);
     await p.keyboard.press('ArrowLeft');
+    if (label === 'mobile') { /* deslizar con el dedo pasa de foto (el navegador no debe cancelar el gesto) */
+      const cdp = await ctx.newCDPSession(p);
+      const desliza = async (x0, x1) => {
+        const toque = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: Math.round(h / 2) }] });
+        await toque('touchStart', x0);
+        for (let i = 1; i <= 10; i++) { await toque('touchMove', x0 + (x1 - x0) * i / 10); await p.waitForTimeout(16); }
+        await toque('touchEnd'); await p.waitForTimeout(350);
+        return (await p.evaluate(() => document.querySelector('.lpt2-lb__count').textContent)).trim();
+      };
+      const ida = await desliza(w * 0.78, w * 0.2), vuelta = await desliza(w * 0.2, w * 0.78);
+      check('mobile: deslizar a la izquierda y a la derecha cambia de foto', /^2\D/.test(ida) && /^1\D/.test(vuelta), true);
+    }
     await p.keyboard.press('Escape');
     await p.waitForFunction(() => !document.documentElement.classList.contains('lpt2-lock'), null, { timeout: 4000 }).catch(() => {});
     const g2 = await p.evaluate(() => ({ open: document.querySelector('dialog.lpt2-lb').open, back: document.activeElement === document.querySelector('.lpt2-ph--casa a'), lock: document.documentElement.classList.contains('lpt2-lock') }));
@@ -389,11 +402,20 @@ const VIEWS = [[1440, 900, 'desktop'], [390, 844, 'mobile']];
       }
       await p.evaluate(() => document.querySelector('.lpt2-lotes [data-maqueta="lote=3&view=lote"]').click());
       await p.waitForTimeout(500);
-      check('desktop: «Ver en la maqueta» del lote 3 recarga el iframe', await p.evaluate(() => document.querySelector('.lpt-stage iframe').getAttribute('src')), `/le-petit-trianon/maqueta/?lang=${LANG}&embed=1&lote=3&view=lote`);
+      check('desktop: «Ver en 3D» del lote 3, pedido mientras la maqueta carga, la vuelve a pedir en ese lote', await p.evaluate(() => document.querySelector('.lpt-stage iframe').contentWindow.location.search), `?lang=${LANG}&embed=1&lote=3&view=lote`);
       check('desktop: «Pantalla completa» sigue los parámetros', await p.evaluate(() => document.querySelector('[data-lpt-full]').getAttribute('href')), `/le-petit-trianon/maqueta/?lang=${LANG}&lote=3&view=lote`);
       check('desktop: la fila 3 queda marcada', await p.evaluate(() => document.querySelector('.lpt2-lotes tr.is-current [data-maqueta]')?.getAttribute('data-maqueta')), 'lote=3&view=lote');
       try { await p.waitForFunction(() => document.querySelector('.lpt-stage').classList.contains('is-ready'), null, { timeout: 60000 }); } catch (e) { results.push({ name: 'desktop: el visor cargó en el iframe', ok: false, got: e.message.split('\n')[0] }); }
       await p.waitForTimeout(2000);
+      /* Con la maqueta ya abierta, otro lote no la recarga: la cámara vuela hasta él y el botón «Atrás» sigue llevando a la página anterior */
+      const vivo = await p.evaluate(async () => {
+        const w = document.querySelector('.lpt-stage iframe').contentWindow, S = w.PW.app.state, pasos = history.length; w.__misma = 1;
+        const espera = (ms) => new Promise((o) => setTimeout(o, ms)); const antes = S.selected;
+        document.querySelector('.lpt2-lotes [data-maqueta="lote=5&view=lote"]').click(); await espera(400);
+        return { antes, despues: S.selected, vista: S.view, misma: document.querySelector('.lpt-stage iframe').contentWindow.__misma === 1, pasos: history.length - pasos, fila: document.querySelector('.lpt2-lotes tr.is-current [data-maqueta]')?.getAttribute('data-maqueta') };
+      }).catch((e) => ({ error: e.message.split('\n')[0] }));
+      check('desktop: la maqueta abre en el lote pedido', vivo.antes, 3);
+      check('desktop: otro lote se elige sin recargar la maqueta ni sumar pasos al historial', vivo.misma === true && vivo.despues === 5 && vivo.vista === 'lote' && vivo.pasos === 0 && vivo.fila === 'lote=5&view=lote', true);
       await p.evaluate(() => document.querySelector('.lpt-stage').scrollIntoView({ block: 'start' }));
       await p.waitForTimeout(400);
       try { await p.screenshot({ path: path.join(OUT, `v2-${tag}-${label}-maqueta.png`), timeout: 120000 }); } catch (e) { note('desktop: captura del marco vivo', e.message.split('\n')[0]); }

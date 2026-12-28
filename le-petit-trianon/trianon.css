@@ -66,6 +66,7 @@ html.lpt2-lock { overflow: hidden; }
   line-height: 1.07;
 }
 .lpt2-hero h1 em { color: var(--gold-on-wine); }
+.lpt2-hero h1 .line + .line { text-wrap: wrap; } /* «residencia permanente» va junto: equilibrar las dos líneas lo partía */
 /* «Une maison et six parcelles» y «no Paraguai, por investimento.» son más largas: un punto menos para que cada mitad ocupe dos líneas y la oferta quede entera */
 @media (min-width: 1024px) { :is(:lang(pt), :lang(fr)) .lpt2-hero h1 { font-size: clamp(1.875rem, min(3.12vw, 5.6vh), 3rem); } }
 .lpt2-hero .line { display: block; overflow: hidden; padding: 0.04em 0.12em 0.14em; margin: -0.04em -0.12em -0.14em; } /* aire para los rasgos que salen de la caja */
@@ -139,14 +140,14 @@ html.lpt2-lock { overflow: hidden; }
 .lpt2-hero__offer.line-up { animation-delay: 0.8s; }
 .lpt2-oferta {
   list-style: none; margin: 0; padding: 20px 26px 22px;
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 26px;
+  display: grid; grid-template-columns: minmax(0, 1.56fr) minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 0.82fr); gap: 0 26px; /* la primera línea dice qué se compra: lleva el ancho que pide su texto */
   border: 1px solid rgba(184, 147, 90, 0.34); border-radius: 3px;
   background: rgba(242, 237, 224, 0.045);
 }
 .lpt2-oferta li { display: flex; flex-direction: column; gap: 6px; padding-left: 16px; border-left: 1px solid rgba(184, 147, 90, 0.4); }
 .lpt2-oferta__n { font: 500 var(--t-rotulo)/1.3 var(--ff-mono); letter-spacing: 0.14em; color: var(--gold-on-wine); margin-bottom: 2px; }
 .lpt2-oferta b { font: 500 clamp(1.125rem, 1.4vw, 1.25rem)/1.2 var(--ff-display); letter-spacing: -0.005em; color: var(--paper); text-wrap: balance; }
-.lpt2-oferta li > span:last-child { font-size: 0.9375rem; line-height: 1.48; color: rgba(242, 237, 224, 0.9); text-wrap: pretty; }
+.lpt2-oferta li > span:last-child { font-size: 1rem; line-height: 1.46; color: rgba(242, 237, 224, 0.9); text-wrap: pretty; }
 .lpt2-oferta li > span:last-child strong { font-weight: 600; color: var(--paper); white-space: nowrap; }
 
 /* Portátiles con la barra del navegador (alto útil ≤ 800 px: 1366×650, 1280×650, 1536×730…): la oferta tiene
@@ -171,7 +172,7 @@ html.lpt2-lock { overflow: hidden; }
   .lpt2-oferta { padding: 14px 22px 16px; }
   .lpt2-oferta li { gap: 4px; }
   .lpt2-oferta b { font-size: 1.125rem; }
-  .lpt2-oferta li > span:last-child { font-size: 0.875rem; line-height: 1.42; }
+  .lpt2-oferta li > span:last-child { line-height: 1.42; }
 }
 /* Entre 1024 y 1279 px manda la columna de texto (el titular y la oferta en francés son los más largos) */
 @media (min-width: 1024px) and (max-width: 1279px) and (max-height: 900px) {
@@ -186,7 +187,7 @@ html.lpt2-lock { overflow: hidden; }
   .lpt2-oferta { gap: 0 20px; padding: 14px 18px 16px; }
   .lpt2-oferta li { padding-left: 14px; }
   .lpt2-oferta b { font-size: 1.0625rem; }
-  .lpt2-oferta li > span:last-child { font-size: 0.875rem; line-height: 1.42; }
+  .lpt2-oferta li > span:last-child { line-height: 1.42; }
 }
 
 /* ── I · La propiedad: galería real ──────────────────────────── */
@@ -263,7 +264,7 @@ html.lpt2-lock { overflow: hidden; }
   background: var(--paper-2); border: 1px solid rgba(184, 147, 90, 0.5); border-radius: 3px;
 }
 .lpt2-uso h3 { margin: 0; text-wrap: balance; }
-.lpt2-uso dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 3vw, 44px); }
+.lpt2-uso dl { margin: 0; display: grid; grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr); gap: clamp(24px, 3vw, 44px); }
 .lpt2-uso dt { display: flex; flex-direction: column-reverse; gap: 8px; font: 500 var(--t-h4)/1.25 var(--ff-display); }
 .lpt2-uso dd { margin: 8px 0 0; font-size: var(--t-ficha); line-height: 1.58; color: var(--muted); }
 .lpt2-sello { display: inline-flex; align-items: center; gap: 9px; font: 500 var(--t-rotulo)/1.4 var(--ff-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute-2); }
@@ -322,7 +323,7 @@ html.lpt2-lock { overflow: hidden; }
   .lpt-stage:not(.is-live):hover .lpt-stage__poster img { transform: scale(1.025); }
 }
 @keyframes lpt-spin { to { transform: rotate(360deg); } }
-.lpt-stage__plinth { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; margin: 0; padding: 14px 2px 0; }
+.lpt-stage__plinth { position: relative; z-index: 1; /* por encima de la sombra del marco */ display: flex; align-items: baseline; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; margin: 0; padding: 14px 2px 0; }
 .lpt-stage__note { margin: 0; font-size: var(--t-nota); line-height: 1.6; color: var(--lpt2-suave); }
 .lpt-stage__links { display: flex; flex-wrap: wrap; gap: 4px 28px; }
 .lpt2-maqueta .quiet-link { font-size: 0.9375rem; color: var(--paper); border-color: rgba(242, 237, 224, 0.4); }
@@ -385,7 +386,7 @@ html.lpt2-lock { overflow: hidden; }
 
 /* ── V · Por qué confiar ─────────────────────────────────────── */
 .lpt2-trust { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(28px, 4vw, 56px); }
-.lpt2-trust li { position: relative; padding-top: 24px; border-top: 1px solid var(--line-2); }
+.lpt2-trust li { position: relative; display: grid; grid-template-rows: auto auto; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; align-content: start; padding-top: 24px; border-top: 1px solid var(--line-2); }
 .lpt2-trust li::before { content: ""; position: absolute; left: 0; top: -5px; width: 9px; height: 9px; border-radius: 50%; background: var(--paper-2); border: 1.5px solid var(--gold-ink); }
 .lpt2-trust h3 { margin: 0 0 10px; font: 500 var(--t-h3)/1.18 var(--ff-display); letter-spacing: -0.01em; }
 .lpt2-trust p { margin: 0; line-height: 1.62; color: var(--muted); }
@@ -431,6 +432,7 @@ html.lpt2-lock { overflow: hidden; }
 .lpt2-lb :focus-visible { outline-color: var(--gold); }
 .lpt2-lb__stage { /* pista acotada: sin ella una foto vertical, o cualquiera en una notebook baja, empuja el pie fuera de la pantalla */
   position: relative; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 68px 80px 6px;
+  touch-action: pan-y pinch-zoom; /* el deslizamiento horizontal cambia de foto; el navegador no lo cancela */
 }
 .lpt2-lb__img {
   width: min(1280px, 100%); height: 100%; max-height: 100%;
@@ -536,12 +538,12 @@ html.lpt2-lock { overflow: hidden; }
   .lpt2-oferta li:last-child { border-bottom: 1px solid rgba(242, 237, 224, 0.16); }
   .lpt2-oferta__n { grid-row: span 2; padding-top: 5px; margin: 0; }
   .lpt2-oferta b { font-size: 1.1875rem; }
-  .lpt2-oferta li > span:last-child { font-size: 1rem; }
 
   .lpt2-gal { gap: 10px; }
   .lpt2-gal .lpt2-ph--casa, .lpt2-gal .lpt2-ph--aerea { aspect-ratio: 16 / 10; }
   .lpt2-gal .lpt2-ph--porton, .lpt2-gal .lpt2-ph--piscina, .lpt2-gal .lpt2-ph--lotes { grid-column: 1 / -1; aspect-ratio: 3 / 2; }
-  .lpt2-ph figcaption { left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 6px 10px 7px; }
+  .lpt2-ph figcaption { left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 5px 9px 6px; }
+  .lpt2-ph figcaption b, .lpt2-ph figcaption i { font-size: 1rem; }
   .lpt2-ph--aerea figcaption { top: 8px; bottom: auto; max-width: calc(100% - 56px); }
   .lpt2-ph a::after { top: 8px; right: 8px; width: 32px; height: 32px; }
 
@@ -591,6 +593,10 @@ html.lpt2-lock { overflow: hidden; }
   .lpt2-lb__nav { margin-left: auto; }
   .lpt2-cierre__cta { align-items: flex-start; flex-direction: column; gap: 10px; }
   .lpt2-cierre .whatsapp-link { min-height: 50px; }
+}
+@media (max-width: 389px) { /* en los teléfonos angostos los dos enlaces siguen en una línea */
+  .lpt2-acc { column-gap: 14px; }
+  .lpt2-acc .arw { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lpt2-hero .line > span { transform: none; }

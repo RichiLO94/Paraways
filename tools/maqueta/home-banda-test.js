@@ -17,6 +17,7 @@ const ROUTES = { es: '/', pt: '/pt/', en: '/en/', fr: '/fr/' };
 const BASE = process.env.PW_BASE || 'http://127.0.0.1:8765';
 const OUT = path.join(__dirname, 'out');
 fs.mkdirSync(OUT, { recursive: true });
+const AVISO = { es: /^No se pudo enviar la consulta/, pt: /^Não foi possível enviar a consulta/, en: /^Your enquiry could not be sent/, fr: /^Votre demande n’a pas pu être envoyée/ };
 const IGNORE = /_vercel\/insights\/script\.js/;
 const TERCEROS = (u) => !u.startsWith(BASE) && !u.startsWith('data:') && !u.startsWith('blob:');
 /* Copy por idioma: pie de la foto, «una casa» en el h2 y en el enlace de la tarjeta, CTA y términos retirados (banda y enlace). */
@@ -168,6 +169,19 @@ const BANNED = /ya existe|ya construida|proyecto en papel|já existe|já constru
       envByView[label] = env;
       check(`${label}: cero errores de consola`, errs.length, 0);
       check(`${label}: ninguna petición a terceros`, env.length, 0);
+      await p.close();
+    }
+    /* Formulario: si el envío falla, el aviso sale en el idioma de la página (nunca el texto de la API ni el del navegador) */
+    {
+      const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
+      await p.route('**/api/contact', (x) => x.fulfill({ status: 502, contentType: 'application/json', body: '{"error":"TEXTO DE LA API"}' }));
+      await p.goto(BASE + route, { waitUntil: 'load' });
+      const aviso = await p.evaluate(async () => {
+        const f = document.querySelector('#lead-form'); f.querySelector('select').selectedIndex = 1;
+        f.querySelectorAll('input:not([type=hidden]):not([name=website]), textarea').forEach((i) => { i.value = i.type === 'email' ? 'prueba@example.com' : 'Prueba'; });
+        f.requestSubmit(); await new Promise((o) => setTimeout(o, 700)); return document.querySelector('#form-message').textContent;
+      });
+      check('formulario: el aviso de error sale en el idioma de la página', AVISO[lang].test(aviso), true);
       await p.close();
     }
     report[lang] = { route, pass: results.filter((r) => r.ok).length + '/' + results.length, failed: results.filter((r) => !r.ok), results, errors: errorsByView, envWarnings: envByView };

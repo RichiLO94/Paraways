@@ -2,9 +2,9 @@
  "meta": {
   "proyecto": "Le Petit Trianon",
   "lugar": "San Bernardino · Ruta San Bernardino – Pirayú (Ruta II)",
-  "fuente": "Plano de fraccionamiento (Fracción C) · archivo PDF original de la Arquitecta Lolia Lima",
+  "fuente": "Plano del proyecto · archivo PDF original de la Arquitecta Lolia Lima",
   "unidades": "metros",
-  "frame": "origen en el vértice 2 (esquina camino vecinal / ruta); X hacia el este (lado Derechos del vendedor); Y hacia el fondo (norte del plano)",
+  "frame": "origen en el vértice 2 (esquina camino vecinal / ruta); X hacia el lindero este; Y hacia el fondo (norte del plano)",
   "escala": "uniforme, ajustada en el plano de la arquitecta; límite reemplazado por las coordenadas medidas",
   "superficie_titulo": 5468.8157,
   "superficie_ocupacion": 5454,
@@ -10649,76 +10649,511 @@
   ],
   "volumes": [
    {
-    "name": "cuerpo principal",
-    "x0": 45.4,
-    "y0": 14.5,
-    "x1": 54.7,
-    "y1": 24.6,
-    "h": 3.45,
-    "floors": 1,
-    "nota": "una sola planta, según el render de la arquitecta (10-2026)"
-   },
-   {
-    "name": "ala este (quincho / deck seco)",
-    "x0": 54.7,
-    "y0": 15.4,
-    "x1": 60.7,
-    "y1": 21.9,
+    "name": "estar, comedor y cocina",
+    "x0": 44.46,
+    "y0": 15.7,
+    "x1": 50.6,
+    "y1": 22.69,
     "h": 3.3,
     "floors": 1
    },
    {
-    "name": "ala norte (cochera)",
+    "name": "cocina",
     "x0": 45.4,
-    "y0": 24.6,
-    "x1": 52.9,
-    "y1": 28.45,
-    "h": 3.2,
-    "floors": 1,
-    "nota": "recortado 1,1 m a la divisoria del lote 2 según el plano"
+    "y0": 22.69,
+    "x1": 50.6,
+    "y1": 24.62,
+    "h": 3.3,
+    "floors": 1
    },
    {
-    "name": "acceso / pérgola oeste",
-    "x0": 40.8,
-    "y0": 10.8,
-    "x1": 45.4,
-    "y1": 19.1,
-    "h": 3,
+    "name": "galería",
+    "x0": 50.6,
+    "y0": 14.5,
+    "x1": 54.65,
+    "y1": 22,
+    "h": 2.5,
+    "floors": 1,
+    "abierta": true
+   },
+   {
+    "name": "depósito",
+    "x0": 50.6,
+    "y0": 22,
+    "x1": 54.5,
+    "y1": 24.62,
+    "h": 3.3,
+    "floors": 1
+   },
+   {
+    "name": "dormitorio 1",
+    "x0": 41.6,
+    "y0": 11.4,
+    "x1": 45.5,
+    "y1": 15.7,
+    "h": 3.83,
+    "floors": 1
+   },
+   {
+    "name": "baño",
+    "x0": 45.5,
+    "y0": 11.4,
+    "x1": 50.6,
+    "y1": 15.7,
+    "h": 2.85,
+    "floors": 1
+   },
+   {
+    "name": "dormitorio 2",
+    "x0": 48.55,
+    "y0": 10.74,
+    "x1": 52.78,
+    "y1": 14.5,
+    "h": 2.85,
+    "floors": 1
+   },
+   {
+    "name": "pérgola de la enredadera",
+    "x0": 52.78,
+    "y0": 10.74,
+    "x1": 54.65,
+    "y1": 14.5,
+    "h": 2.4,
     "floors": 1,
     "pergola": true
    },
    {
-    "name": "cuerpo sur (dormitorios)",
-    "x0": 48.2,
-    "y0": 10.7,
-    "x1": 54.8,
-    "y1": 14.5,
-    "h": 3.3,
-    "floors": 1
+    "name": "cochera",
+    "x0": 45.4,
+    "y0": 24.62,
+    "x1": 51.25,
+    "y1": 28.45,
+    "h": 2.6,
+    "floors": 1,
+    "pergola": true,
+    "nota": "recortada a la divisoria del lote 2"
+   },
+   {
+    "name": "acceso",
+    "x0": 42.1,
+    "y0": 15.7,
+    "x1": 44.46,
+    "y1": 19.2,
+    "h": 2.63,
+    "floors": 1,
+    "pergola": true
    }
   ],
+  "nota": "volúmenes, aberturas y pileta leídos del plano de la Arquitecta Lolia Lima y medidos sobre fotos y videos del lugar (12-2026)",
+  "silueta": [
+   [
+    41.6,
+    11.4
+   ],
+   [
+    48.55,
+    11.4
+   ],
+   [
+    48.55,
+    10.74
+   ],
+   [
+    52.78,
+    10.74
+   ],
+   [
+    52.78,
+    14.5
+   ],
+   [
+    50.6,
+    14.5
+   ],
+   [
+    50.6,
+    22
+   ],
+   [
+    54.5,
+    22
+   ],
+   [
+    54.5,
+    24.62
+   ],
+   [
+    45.4,
+    24.62
+   ],
+   [
+    45.4,
+    22.69
+   ],
+   [
+    44.46,
+    22.69
+   ],
+   [
+    44.46,
+    15.7
+   ],
+   [
+    41.6,
+    15.7
+   ]
+  ],
+  "explanada": {
+   "x0": 54.65,
+   "y0": 14.3,
+   "x1": 57.1,
+   "y1": 21.2
+  },
   "pool": {
-   "x0": 61.3,
-   "y0": 15.6,
-   "x1": 66.3,
-   "y1": 21.3,
+   "x0": 57.6,
+   "y0": 14.55,
+   "x1": 60.55,
+   "y1": 20.45,
+   "jacuzzi": {
+    "x": 61.03,
+    "y": 19.55,
+    "r": 1.35
+   },
+   "contorno": [
+    [
+     57.6,
+     14.55
+    ],
+    [
+     60.55,
+     14.55
+    ],
+    [
+     60.55,
+     18.288
+    ],
+    [
+     60.807,
+     18.219
+    ],
+    [
+     61.073,
+     18.201
+    ],
+    [
+     61.337,
+     18.235
+    ],
+    [
+     61.589,
+     18.321
+    ],
+    [
+     61.819,
+     18.455
+    ],
+    [
+     62.019,
+     18.631
+    ],
+    [
+     62.18,
+     18.843
+    ],
+    [
+     62.296,
+     19.082
+    ],
+    [
+     62.364,
+     19.34
+    ],
+    [
+     62.379,
+     19.606
+    ],
+    [
+     62.342,
+     19.869
+    ],
+    [
+     62.254,
+     20.121
+    ],
+    [
+     62.118,
+     20.35
+    ],
+    [
+     61.94,
+     20.548
+    ],
+    [
+     61.726,
+     20.707
+    ],
+    [
+     61.486,
+     20.821
+    ],
+    [
+     61.227,
+     20.885
+    ],
+    [
+     60.961,
+     20.898
+    ],
+    [
+     60.698,
+     20.859
+    ],
+    [
+     60.448,
+     20.768
+    ],
+    [
+     60.22,
+     20.63
+    ],
+    [
+     60.024,
+     20.45
+    ],
+    [
+     57.6,
+     20.45
+    ]
+   ],
+   "borde": [
+    [
+     57.1,
+     14.05
+    ],
+    [
+     61.05,
+     14.05
+    ],
+    [
+     61.05,
+     17.7
+    ],
+    [
+     61.371,
+     17.732
+    ],
+    [
+     61.682,
+     17.819
+    ],
+    [
+     61.973,
+     17.958
+    ],
+    [
+     62.235,
+     18.147
+    ],
+    [
+     62.461,
+     18.377
+    ],
+    [
+     62.643,
+     18.644
+    ],
+    [
+     62.776,
+     18.938
+    ],
+    [
+     62.856,
+     19.251
+    ],
+    [
+     62.88,
+     19.573
+    ],
+    [
+     62.848,
+     19.894
+    ],
+    [
+     62.76,
+     20.205
+    ],
+    [
+     62.62,
+     20.495
+    ],
+    [
+     62.432,
+     20.757
+    ],
+    [
+     62.201,
+     20.983
+    ],
+    [
+     61.934,
+     21.164
+    ],
+    [
+     61.639,
+     21.297
+    ],
+    [
+     61.327,
+     21.376
+    ],
+    [
+     61.005,
+     21.4
+    ],
+    [
+     60.684,
+     21.367
+    ],
+    [
+     60.373,
+     21.279
+    ],
+    [
+     60.082,
+     21.139
+    ],
+    [
+     59.821,
+     20.95
+    ],
+    [
+     57.1,
+     20.95
+    ]
+   ],
+   "cantos": [
+    [
+     56.65,
+     13.6
+    ],
+    [
+     61.5,
+     13.6
+    ],
+    [
+     61.5,
+     17.299
+    ],
+    [
+     61.858,
+     17.404
+    ],
+    [
+     62.194,
+     17.566
+    ],
+    [
+     62.499,
+     17.78
+    ],
+    [
+     62.766,
+     18.041
+    ],
+    [
+     62.987,
+     18.342
+    ],
+    [
+     63.157,
+     18.674
+    ],
+    [
+     63.27,
+     19.029
+    ],
+    [
+     63.325,
+     19.398
+    ],
+    [
+     63.319,
+     19.771
+    ],
+    [
+     63.253,
+     20.138
+    ],
+    [
+     63.129,
+     20.49
+    ],
+    [
+     62.95,
+     20.817
+    ],
+    [
+     62.72,
+     21.111
+    ],
+    [
+     62.445,
+     21.363
+    ],
+    [
+     62.133,
+     21.568
+    ],
+    [
+     61.793,
+     21.72
+    ],
+    [
+     61.432,
+     21.815
+    ],
+    [
+     61.06,
+     21.85
+    ],
+    [
+     60.688,
+     21.824
+    ],
+    [
+     60.325,
+     21.739
+    ],
+    [
+     59.98,
+     21.597
+    ],
+    [
+     59.663,
+     21.4
+    ],
+    [
+     56.65,
+     21.4
+    ]
+   ],
    "deck": {
-    "x0": 60.8,
-    "y0": 14.8,
-    "x1": 67.3,
-    "y1": 22.3
+    "x0": 57.1,
+    "y0": 13.6,
+    "x1": 63.34,
+    "y1": 21.86
    }
   },
   "driveway": {
    "from": [
-    34,
-    22
+    34.15,
+    26.5
    ],
    "to": [
     45.4,
-    27
+    26.5
    ],
-   "width": 3
+   "width": 3.2
   }
  },
  "trees_plan": [
@@ -10875,7 +11310,6 @@
   "fuente": "Plano de ubicación georreferenciado del título · ingeniero en ciencias geográficas matriculado · 05-06-2026",
   "equipo": "Receptor GNSS · medición RTK (tiempo real cinemática)",
   "crs": "UTM zona 21 Sur · Datum WGS84 (EPSG:32721)",
-  "fraccion": "C",
   "lugar": "Pirayu'i",
   "distrito": "San Bernardino",
   "departamento": "Cordillera",
@@ -10956,13 +11390,6 @@
    "lindero oeste (n2–c)": 60,
    "fondo (c–b)": 45,
    "lindero este (b–a)": 100
-  },
-  "linderos": {
-   "frente (2–a)": "camino vecinal (ruta San Bernardino – Pirayú según el plano de la arquitecta)",
-   "lado (2–n1)": "camino vecinal",
-   "quiebre y lindero oeste (n1–n2–c)": "fracciones D, E, F y G",
-   "fondo (c–b)": "camino vecinal",
-   "lindero este (b–a)": "fracción B (derechos del vendedor)"
   }
  },
  "islands": [

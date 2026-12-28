@@ -321,6 +321,16 @@
     }
   }
 
+  /* Con la maqueta ya abierta, el lote se le pide directamente: la cámara vuela hasta él, sin volver a cargar. */
+  function flyToLot(params) {
+    var n = /(?:^|&)lote=([1-7])(?:&|$)/.exec(params), app;
+    try { app = frame.contentWindow.PW.app; } catch (e) { return false; }
+    if (!n || !app || !app.state || !app.state.ready) return false;
+    app.select(+n[1], false);
+    app.setView('lote');
+    return true;
+  }
+
   function openStage(params) {
     if (!stage || !media) return;
     var src = viewerUrl(params, true);
@@ -343,10 +353,10 @@
       media.appendChild(frame);
       stage.classList.add('is-live');
       if (status) status.textContent = STAGE.loading;
-    } else if (frame.getAttribute('src') !== src) {
+    } else if (!flyToLot(params)) { /* todavía estaba cargando: se vuelve a pedir, sin sumar un paso al botón «Atrás» */
       stage.classList.remove('is-ready');
       if (status) status.textContent = STAGE.switching;
-      frame.setAttribute('src', src);
+      frame.contentWindow.location.replace(src);
     }
     if (fullLink) fullLink.setAttribute('href', viewerUrl(params, false));
     markLot(params);

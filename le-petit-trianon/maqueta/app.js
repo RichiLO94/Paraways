@@ -765,7 +765,11 @@
     bindControls(renderer.domElement); addEventListener('keydown', onKey);
     addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; renderer.setSize(innerWidth, innerHeight); post && post.setSize(innerWidth, innerHeight); rotulos.concat(Object.values(numeros)).forEach(o => { o.w = 0; }); tPaneles = -1e9; frameForSheet(); });
     setupPost();
-    document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running && !rafId) { lastT = performance.now(); loop(); } });
+    /* solo dibuja cuando se ve: ni en otra pestaña, ni cuando la página que la incrusta ya siguió de largo */
+    let aLaVista = true;
+    const seguir = () => { running = aLaVista && !document.hidden; if (running && !rafId) { lastT = performance.now(); loop(); } };
+    document.addEventListener('visibilitychange', seguir);
+    if ('IntersectionObserver' in window) new IntersectionObserver((es) => { aLaVista = es[es.length - 1].isIntersecting; seguir(); }).observe(renderer.domElement);
     ui && ui.setLoading && ui.setLoading(false); ui && ui.setView('maqueta'); ui && ui.setMode(state.mode); ui && ui.setLight(state.light);
     state.ready = true; frameForSheet(); loop();
     /* estado inicial: ?lote= abre el lote (vista lote salvo que la URL pida otra), ?view= fija la vista; si no, la entrada cinematográfica a la maqueta */
