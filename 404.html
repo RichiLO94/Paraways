@@ -3,75 +3,83 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Paraways | Coordenadas no encontradas</title>
+    <title>Página no encontrada | Paraways</title>
     <meta name="robots" content="noindex" />
-    <link rel="icon" type="image/svg+xml" href="/assets/paraways-mark.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet" />
+    <meta name="theme-color" content="#0B1738" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/assets/icono.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/icono-180.png" />
+    <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/newsreader-italica.woff2" as="font" type="font/woff2" crossorigin />
     <style>
+      @font-face { font-family: "Newsreader"; font-style: normal; font-weight: 400 500; font-display: swap; src: url("/assets/fonts/newsreader.woff2") format("woff2"); }
+      @font-face { font-family: "Newsreader"; font-style: italic; font-weight: 400; font-display: swap; src: url("/assets/fonts/newsreader-italica.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-style: normal; font-weight: 300 600; font-display: swap; src: url("/assets/fonts/inter.woff2") format("woff2"); }
+      @font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400 500; font-display: swap; src: url("/assets/fonts/jetbrains-mono.woff2") format("woff2"); }
       * { box-sizing: border-box; }
-      body {
-        margin: 0; min-height: 100vh;
-        display: flex; align-items: center; justify-content: center;
-        background: linear-gradient(160deg, #0B1738 45%, #070E22);
-        color: #F2EDE0;
-        font: 300 16px/1.62 "Inter", Arial, sans-serif;
-        text-align: center; padding: 24px;
-        position: relative; overflow: hidden;
-      }
-      .field { position: absolute; inset: 0; pointer-events: none; opacity: 0.5; }
-      .card { position: relative; z-index: 1; max-width: 560px; }
-      .mark { width: 64px; height: 64px; margin: 0 auto 34px; opacity: 0.9; animation: drift 16s ease-in-out infinite; filter: invert(92%) sepia(8%) saturate(340%) hue-rotate(357deg); }
-      .code { font: 500 12px/1 "JetBrains Mono", monospace; letter-spacing: 0.24em; color: #B8935A; margin: 0 0 20px; }
-      h1 { font: 400 clamp(34px, 6vw, 52px)/1.1 "Newsreader", Georgia, serif; letter-spacing: -0.02em; margin: 0 0 18px; color: #F2EDE0; }
-      h1 em { font-style: italic; color: #B8935A; }
-      p { color: rgba(242, 237, 224, 0.7); max-width: 440px; margin: 0 auto 34px; }
-      .small { font-size: 13px; color: rgba(242, 237, 224, 0.5); margin-top: 14px; }
-      .cta {
-        display: inline-flex; align-items: center; gap: 14px;
-        padding: 14px 26px; border: 1px solid #6B1018; border-radius: 2px;
-        background: #6B1018; color: #F2EDE0;
-        font: 500 14px "Inter", Arial, sans-serif; text-decoration: none;
-        transition: background 0.3s, transform 0.3s;
-      }
+      body { margin: 0; background: linear-gradient(160deg, #0B1738 45%, #070E22) fixed; color: #F2EDE0; font: 300 1.0625rem/1.62 "Inter", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+      .lamina { position: relative; overflow: hidden; }
+      main { position: relative; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; gap: 48px; max-width: 1240px; margin: 0 auto; padding: 44px 60px 40px; }
+      /* La carta de rumbos en noche (tools/carta/carta.py), con centro en Asunción */
+      .carta { position: absolute; z-index: 0; --d: min(1180px, 118vh); width: var(--d); height: var(--d); left: calc(50% + 420px); top: 52%; transform: translate(-50%, -50%); pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 6%, #000 19%); mask-image: linear-gradient(90deg, transparent 6%, #000 19%); }
+      .carta img, .carta svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .carta text { font: 500 27px "Newsreader", Georgia, serif; fill: #F2EDE0; paint-order: stroke; stroke: #0B1738; stroke-width: 7px; stroke-linejoin: round; }
+      .carta .dato { font: 500 19px "JetBrains Mono", monospace; letter-spacing: 0.05em; fill: #CFAD74; }
+      .marca { position: relative; z-index: 1; align-self: flex-start; display: inline-flex; align-items: center; gap: 11px; color: #F2EDE0; font: 500 1.625rem/1 "Newsreader", Georgia, serif; letter-spacing: -0.02em; text-decoration: none; }
+      .marca svg { width: 30px; height: 30px; }
+      .copia { position: relative; z-index: 1; max-width: 560px; }
+      .rotulo { margin: 0 0 18px; font: 500 0.75rem/1.5 "JetBrains Mono", monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #CFAD74; }
+      h1 { margin: 0 0 22px; font: 400 clamp(2.5rem, 1.6rem + 3.1vw, 4.375rem)/1.06 "Newsreader", Georgia, serif; letter-spacing: -0.026em; }
+      h1 em { display: block; font-style: italic; color: #CFAD74; }
+      .copia > p:not(.rotulo) { margin: 0 0 34px; max-width: 27em; color: rgba(242, 237, 224, 0.84); text-wrap: pretty; }
+      .cta { display: inline-flex; align-items: center; gap: 14px; min-height: 52px; padding: 14px 26px; border: 1px solid #6B1018; border-radius: 2px; background: #6B1018; color: #F2EDE0; font: 500 1rem/1.2 "Inter", Arial, sans-serif; text-decoration: none; transition: background 0.3s, transform 0.3s; }
       .cta:hover { background: #7A1420; transform: translateY(-2px); }
-      .arw { display: inline-flex; align-items: center; line-height: 0; }
-      .arw svg { width: 14px; height: 14px; display: block; }
-      .coords { margin-top: 46px; font: 400 10.5px/1 "JetBrains Mono", monospace; letter-spacing: 0.16em; color: rgba(242, 237, 224, 0.35); }
-      @keyframes drift { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(4deg); } }
-      @media (prefers-reduced-motion: reduce) { .mark { animation: none; } }
+      .cta svg { width: 15px; height: 15px; }
+      nav { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 4px 26px; }
+      nav a { padding: 9px 0; color: rgba(242, 237, 224, 0.78); font-size: 0.9375rem; font-weight: 400; text-underline-offset: 5px; text-decoration-color: rgba(207, 173, 116, 0.5); text-decoration-thickness: 1px; }
+      nav a:hover { color: #F2EDE0; text-decoration-color: #CFAD74; }
+      :focus-visible { outline: 2px solid #CFAD74; outline-offset: 4px; }
+      @media (max-width: 900px) {
+        main { padding: 28px 24px 26px; }
+        .carta { --d: 560px; left: 78%; top: 272px; -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent 70%); mask-image: linear-gradient(180deg, #000 52%, transparent 70%); }
+        .carta text { display: none; }
+        .copia { margin-top: auto; }
+      }
+      @media (prefers-reduced-motion: reduce) { .cta { transition: none; } .cta:hover { transform: none; } }
     </style>
   </head>
   <body>
-    <div class="field" aria-hidden="true" id="stars"></div>
-    <div class="card">
-      <img class="mark" src="/assets/paraways-mark.svg" alt="" />
-      <p class="code">ERROR 404 · FUERA DE CARTA</p>
-      <h1>Coordenadas<br /><em>no encontradas.</em></h1>
-      <p>La página que buscas no está en este mapa. El resto del territorio sigue exactamente donde lo dejamos.</p>
-      <a class="cta" href="/">Volver al inicio <span class="arw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 12.5 3.5M5.5 3.5h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-      <p class="small"><a href="/pt/" style="color:rgba(242,237,224,.55)">Português</a> · <a href="/en/" style="color:rgba(242,237,224,.55)">English</a> · <a href="/fr/" style="color:rgba(242,237,224,.55)">Français</a> · <a href="/observatorio/" style="color:rgba(242,237,224,.55)">Observatorio</a> · <a href="/le-petit-trianon/" style="color:rgba(242,237,224,.55)">Le Petit Trianon</a></p>
-      <p class="coords">25°16′S · 57°38′O — AQUÍ SÍ HAY MAPA</p>
+    <div class="lamina">
+      <div class="carta" aria-hidden="true">
+        <img src="/assets/carta-noche.svg" width="1480" height="1480" alt="" />
+        <svg viewBox="-740 -740 1480 1480"><text x="-40" y="10" text-anchor="end">Asunción</text><text class="dato" x="-40" y="40" text-anchor="end" id="coord">25°16′S · 57°38′O</text></svg>
+      </div>
+    <main>
+      <a class="marca" href="/" data-inicio><svg viewBox="22 22 76 76" aria-hidden="true"><path d="M60 24V49M60 71V96M24 60H49M71 60H96M34.5 34.5 52.2 52.2M67.8 67.8 85.5 85.5M85.5 34.5 67.8 52.2M52.2 67.8 34.5 85.5" stroke="#B8935A" stroke-width="2.8" stroke-linecap="round"/><circle cx="60" cy="60" r="5" fill="none" stroke="#F2EDE0" stroke-width="2.2"/></svg>paraways</a>
+      <div class="copia">
+        <p class="rotulo" data-t="rotulo">Error 404 · Fuera de carta</p>
+        <h1><span data-t="titulo">Coordenadas</span><em data-t="remate">no encontradas.</em></h1>
+        <p data-t="texto">La página que buscas no está en este mapa. El resto del territorio sigue exactamente donde lo dejamos.</p>
+        <a class="cta" href="/" data-inicio><span data-t="volver">Volver al inicio</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+      <nav aria-label="Paraways"><a href="/">Español</a><a href="/pt/" hreflang="pt" lang="pt">Português</a><a href="/en/" hreflang="en" lang="en">English</a><a href="/fr/" hreflang="fr" lang="fr">Français</a><a href="/le-petit-trianon/" data-trianon>Le Petit Trianon</a><a href="/observatorio/">Observatorio</a></nav>
+    </main>
     </div>
     <script>
+      /* El mismo archivo atiende a los cuatro idiomas: se lee en el de la dirección que falló (/pt/…, /en/…, /fr/…) */
       (function () {
-        const host = document.getElementById('stars');
-        const svgNS = 'http://www.w3.org/2000/svg';
-        const svg = document.createElementNS(svgNS, 'svg');
-        svg.setAttribute('width', '100%'); svg.setAttribute('height', '100%');
-        let seed = 404404;
-        const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
-        for (let i = 0; i < 90; i++) {
-          const c = document.createElementNS(svgNS, 'circle');
-          c.setAttribute('cx', (rnd() * 100).toFixed(2) + '%');
-          c.setAttribute('cy', (rnd() * 100).toFixed(2) + '%');
-          c.setAttribute('r', rnd() > 0.92 ? 1.5 : 0.8);
-          c.setAttribute('fill', '#F2EDE0');
-          c.setAttribute('opacity', (0.06 + rnd() * 0.24).toFixed(2));
-          svg.appendChild(c);
-        }
-        host.appendChild(svg);
+        var l = (location.pathname.match(/^\/(pt|en|fr)(\/|$)/) || [])[1];
+        if (!l) return;
+        var t = {
+          pt: { rotulo: 'Erro 404 · Fora da carta', titulo: 'Coordenadas', remate: 'não encontradas.', texto: 'A página que você procura não está neste mapa. O resto do território continua exatamente onde o deixamos.', volver: 'Voltar ao início', t: 'Página não encontrada | Paraways' },
+          en: { rotulo: 'Error 404 · Off the chart', titulo: 'Coordinates', remate: 'not found.', texto: 'The page you are looking for is not on this map. The rest of the territory is exactly where we left it.', volver: 'Back to the home page', t: 'Page not found | Paraways' },
+          fr: { rotulo: 'Erreur 404 · Hors carte', titulo: 'Coordonnées', remate: 'introuvables.', texto: 'La page que vous cherchez n’est pas sur cette carte. Le reste du territoire est exactement là où nous l’avons laissé.', volver: 'Revenir à l’accueil', t: 'Page introuvable | Paraways' }
+        }[l];
+        document.documentElement.lang = l; document.title = t.t;
+        document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t[e.getAttribute('data-t')]; });
+        document.querySelectorAll('[data-inicio]').forEach(function (e) { e.setAttribute('href', '/' + l + '/'); });
+        document.querySelector('[data-trianon]').setAttribute('href', '/' + l + '/le-petit-trianon/');
+        if (l === 'en') document.getElementById('coord').textContent = '25°16′S · 57°38′W';
       })();
     </script>
   </body>

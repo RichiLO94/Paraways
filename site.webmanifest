@@ -1,0 +1,14 @@
+{
+  "name": "Paraways",
+  "short_name": "Paraways",
+  "description": "Residencia, cédula, RUC, cuenta bancaria e inversión en Paraguay.",
+  "lang": "es",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#F2EDE0",
+  "theme_color": "#F2EDE0",
+  "icons": [
+    { "src": "/assets/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/assets/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

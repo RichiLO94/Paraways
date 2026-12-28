@@ -31,15 +31,15 @@ const observer = new IntersectionObserver(
 );
 revealItems.forEach((item) => observer.observe(item));
 
-/* ── Parallax sutil de la brújula del hero ─────────────────── */
-const threadField = document.querySelector('.thread-field');
+/* ── Parallax sutil de la carta de rumbos del hero ─────────── */
+const carta = document.querySelector('.carta');
 const glow = document.querySelector('.glow');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (threadField && !reducedMotion) {
+if (carta && !reducedMotion && matchMedia('(min-width: 721px)').matches) {
   let ticking = false;
   const parallax = () => {
     const y = window.scrollY;
-    threadField.style.translate = `0 ${y * -0.07}px`;
+    carta.style.translate = `0 ${y * 0.06}px`;
     if (glow) glow.style.translate = `0 ${y * 0.05}px`;
     ticking = false;
   };
@@ -55,23 +55,23 @@ const message = document.querySelector('#form-message');
 const FORM_TEXTS = {
   es: {
     sending: 'Enviando…',
-    ok: 'Gracias. Nuestro equipo recibió tu consulta y te responderá dentro de las próximas 48 horas.',
+    ok: 'Gracias. Nuestro equipo recibió tu consulta y te responderá en 48 horas.',
     fail: 'No se pudo enviar la consulta. Inténtalo de nuevo o escríbenos por correo.',
   },
   pt: {
     sending: 'Enviando…',
-    ok: 'Obrigado. Nossa equipe recebeu a sua consulta e vai responder dentro das próximas 48 horas.',
+    ok: 'Obrigado. Nossa equipe recebeu a sua consulta e vai responder em até 48 horas.',
     fail: 'Não foi possível enviar a consulta. Tente novamente ou escreva para o nosso e-mail.',
   },
   en: {
     sending: 'Sending…',
-    ok: 'Thank you. Our team has received your inquiry and will reply within 48 hours.',
-    fail: 'Your inquiry could not be sent. Please try again or email us.',
+    ok: 'Thank you. Our team has received your enquiry and will reply within 48 hours.',
+    fail: 'Your enquiry could not be sent. Please try again or email us.',
   },
   fr: {
     sending: 'Envoi en cours…',
     ok: 'Merci. Notre équipe a bien reçu votre demande et vous répondra sous 48 heures.',
-    fail: "Votre demande n'a pas pu être envoyée. Réessayez, ou écrivez-nous par e-mail.",
+    fail: 'Votre demande n’a pas pu être envoyée. Réessayez, ou écrivez-nous par e-mail.',
   },
 };
 const formText = FORM_TEXTS[document.documentElement.lang] || FORM_TEXTS.es;
@@ -122,6 +122,15 @@ document.querySelectorAll('a[href*="wa.me"]').forEach((a) => {
   a.addEventListener('click', () => track('whatsapp_click', a.dataset.waFrom || 'page'));
 });
 
+/* ── Impresión: las preguntas salen abiertas y las fotos diferidas se cargan antes (impresion.css) ── */
+addEventListener('beforeprint', () => {
+  document.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
+  document.querySelectorAll('details:not([open])').forEach((d) => { d.open = true; d.dataset.impresa = ''; });
+});
+addEventListener('afterprint', () => {
+  document.querySelectorAll('details[data-impresa]').forEach((d) => { d.open = false; delete d.dataset.impresa; });
+});
+
 /* ── Glifos de fase (íconos de los servicios) ──────────────── */
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const polar = (cx, cy, r, deg) => {
@@ -161,7 +170,7 @@ document.querySelectorAll('.glifo').forEach((svg) => {
   }
 });
 
-/* ── Constelación del cierre (sección de contacto) ─────────── */
+/* ── Cielo del cierre (sección de contacto) ────────────────── */
 (function constellation() {
   const host = document.querySelector('.constellation');
   if (!host) return;
@@ -176,25 +185,18 @@ document.querySelectorAll('.glifo').forEach((svg) => {
       fill: '#F2EDE0', opacity: (0.08 + rnd() * 0.22).toFixed(2),
     });
   }
-  const g = svgEl(svg, 'g', { transform: 'translate(-140, 60)' });
-  const pts = [];
-  for (let i = 0; i < 8; i++) {
-    const [x, y] = polar(0, 0, 64 + (i % 2 ? 5 : -4), i * 45);
-    pts.push([x, y]);
-  }
-  pts.forEach(([x1, y1], i) => {
-    const [x2, y2] = pts[(i + 1) % 8];
-    svgEl(g, 'line', { x1, y1, x2, y2, stroke: '#F2EDE0', 'stroke-width': 0.6, opacity: 0.28 });
-  });
-  pts.forEach(([x, y], i) => svgEl(g, 'circle', { cx: x, cy: y, r: i % 3 === 0 ? 2.2 : 1.6, fill: '#F2EDE0', opacity: 0.6 }));
-  svgEl(g, 'circle', { cx: 0, cy: 0, r: 3, fill: '#A81E2B', opacity: 0.95 });
-  svgEl(g, 'circle', { cx: 0, cy: 0, r: 9, fill: 'none', stroke: '#B8935A', 'stroke-width': 1, opacity: 0.7 });
-  const place = () => {
-    const w = host.clientWidth;
-    g.setAttribute('transform', `translate(${w - 160}, 130)`);
-  };
-  place();
-  window.addEventListener('resize', place, { passive: true });
+})();
+
+/* ── El mundo desde Asunción: los hilos de oro se dibujan al entrar en pantalla ── */
+(function mundo() {
+  const mapa = document.querySelector('.mundo');
+  if (!mapa) return;
+  if (reducedMotion || !('IntersectionObserver' in window)) { mapa.classList.add('is-visible'); return; }
+  new IntersectionObserver(([e], io) => {
+    if (!e.isIntersecting) return;
+    mapa.classList.add('is-visible');
+    io.disconnect();
+  }, { threshold: 0.18 }).observe(mapa);
 })();
 
 /* ═══ Materia y Luz — capa cinemática ══════════════════════════ */
@@ -212,6 +214,15 @@ if (topNav) {
       glassOn = on;
       topNav.classList.toggle('is-glass', on);
     }
+    if (on) tono();
+  };
+  /* Sobre una banda de noche el vidrio se oscurece: la barra siempre pertenece a la sección que tiene debajo. */
+  const NOCHE = '.night, .contact, .obs-band, .lpt-band, .ed-hero, .lpt2-noche, [data-tono="noche"]';
+  const bandas = Array.from(document.querySelectorAll('main > section, main > header, main > div, body > header, footer'));
+  const tono = () => {
+    const y = topNav.offsetHeight / 2;
+    const b = bandas.find((el) => { const c = el.getBoundingClientRect(); return c.top <= y && c.bottom > y; });
+    if (b) topNav.classList.toggle('sobre-noche', b.matches(NOCHE));
   };
   document.addEventListener('scroll', glassToggle, { passive: true });
   glassToggle();
@@ -231,14 +242,14 @@ if (!reducedMotion && matchMedia('(hover: hover) and (pointer: fine)').matches) 
 /* ── Polvo de oro: motas de luz en el hero ─────────────────── */
 (function goldDust() {
   const hero = document.querySelector('.hero');
-  if (!hero || reducedMotion) return;
+  if (!hero || reducedMotion || window.innerWidth <= 1000) return; // solo sobre la carta; en el celular no hace falta
   const canvas = document.createElement('canvas');
   canvas.className = 'dust';
   canvas.setAttribute('aria-hidden', 'true');
   hero.appendChild(canvas);
   const ctx = canvas.getContext('2d');
   const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
-  const N = window.innerWidth < 720 ? 20 : 42;
+  const N = 18;
   let w = 0, h = 0, inView = false, running = false, raf = 0;
   const dots = [];
   const reset = (d, anywhere) => {
@@ -251,8 +262,8 @@ if (!reducedMotion && matchMedia('(hover: hover) and (pointer: fine)').matches) 
     d.ts = 0.004 + Math.random() * 0.012;
   };
   const size = () => {
-    w = hero.clientWidth;
-    h = hero.clientHeight;
+    w = canvas.clientWidth;
+    h = canvas.clientHeight;
     canvas.width = Math.round(w * DPR);
     canvas.height = Math.round(h * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -283,6 +294,38 @@ if (!reducedMotion && matchMedia('(hover: hover) and (pointer: fine)').matches) 
   io.observe(canvas);
   document.addEventListener('visibilitychange', sync);
   window.addEventListener('resize', size, { passive: true });
+})();
+
+/* ── Índice en pantallas sin menú: las secciones con su numeral, como en el margen del escritorio ── */
+(function indice() {
+  const T = PW_I18N.indice;
+  const nav = document.querySelector('.top-nav');
+  const langs = nav?.querySelector('.langs');
+  if (!T || !langs || typeof HTMLDialogElement === 'undefined') return;
+  const names = PW_I18N.sections || {};
+  const filas = [...document.querySelectorAll('main section[id]')].filter((x) => names[x.id]).map((x) => {
+    const num = x.querySelector('.marginalia')?.textContent.trim() || '';
+    return `<li><a href="#${x.id}"><i aria-hidden="true">${num}</i><span>${names[x.id]}</span></a></li>`;
+  }).join('');
+  const boton = document.createElement('button');
+  boton.type = 'button';
+  boton.className = 'indice-boton';
+  boton.setAttribute('aria-haspopup', 'dialog');
+  boton.setAttribute('aria-label', T.abrir);
+  boton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  langs.after(boton);
+  nav.classList.add('con-indice');
+  const hoja = document.createElement('dialog');
+  hoja.className = 'indice';
+  hoja.setAttribute('aria-label', T.abrir);
+  hoja.innerHTML = `<div class="indice-cab"><p class="eyebrow">${T.abrir}</p><button type="button" class="indice-cerrar" aria-label="${T.cerrar}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div><nav aria-label="${T.abrir}"><ol>${filas}</ol></nav>`;
+  document.body.appendChild(hoja);
+  boton.addEventListener('click', () => hoja.showModal());
+  hoja.addEventListener('click', (e) => {
+    if (e.target === hoja || e.target.closest('.indice-cerrar') || e.target.closest('a')) hoja.close();
+  });
+  // Si la ventana crece hasta mostrar el menú completo, la hoja no queda abierta detrás
+  window.matchMedia('(min-width: 1181px)').addEventListener?.('change', (e) => { if (e.matches && hoja.open) hoja.close(); });
 })();
 
 /* ── Glifos de fase que se dibujan al entrar en viewport ───── */

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=1200" />
+  <meta name="robots" content="noindex" />
+  <title>Tarjeta para compartir · Paraways</title>
+  <!-- Plantilla de la tarjeta que se ve al compartir la portada (1200×630), una por idioma. Se renderiza con
+       tools/marca/og.js sobre el servidor local: /tools/marca/og.html?lang=es|pt|en|fr → assets/og-<idioma>.png.
+       Tipografías del sitio (assets/fonts) y la carta de rumbos con centro en Asunción (assets/carta-papel.svg). -->
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #F2EDE0; }
+    .t { position: relative; width: 1200px; height: 630px; overflow: hidden; color: #1A1A1A; background: linear-gradient(150deg, #F8F4E8, #F2EDE0 55%, #E8E0D1); }
+    .t img { position: absolute; width: 1010px; height: 1010px; left: 452px; top: -148px; }
+    .t svg.r { position: absolute; width: 1010px; height: 1010px; left: 452px; top: -148px; overflow: visible; }
+    .t svg.r text { font-family: Newsreader, Georgia, serif; fill: #0B1738; paint-order: stroke; stroke: #F1EBDD; stroke-width: 7px; stroke-linejoin: round; }
+    .velo { position: absolute; inset: 0; background: linear-gradient(90deg, #F5F0E4 0 470px, rgba(245, 240, 228, 0) 720px); }
+    .marca { position: absolute; left: 72px; top: 58px; display: flex; align-items: center; gap: 14px; font: 500 35px/1 Newsreader, Georgia, serif; letter-spacing: -0.02em; }
+    .marca svg { width: 40px; height: 40px; }
+    .copia { position: absolute; left: 72px; bottom: 128px; width: 720px; }
+    .rot { margin: 0 0 20px; font: 500 16px/1.4 'JetBrains Mono', monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #6B1018; }
+    h1 { margin: 0; font: 400 72px/1.04 Newsreader, Georgia, serif; letter-spacing: -0.026em; color: #1A1A1A; white-space: pre-line; }
+    h1 em { display: block; font-style: italic; color: #6B1018; text-decoration: none; }
+    .pie { position: absolute; left: 72px; right: 72px; bottom: 50px; padding-top: 18px; display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid rgba(11, 23, 56, 0.22); font: 400 18px/1.2 Inter, Arial, sans-serif; color: rgba(26, 26, 26, 0.74); }
+    .pie span:last-child { font: 500 14px/1.2 'JetBrains Mono', monospace; letter-spacing: 0.12em; color: #7A5C28; }
+  </style>
+</head>
+<body>
+  <div class="t">
+    <img src="/assets/carta-papel.svg" alt="" />
+    <svg class="r" viewBox="-740 -740 1480 1480" aria-hidden="true"><text x="-40" y="16" text-anchor="end" font-size="40" font-weight="500" id="asu">Asunción</text></svg>
+    <div class="velo"></div>
+    <div class="marca"><svg viewBox="22 22 76 76" aria-hidden="true"><g stroke="#6B1018" stroke-width="3" stroke-linecap="round"><path d="M60 24V49M60 71V96M24 60H49M71 60H96M34.5 34.5 52.2 52.2M67.8 67.8 85.5 85.5M85.5 34.5 67.8 52.2M52.2 67.8 34.5 85.5"/></g><circle cx="60" cy="60" r="5" fill="none" stroke="#B8935A" stroke-width="2.4"/></svg>paraways</div>
+    <div class="copia"><p class="rot" id="rot"></p><h1><span id="a"></span><em id="b"></em></h1></div>
+    <div class="pie"><span id="pie"></span><span id="coord"></span></div>
+  </div>
+  <script>
+    (function () {
+      var T = {
+        es: ['Residencia en Paraguay · Asunción', 'Tu residencia\nen Paraguay,', 'gestionada de\nprincipio a fin.', 'Residencia · Cédula · RUC · Banco · Inversión', 'O'],
+        pt: ['Residência no Paraguai · Assunção', 'Sua residência\nno Paraguai,', 'cuidada do\ninício ao fim.', 'Residência · Cédula · RUC · Banco · Investimento', 'O'],
+        en: ['Residency in Paraguay · Asunción', 'Your residency\nin Paraguay,', 'handled from\nstart to finish.', 'Residency · Cédula · RUC · Banking · Investment', 'W'],
+        fr: ['Résidence au Paraguay · Asunción', 'Votre résidence\nau Paraguay,', 'menée de\nbout en bout.', 'Résidence · Cédula · RUC · Banque · Investissement', 'O']
+      };
+      var l = new URLSearchParams(location.search).get('lang') || 'es', t = T[l] || T.es;
+      document.documentElement.lang = l;
+      ['rot', 'a', 'b', 'pie'].forEach(function (k, i) { document.getElementById(k).textContent = t[i]; });
+      document.getElementById('coord').textContent = '25°16′S · 57°38′' + t[4];
+    })();
+  </script>
+</body>
+</html>

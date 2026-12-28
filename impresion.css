@@ -1,0 +1,150 @@
+/* Paraways · hoja de impresión (media="print"): la página sale como un documento del estudio, en A4 y con membrete.
+   Márgenes de la identidad: 64 / 72 / 56 / 96 px. Tinta sobre blanco; oro solo en filetes y numerales.
+   Se carga en la portada y en Le Petit Trianon, en los cuatro idiomas; script.js abre las preguntas antes de imprimir. */
+@page {
+  size: A4; margin: 17mm 19mm 17mm 25mm;
+  @bottom-left { content: "Paraways · paraways.com"; font: 400 7.5pt/1 Inter, sans-serif; color: #7A5C28; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 400 7.5pt/1 Inter, sans-serif; color: #7A5C28; }
+}
+:root { --texto: #1A1A1A; --hilo: rgba(107, 16, 24, 0.22); }
+*, *::before, *::after { animation: none !important; transition: none !important; box-shadow: none !important; text-shadow: none !important; }
+html, body { background: #fff !important; }
+body { color: var(--texto); font: 400 10pt/1.52 Inter, Arial, sans-serif; overflow: visible; }
+
+/* lo que solo sirve en pantalla */
+.progress, .fab, .nav-links, .langs, .indice, .indice-boton, .glifo, .glow, .dust, .fugaz, canvas, .constellation, .mundo, .carta, .coords,
+.py-map, .regla, .regla-lectura, .lpt2 .marginalia, .hero-actions, .ip-actions, .cta, .quiet-link, .whatsapp-link, .arw, .contact-options, form, .form-fallback, .fine-print,
+section[id^="diagn"], .obs-band, .lpt2-film, .lpt2-cierre__bg, .lpt-chips, .diag-opts, .lpt2-acc, .lpt2-lotes thead th:last-child,
+.lpt-stage__overlay, .lpt-stage__loop, .lpt-stage__frame, .lpt-stage__status, .lpt-stage__note, .lpt-stage__links, .lpt-stage__plinth, .lpt2-chico .quiet-link { display: none !important; }
+
+/* todo a la vista, sin los fondos de color de la pantalla */
+.reveal, .line-up, .hero .line span, .line span { opacity: 1 !important; transform: none !important; filter: none !important; }
+header, main, footer, section, .wrap, .statement, .night, .process, .arrival, .contact, .lpt-band, .lpt2-hero, .lpt2-maqueta, .lpt2-cierre {
+  background: none !important; color: var(--texto) !important; min-height: 0 !important; height: auto !important; padding: 0 !important; margin: 0 !important; border: 0 !important; width: auto !important; max-width: none !important;
+}
+section::before, section::after, header::before, header::after, .wrap::before, .wrap::after { display: none !important; }
+main > section[id] { padding-top: 9mm !important; }
+.hero-copy, .lpt2-hero__copy, .lpt2-hero__main, .lpt2-hero__offer { display: block !important; padding: 0 !important; margin: 0 !important; max-width: none !important; min-height: 0 !important; }
+
+/* membrete */
+.top-nav { position: static !important; display: flex !important; justify-content: space-between; align-items: center; padding: 0 0 4mm !important; margin: 0 0 11mm !important; border: 0 !important; border-bottom: 0.6pt solid #B8935A !important; background: none !important; transform: none !important; }
+.top-nav::after { content: "Asunción · Paraguay"; font: 400 7.5pt/1 "JetBrains Mono", monospace; letter-spacing: 0.1em; text-transform: uppercase; color: #7A5C28; }
+:lang(pt) .top-nav::after { content: "Assunção · Paraguai"; }
+.top-nav .brand, .top-nav .brand span, .top-nav .brand b { color: #1A1A1A !important; font-size: 15pt; }
+.top-nav .brand-mark { width: 24px; height: 24px; }
+.brand-mark line, .brand-mark circle { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; }
+
+/* tipografía de documento */
+h1, h2, h3, h4 { color: var(--texto) !important; break-after: avoid; break-inside: avoid; text-wrap: balance; max-width: none !important; margin: 0 !important; }
+h1 { font-size: 25pt !important; line-height: 1.12 !important; }
+h2 { font-size: 17.5pt !important; line-height: 1.18 !important; }
+h3 { font-size: 11.5pt !important; line-height: 1.3 !important; margin: 0 0 1mm !important; }
+h1 em, h2 em, h3 em { color: #6B1018 !important; text-decoration: none !important; }
+p, li, dd, dt, td, th, figcaption, small, summary { color: var(--texto) !important; max-width: none !important; orphans: 3; widows: 3; }
+p, li { font-size: 10pt !important; line-height: 1.52 !important; }
+p { margin: 2.4mm 0 0 !important; }
+a { color: inherit !important; text-decoration: none !important; }
+.eyebrow, .lpt2-nombre, .lpt2-rotulo, .card-kicker, .umbral-kicker, .expediente-kicker, .ip-chip, .ip-common span {
+  font-size: 7.5pt !important; line-height: 1.4 !important; color: #7A5C28 !important; margin: 0 0 2mm !important; break-after: avoid;
+}
+.marginalia { position: static !important; display: block !important; float: none !important; text-align: left !important; transform: none !important; width: auto !important; height: auto !important; color: #7A5C28 !important; opacity: 1 !important; font-size: 13pt !important; line-height: 1 !important; margin: 0 0 1.5mm !important; padding: 0 !important; break-after: avoid; }
+.section-lead, .lead, .lpt2-hero__lead, .lpt-band__lead { font-size: 11pt !important; line-height: 1.5 !important; }
+
+/* rejillas: dos columnas de papel y sin partir fichas */
+.split { display: block !important; }
+.service-grid, .ip-grid, .fit-grid, .arrival-card ol, .arrival-card ul, .process ol, .lpt2-opciones, .lpt2-uso dl, .lpt2-trust, .team, .lpt2-oferta { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 5mm 8mm !important; margin: 5mm 0 0 !important; padding: 0 !important; }
+.service-grid > *, .ip-grid > *, .fit-grid > *, .arrival-card li, .process li, .lpt2-opciones > *, .lpt2-uso dl > *, .lpt2-trust > *, .team > *, .lpt2-oferta > li, .faq-list > details, .stat-row > *, tr, figure {
+  break-inside: avoid; background: none !important; border: 0 !important; padding: 0 !important; margin: 0; min-height: 0 !important; transform: none !important;
+}
+.service-grid > *, .ip-grid > *, .fit-grid > *, .arrival-card li, .process li, .lpt2-opciones > *, .lpt2-uso dl > *, .lpt2-trust > *, .team > *, .lpt2-oferta > li { border-top: 0.5pt solid var(--hilo) !important; padding-top: 2.6mm !important; }
+.stat-row { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 6mm !important; margin: 8mm 0 0 !important; padding: 3mm 0 0 !important; border: 0 !important; border-top: 0.5pt solid var(--hilo) !important; }
+.stat-row strong { font-size: 13pt !important; color: var(--texto) !important; }
+.stat-row small { font-size: 8pt !important; margin: 0 !important; }
+.ip-monto { font-size: 13pt !important; color: #6B1018 !important; }
+.ip-common { display: flex !important; flex-flow: row wrap !important; gap: 1mm 7mm !important; margin: 4mm 0 0 !important; border: 0 !important; padding: 0 !important; }
+
+.arrival-grid, .arrival-card, .arrival-intro, .lpt2-uso, .lpt2-precio, .lpt2-incluye { display: block !important; position: static !important; width: auto !important; max-width: none !important; background: none !important; border: 0 !important; padding: 0 !important; margin: 5mm 0 0 !important; }
+.lpt2-uso, .lpt2-precio { break-inside: avoid; }
+.arrival-intro { margin: 0 !important; }
+.process li, .arrival-card li { display: grid !important; grid-template-columns: 9mm 1fr !important; gap: 0 3mm !important; }
+.process li b, .arrival-card li .code { font-size: 13pt !important; line-height: 1.1 !important; }
+.arrival-card li strong { display: block; font-size: 11.5pt !important; line-height: 1.3 !important; } .arrival-card li small { font-size: 9.5pt !important; }
+.svc-head { display: block !important; margin: 0 0 1mm !important; padding: 0 !important; height: auto !important; min-height: 0 !important; } .svc-head .code { position: static !important; font-size: 7.5pt !important; line-height: 1.4 !important; color: #7A5C28 !important; }
+.inc { margin: 2mm 0 0 !important; padding: 0 !important; border: 0 !important; } .inc li { font-size: 9.5pt !important; margin: 0 0 1mm !important; padding-left: 4mm !important; }
+.team li::before, .team li::after, .lpt2-trust > *::before, .lpt2-trust > *::after { display: none !important; }
+.ip-chip { border: 0 !important; padding: 0 !important; background: none !important; } .card-kicker { margin: 0 !important; }
+
+/* la oferta en cuatro líneas: en pantalla es marfil sobre noche */
+.lpt2-oferta, .lpt2-oferta li { background: none !important; border-left: 0 !important; padding-left: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.lpt2-oferta b, .lpt2-oferta span, .lpt2-oferta strong { color: var(--texto) !important; } .lpt2-oferta b { font-size: 11.5pt !important; } .lpt2-oferta li > span:last-child { font-size: 10pt !important; line-height: 1.5 !important; }
+.lpt2-oferta .lpt2-oferta__n { color: #7A5C28 !important; font-size: 7.5pt !important; }
+.lpt2-lugar { color: #7A5C28 !important; }
+.lpt2-uso dt { font-size: 11.5pt !important; } .lpt2-uso dd { font-size: 10pt !important; line-height: 1.52 !important; margin: 1mm 0 0 !important; } .lpt2-uso__pie { font-size: 8.5pt !important; }
+.lpt2-dash li { font-size: 10pt !important; padding: 1.8mm 0 1.8mm 5mm !important; break-inside: avoid; }
+
+/* barras de los umbrales: el color es el dato */
+.umbral { margin: 6mm 0 0 !important; }
+.umbral-bar, .umbral-bar i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.umbral-bar i { width: var(--w) !important; }
+.umbral-val, .umbral-pais, .umbral-pais small { color: var(--texto) !important; }
+
+/* cronograma modelo y tabla de lotes */
+table { width: 100% !important; border-collapse: collapse; font-size: 9pt !important; }
+th, td { font-size: 9pt !important; padding: 1.8mm 3mm 1.8mm 0 !important; border: 0 !important; border-bottom: 0.4pt solid var(--hilo) !important; text-align: left; background: none !important; display: table-cell !important; }
+tr { display: table-row !important; } thead { display: table-header-group !important; } tbody { display: table-row-group !important; }
+.expediente { margin: 6mm 0 0 !important; padding: 0 !important; background: none !important; border: 0 !important; }
+
+/* preguntas: todas abiertas */
+.faq-list { margin: 4mm 0 0 !important; columns: 1; }
+.faq-list details { border: 0 !important; border-top: 0.5pt solid var(--hilo) !important; padding: 2mm 0 2.5mm !important; }
+.faq-list summary { font-size: 10.5pt !important; font-weight: 500; padding: 0 !important; list-style: none; }
+.faq-list summary::after, .faq-list summary::before, .faq-list summary::marker { content: none !important; }
+.faq-list .faq-a { margin: 1.2mm 0 0 !important; padding: 0 !important; }
+details::details-content { content-visibility: visible; display: block; height: auto; }
+
+/* fotos */
+.lpt-band .wrap { display: grid !important; grid-template-columns: 62mm 1fr !important; gap: 7mm !important; align-items: start; }
+.lpt-band__figure img { width: 100% !important; height: auto !important; display: block; }
+.lpt2-gal { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; grid-template-rows: none !important; gap: 4mm !important; margin: 5mm 0 0 !important; }
+.lpt2-gal .lpt2-ph { grid-area: auto !important; grid-column: auto !important; }
+.lpt2-gal .lpt2-ph a { display: block !important; position: static !important; aspect-ratio: 4 / 3 !important; height: auto !important; overflow: hidden; }
+.lpt2-gal .lpt2-ph a::after { display: none !important; }
+.lpt2-gal .lpt2-ph { position: relative !important; display: block !important; overflow: visible !important; aspect-ratio: auto !important; height: auto !important; }
+.lpt2-gal .lpt2-ph picture { display: block; width: 100%; height: 100%; }
+.lpt2-gal .lpt2-ph img { width: 100% !important; height: 100% !important; object-fit: cover; border-radius: 1.5pt; }
+.lpt2-gal .lpt2-ph figcaption, .lpt2-gal .lpt2-ph figcaption * { position: static !important; background: none !important; color: var(--texto) !important; font-size: 8.5pt !important; }
+figcaption { font-size: 7.5pt !important; line-height: 1.4 !important; margin: 1.4mm 0 0 !important; padding: 0 !important; }
+.lpt-stage { margin: 5mm 0 0 !important; width: 100% !important; max-width: none !important; break-inside: avoid; }
+.lpt-stage__media { height: auto !important; max-height: none !important; width: 100% !important; aspect-ratio: 16 / 9; background: none !important; border: 0 !important; }
+.lpt-stage__poster, .lpt-stage__poster img { position: static !important; width: 100% !important; height: 100% !important; object-fit: cover; display: block; }
+.lpt2-planta { display: grid !important; grid-template-columns: 74mm 1fr !important; gap: 7mm !important; margin: 5mm 0 0 !important; align-items: center; }
+
+/* el plano es marfil y oro sobre noche: en papel, tinta y oro */
+.lpt2-plano-marco { background: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important; }
+.lpt2-plano .pl > path { fill: none !important; stroke: #7A5C28 !important; } .lpt2-plano .pl-predio { stroke: #7A5C28 !important; }
+.lpt2-plano .pl-calle { fill: #F2EDE0 !important; stroke: #C9BFA8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.lpt2-plano .pl-obra path { fill: #1A1A1A !important; stroke: #1A1A1A !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.lpt2-plano .pl-obra .pl-abierta, .lpt2-plano .pl-obra .pl-losa { fill: none !important; stroke: #8C8577 !important; } .lpt2-plano .pl-obra .pl-agua { fill: none !important; stroke: #1A1A1A !important; }
+.lpt2-plano text { fill: #1A1A1A !important; } .lpt2-plano .pl-ruta { stroke: #8C8577 !important; } .lpt2-plano .pl-norte, .lpt2-plano .pl-porton { stroke: #7A5C28 !important; }
+.lpt2-lotes td, .lpt2-lotes td *, .lpt2-lotes .lpt2-n { color: var(--texto) !important; opacity: 1 !important; }
+.lpt2-lotes th { letter-spacing: 0.06em !important; font-size: 7.5pt !important; }
+.lpt2-trust { grid-template-columns: repeat(3, 1fr) !important; }
+/* la maqueta es para la pantalla: en papel va el título y al lado su foto, y debajo el plano con la tabla */
+.lpt2-maqueta .section-lead { display: none !important; }
+.lpt2-maqueta { display: grid !important; grid-template-columns: 50mm minmax(0, 1fr); gap: 0 6mm; align-items: start; }
+.lpt2-maqueta > * { grid-column: 1 / -1; min-width: 0; }
+.lpt2-maqueta > .wrap:first-child { grid-column: 1; }
+.lpt2-maqueta > .lpt-stage { grid-column: 2; margin: 0 !important; }
+.lpt2-maqueta h2 { break-after: auto; } /* si no, arrastra la foto y el plano juntos a la hoja siguiente */
+.lpt2-planta { break-inside: avoid; }
+#requisitos { break-inside: avoid; } /* los pasos de Le Petit Trianon sí pueden seguir en la hoja siguiente: enteros dejaban media hoja en blanco */
+
+/* cierre: contacto en una línea y aviso legal */
+.contact, .lpt2-cierre { break-inside: avoid; }
+.contact h2 { margin-bottom: 0 !important; }
+footer { padding-top: 6mm !important; margin-top: 8mm !important; border-top: 0.6pt solid #B8935A !important; break-inside: avoid; break-before: avoid; }
+footer .brand, footer nav { display: none !important; }
+footer .wrap > .disclaimer { padding-right: 0 !important; flex: 0 0 100% !important; margin-top: 1.6mm !important; }
+footer p, footer small, footer span, footer a { font-size: 7.5pt !important; line-height: 1.45 !important; }
+footer .wrap { display: flex !important; flex-flow: row wrap !important; gap: 0 5mm !important; } footer .wrap > * { margin: 0 !important; } /* ciudad y correo, en un renglón */
+footer .wrap::after { content: "WhatsApp +595 993 474 309 · paraways.com" !important; display: block !important; position: static !important; flex: 0 0 100%; width: auto !important; height: auto !important; margin-top: 2.4mm; background: none !important; font: 500 9pt/1.4 Inter, sans-serif; color: #6B1018; }
