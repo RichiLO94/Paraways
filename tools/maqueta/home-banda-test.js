@@ -77,6 +77,11 @@ const BANNED = /ya existe|ya construida|proyecto en papel|já existe|já constru
         /* <summary> es una caja flexible: con el texto suelto en varios trozos, cada uno se iría a una punta */
         check('desktop: cada pregunta va en un solo trozo', (await p.evaluate(() => [...document.querySelectorAll('.faq-list summary')].filter((s) => [...s.childNodes].filter((n) => n.textContent.trim()).length !== 1).map((s) => s.textContent.trim()))).length, 0);
         check('desktop: nav sin desborde', nav.overflow, false);
+        /* el idioma con el que llega la consulta y los rótulos que la tabla del cronograma muestra en el teléfono siguen a la página, no al español */
+        const propio = await p.evaluate(() => { const c = document.querySelector('td[data-l]').closest('table'), th = [...c.querySelectorAll('thead th')].map((x) => x.textContent.trim());
+          return { lang: document.querySelector('input[name="lang"]').value, ajenos: [...c.querySelectorAll('td[data-l]')].map((x) => x.dataset.l).filter((x) => !th.includes(x)) }; });
+        check('desktop: el formulario avisa el idioma de la página', propio.lang, lang);
+        check('desktop: rótulos de la tabla en el idioma de la página', propio.ajenos.join(', '), '');
         results.push({ name: 'desktop: nav (medidas)', ok: true, got: nav });
         const trIdx = nav.hrefs.indexOf(route + 'le-petit-trianon/');
         check('nav: «Le Petit Trianon» justo después de Inversión', trIdx, 2);
@@ -113,7 +118,7 @@ const BANNED = /ya existe|ya construida|proyecto en papel|já existe|já constru
       check(`${label}: eyebrow + h2 con em`, dom.eyebrow && dom.h2em, true);
       check(`${label}: CTA .cta hacia la página del idioma`, dom.cta && dom.cta.href, route + 'le-petit-trianon/');
       check(`${label}: texto del CTA (v2)`, dom.cta && dom.cta.text, V2[lang].cta);
-      check(`${label}: enlace en la tarjeta Inmobiliaria`, !!dom.ipLink && dom.ipLink.href === route + 'le-petit-trianon/' && /^(Inmobiliaria|Imobiliário|Real estate|Immobilier)$/.test(dom.ipLink.card), true);
+      check(`${label}: enlace en la tarjeta Inmobiliaria`, !!dom.ipLink && dom.ipLink.href === route + 'le-petit-trianon/' && /^(Inmobiliaria|Imobiliária|Real estate|Immobilier)$/.test(dom.ipLink.card), true);
       check(`${label}: el enlace de la tarjeta nombra el desarrollo y el lugar, sin frases retiradas`, !!dom.ipLink && /^Le Petit Trianon/.test(dom.ipLink.text) && /San\s+Bernardino/.test(dom.ipLink.text) && !BANNED.test(dom.ipLink.text), true);
       check(`${label}: formulario sin option trianon (canal único: WhatsApp)`, dom.optTrianonIdx, -1);
       check(`${label}: «otro» sigue cerrando la lista de intereses`, dom.optOtroIdx, dom.opts.length - 1);

@@ -75,11 +75,13 @@ a { color: inherit !important; text-decoration: none !important; }
 .ip-chip { border: 0 !important; padding: 0 !important; background: none !important; } .card-kicker { margin: 0 !important; }
 
 /* la oferta en cuatro líneas: en pantalla es marfil sobre noche */
+.lpt2-oferta, .lpt2-opciones { border: 0 !important; border-radius: 0 !important; }
 .lpt2-oferta, .lpt2-oferta li { background: none !important; border-left: 0 !important; padding-left: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .lpt2-oferta b, .lpt2-oferta span, .lpt2-oferta strong { color: var(--texto) !important; } .lpt2-oferta b { font-size: 11.5pt !important; } .lpt2-oferta li > span:last-child { font-size: 10pt !important; line-height: 1.5 !important; }
 .lpt2-oferta .lpt2-oferta__n { color: #7A5C28 !important; font-size: 7.5pt !important; }
 .lpt2-lugar { color: #7A5C28 !important; }
 .lpt2-uso dt { font-size: 11.5pt !important; } .lpt2-uso dd { font-size: 10pt !important; line-height: 1.52 !important; margin: 1mm 0 0 !important; } .lpt2-uso__pie { font-size: 8.5pt !important; }
+.lpt2-uso__si .lpt2-sello::before { background: #6B1018 !important; border-color: #6B1018 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .lpt2-dash li { font-size: 10pt !important; padding: 1.8mm 0 1.8mm 5mm !important; break-inside: avoid; }
 
 /* barras de los umbrales: el color es el dato */
@@ -125,7 +127,7 @@ figcaption { font-size: 7.5pt !important; line-height: 1.4 !important; margin: 1
 .lpt2-plano .pl-calle { fill: #F2EDE0 !important; stroke: #C9BFA8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .lpt2-plano .pl-obra path { fill: #1A1A1A !important; stroke: #1A1A1A !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .lpt2-plano .pl-obra .pl-abierta, .lpt2-plano .pl-obra .pl-losa { fill: none !important; stroke: #8C8577 !important; } .lpt2-plano .pl-obra .pl-agua { fill: none !important; stroke: #1A1A1A !important; }
-.lpt2-plano text { fill: #1A1A1A !important; } .lpt2-plano .pl-ruta { stroke: #8C8577 !important; } .lpt2-plano .pl-norte, .lpt2-plano .pl-porton { stroke: #7A5C28 !important; }
+.lpt2-plano text { fill: #1A1A1A !important; } .lpt2-plano .pl-ruta, .lpt2-plano .pl-escala { stroke: #8C8577 !important; } .lpt2-plano .pl-norte, .lpt2-plano .pl-porton { stroke: #7A5C28 !important; }
 .lpt2-lotes td, .lpt2-lotes td *, .lpt2-lotes .lpt2-n { color: var(--texto) !important; opacity: 1 !important; }
 .lpt2-lotes th { letter-spacing: 0.06em !important; font-size: 7.5pt !important; }
 .lpt2-trust { grid-template-columns: repeat(3, 1fr) !important; }

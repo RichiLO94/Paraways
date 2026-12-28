@@ -27,7 +27,8 @@ const observer = new IntersectionObserver(
       }
     });
   },
-  { threshold: 0.12 },
+  // el margen superior cuenta como visto lo que ya quedó arriba: quien baja de golpe o llega a un ancla no encuentra huecos al subir
+  { threshold: 0.12, rootMargin: '100000px 0px 0px 0px' },
 );
 revealItems.forEach((item) => observer.observe(item));
 

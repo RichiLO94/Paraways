@@ -38,7 +38,7 @@
     'sheet.where': 'En <em>Le Petit Trianon</em> · San Bernardino',
     'sheet.use_title': 'Para qué sirve',
     'sheet.use': 'Lote de terreno, sin construcción. El lote y la construcción de una casa, como inversión inmobiliaria desde USD' + NB + '200.000 destinada a renta o valorización, pueden presentarse al Investor Pass; deciden SUACE y Migraciones. El precio va por escrito, por WhatsApp.',
-    'sheet.use_1': 'Es el lote de la casa: dormitorios, sala, galería con parrilla y piscina con jacuzzi. Como inversión inmobiliaria desde USD' + NB + '200.000 destinada a renta o valorización, puede presentarse al Investor Pass; deciden SUACE y Migraciones. El precio va por escrito, por WhatsApp.',
+    'sheet.use_1': 'Es el lote de la casa: dormitorios, sala, galería con parrilla y piscina con jacuzzi. Una inversión inmobiliaria desde USD' + NB + '200.000, destinada a renta o valorización, puede presentarse al Investor Pass; deciden SUACE y Migraciones. El precio va por escrito, por WhatsApp.',
     'sheet.cta': 'Consultar por el lote {n}',
     'sheet.wa_lot': 'Hola, vi el lote {n} de Le Petit Trianon (San Bernardino) en la maqueta 3D y quiero saber más.',
     'sheet.zoom': 'Acercarme al lote',
@@ -130,7 +130,7 @@
     'sheet.where': 'No <em>Le Petit Trianon</em> · San Bernardino',
     'sheet.use_title': 'Para que serve',
     'sheet.use': 'Lote de terreno, sem construção. O lote e a construção de uma casa, como investimento imobiliário a partir de US$' + NB + '200.000 destinado a renda ou valorização, podem ser apresentados ao Investor Pass; quem decide são SUACE e Migraciones. O preço vai por escrito, pelo WhatsApp.',
-    'sheet.use_1': 'É o lote da casa: quartos, sala, varanda com churrasqueira e piscina com jacuzzi. Como investimento imobiliário a partir de US$' + NB + '200.000 destinado a renda ou valorização, pode ser apresentado ao Investor Pass; quem decide são SUACE e Migraciones. O preço vai por escrito, pelo WhatsApp.',
+    'sheet.use_1': 'É o lote da casa: quartos, sala, varanda com churrasqueira e piscina com jacuzzi. Um investimento imobiliário a partir de US$' + NB + '200.000, destinado a renda ou valorização, pode ser apresentado ao Investor Pass; quem decide são SUACE e Migraciones. O preço vai por escrito, pelo WhatsApp.',
     'sheet.cta': 'Perguntar sobre o lote {n}',
     'sheet.wa_lot': 'Olá, vi o lote {n} do Le Petit Trianon (San Bernardino) na maquete 3D e quero saber mais.',
     'sheet.zoom': 'Ver o lote de perto',
@@ -200,7 +200,7 @@
 
   const EN = {
     'meta.title': 'Le Petit Trianon · 3D model',
-    'meta.description': 'Interactive 3D model of Le Petit Trianon in San Bernardino: seven plots on the site plan, internal street, gate and the house on plot 1 with its veranda and pool. A Paraways model.',
+    'meta.description': 'Interactive 3D model of Le Petit Trianon in San Bernardino: seven plots on the site plan, internal street, gate and the house on plot 1 with its covered terrace and pool. A Paraways model.',
     'brand.home': 'Paraways · home',
     'brand.page': 'Paraways · development page',
     'head.eyebrow': 'Selected developments · San Bernardino',
@@ -222,7 +222,7 @@
     'sheet.where': 'At <em>Le Petit Trianon</em> · San Bernardino',
     'sheet.use_title': 'What it is for',
     'sheet.use': 'A plot of land, without a building. The plot and the construction of a house, as a real-estate investment from USD' + NB + '200,000 held for rental or appreciation, can be submitted under the Investor Pass; SUACE and Migraciones decide. We send the price in writing, on WhatsApp.',
-    'sheet.use_1': 'This is the plot of the house: bedrooms, living room, covered terrace with barbecue, and a pool with jacuzzi. As a real-estate investment from USD' + NB + '200,000 held for rental or appreciation, it can be submitted under the Investor Pass; SUACE and Migraciones decide. We send the price in writing, on WhatsApp.',
+    'sheet.use_1': 'This is the plot of the house: bedrooms, living room, covered terrace with barbecue, and a pool with jacuzzi. A real-estate investment from USD' + NB + '200,000, held for rental or appreciation, can be submitted under the Investor Pass; SUACE and Migraciones decide. We send the price in writing, on WhatsApp.',
     'sheet.cta': 'Ask about plot {n}',
     'sheet.wa_lot': 'Hello, I saw plot {n} at Le Petit Trianon (San Bernardino) in the 3D model and I would like to know more.',
     'sheet.zoom': 'Zoom in on the plot',
@@ -292,7 +292,7 @@
 
   const FR = {
     'meta.title': 'Le Petit Trianon · Maquette 3D',
-    'meta.description': 'Maquette 3D interactive du Petit Trianon à San Bernardino' + NN + ': sept parcelles sur le plan du projet, rue intérieure, portail et la maison de la parcelle 1, avec sa galerie et sa piscine. Une maquette de Paraways.',
+    'meta.description': 'Maquette 3D interactive du Petit Trianon à San Bernardino' + NN + ': sept parcelles sur le plan du projet, rue intérieure, portail et la maison de la parcelle 1, avec sa terrasse couverte et sa piscine. Une maquette de Paraways.',
     'brand.home': 'Paraways · accueil',
     'brand.page': 'Paraways · page du programme',
     'head.eyebrow': 'Programmes sélectionnés · San Bernardino',
@@ -314,7 +314,7 @@
     'sheet.where': '<em>Le Petit Trianon</em> · San Bernardino',
     'sheet.use_title': 'Pour quel usage',
     'sheet.use': 'Parcelle de terrain, sans construction. La parcelle et la construction d’une maison, en tant qu’investissement immobilier d’au moins 200' + NN + '000' + NN + 'USD destiné à la location ou à la valorisation, peuvent être présentées au titre de l’Investor Pass' + NN + '; la décision appartient à SUACE et à Migraciones. Le prix vous est communiqué par écrit, sur WhatsApp.',
-    'sheet.use_1': 'C’est la parcelle de la maison' + NN + ': chambres, séjour, terrasse couverte avec barbecue et piscine avec jacuzzi. En tant qu’investissement immobilier d’au moins 200' + NN + '000' + NN + 'USD destiné à la location ou à la valorisation, elle peut être présentée au titre de l’Investor Pass' + NN + '; la décision appartient à SUACE et à Migraciones. Le prix vous est communiqué par écrit, sur WhatsApp.',
+    'sheet.use_1': 'C’est la parcelle de la maison' + NN + ': chambres, séjour, terrasse couverte avec barbecue et piscine avec jacuzzi. Un investissement immobilier d’au moins 200' + NN + '000' + NN + 'USD, destiné à la location ou à la valorisation, peut être présenté au titre de l’Investor Pass' + NN + '; la décision appartient à SUACE et à Migraciones. Le prix vous est communiqué par écrit, sur WhatsApp.',
     'sheet.cta': 'Se renseigner sur la parcelle {n}',
     'sheet.wa_lot': 'Bonjour, j’ai vu la parcelle {n} du Petit Trianon (San Bernardino) sur la maquette 3D et je souhaite en savoir plus.',
     'sheet.zoom': 'Zoomer sur la parcelle',
