@@ -4,7 +4,7 @@
 
    1. La película del hero: la fuente se elige por el ancho ANTES de cargar (escritorio:
       webm/mp4 1280×720; ≤ 720 px: mp4 854×480). Sin JS, con prefers-reduced-motion o con
-      ahorro de datos queda el póster. Se pausa fuera de pantalla, con la pestaña oculta y
+      ahorro de datos queda la primera imagen (la capa ::before del marco, en trianon.css). Se pausa fuera de pantalla, con la pestaña oculta y
       a pedido (botón bajo el marco, etiquetas desde #pw-i18n → film).
    2. Galería: cada foto abre un <dialog> con flechas, Esc y foco devuelto; sin JS (o sin
       <dialog>) el enlace abre la imagen. Se ve al instante la versión que la galería ya cargó y la
@@ -81,6 +81,7 @@
     });
     video.addEventListener('playing', function () {
       if (toggle) toggle.hidden = false;
+      video.parentNode.classList.add('is-playing'); /* se retira la primera imagen */
       if (!played) { played = true; track('trianon_film', mobile ? 'movil' : 'escritorio'); }
     });
     /* Pausa a pedido (WCAG 2.2.2): el bucle se detiene y queda detenido hasta que se reanude. */
@@ -124,10 +125,12 @@
     };
     var items = Array.prototype.map.call(links, function (a) {
       var img = a.querySelector('img');
+      var avif = a.querySelector('source[type="image/avif"]');
       var cap = a.parentNode.querySelector('figcaption');
       return {
         href: a.getAttribute('href'),
         srcset: img ? img.getAttribute('srcset') : '',
+        avif: avif ? avif.getAttribute('srcset') : '',
         alt: img ? img.getAttribute('alt') : '',
         cap: cap ? cap.innerHTML : '',
         thumb: img
@@ -169,16 +172,17 @@
       index = (i + items.length) % items.length;
       var it = items[index];
       var mine = ++turn; /* una carga de una foto anterior no pisa a la vigente */
+      var t = it.thumb;
+      var low = t && t.complete && t.naturalWidth ? t.currentSrc : '';
+      var set = it.avif && /\.avif$/.test(low) ? it.avif : it.srcset; /* el formato que este navegador ya eligió en la galería */
       var big = function () {
-        if (it.srcset) img.setAttribute('srcset', it.srcset); else img.removeAttribute('srcset');
+        if (set) img.setAttribute('srcset', set); else img.removeAttribute('srcset');
         img.setAttribute('sizes', SIZES);
         img.setAttribute('src', it.href);
       };
       img.onload = img.onerror = function () { if (mine === turn) img.classList.remove('is-loading'); };
       /* La versión que la galería ya muestra (en caché) entra al instante y sin velo; la grande se
          descarga aparte y la reemplaza cuando está lista. Si no hay ninguna cargada, velo hasta que llegue. */
-      var t = it.thumb;
-      var low = t && t.complete && t.naturalWidth ? t.currentSrc : '';
       if (low) {
         img.classList.remove('is-loading');
         img.removeAttribute('srcset');
@@ -186,7 +190,7 @@
         img.setAttribute('src', low);
         var pre = new Image();
         pre.onload = function () { if (mine === turn) big(); };
-        if (it.srcset) { pre.sizes = SIZES; pre.srcset = it.srcset; }
+        if (set) { pre.sizes = SIZES; pre.srcset = set; }
         pre.src = it.href;
       } else {
         img.classList.add('is-loading');
@@ -287,9 +291,25 @@
     }
   }
 
+  /* El plano y la tabla: pasar por un lote enciende el mismo en el otro */
+  (function planta() {
+    var de = {};
+    Array.prototype.forEach.call(document.querySelectorAll('.lpt2-lotes tbody tr, .lpt2-plano .pl'), function (el) {
+      var n = el.getAttribute('data-lote') || (/lote=(\d)/.exec(el.getAttribute('data-maqueta') || '') || [])[1];
+      if (!n) return;
+      (de[n] = de[n] || []).push(el);
+      var enciende = function (on) { return function () { de[n].forEach(function (x) { x.classList.toggle('is-on', on); }); }; };
+      el.addEventListener('pointerenter', enciende(true));
+      el.addEventListener('pointerleave', enciende(false));
+    });
+  })();
+
   function markLot(params) {
     var m = /(?:^|&)lote=(\d)/.exec(params || '');
     var rows = document.querySelectorAll('.lpt2-lotes tbody tr');
+    Array.prototype.forEach.call(document.querySelectorAll('.lpt2-plano .pl'), function (a) {
+      a.classList.toggle('is-current', !!m && a.getAttribute('data-maqueta').indexOf('lote=' + m[1]) === 0);
+    });
     for (var i = 0; i < rows.length; i++) {
       var link = rows[i].querySelector('[data-maqueta]');
       var hit = !!(m && link && /(?:^|&)lote=(\d)/.exec(link.getAttribute('data-maqueta'))[1] === m[1]);

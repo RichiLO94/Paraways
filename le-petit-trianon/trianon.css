@@ -1,19 +1,20 @@
 /* ─────────────────────────────────────────────────────────────────────────
-   Le Petit Trianon — capa propia de la página del desarrollo (v2)
-   Se carga DESPUÉS de /styles.css: reutiliza tokens, clases y patrones del
-   sitio; aquí va solo lo que styles.css no tiene. Prefijos: lpt2- (v2) y
-   lpt- (componentes que vienen de la v1: el marco de la maqueta y los chips).
+   Le Petit Trianon — capa propia de la página del desarrollo (v3)
+   Se carga DESPUÉS de /styles.css: reutiliza sus colores, su escala tipográfica (--t-*) y sus componentes;
+   aquí va solo lo que styles.css no tiene. Prefijos: lpt2- (la página) y lpt- (el marco de la maqueta y los
+   chips, que vienen de la primera versión).
    ───────────────────────────────────────────────────────────────────────── */
 
 .lpt2 {
-  --lpt2-gold-lt: #D9B87C;              /* oro claro para texto sobre medianoche: ≥ 7:1 */
-  --lpt2-on-dark: rgba(242, 237, 224, 0.84);
+  --lpt2-on-dark: rgba(242, 237, 224, 0.86);
+  --lpt2-suave: rgba(242, 237, 224, 0.72);
   --lpt2-wrap: min(1360px, 88vw);       /* más ancha que la del sitio (1120): deja sitio a la película */
+  --t-h2: clamp(1.75rem, 3.2vw, 2.875rem); /* los títulos de sección, siempre por debajo del titular */
 }
+@media (min-width: 601px) and (max-width: 1023px) { .lpt2 { --t-h2: 2.25rem; } }
 .lpt2 .wrap { width: var(--lpt2-wrap); }
 .lpt2 .top-nav.is-glass { padding-left: calc((100vw - var(--lpt2-wrap)) / 2); padding-right: calc((100vw - var(--lpt2-wrap)) / 2); }
 .lpt2 .marginalia { display: none; }
-@media (min-width: 1600px) { .lpt2 .marginalia { display: block; } }
 
 /* ── Utilidades ──────────────────────────────────────────────── */
 .lpt2-sr {
@@ -32,25 +33,20 @@ html.lpt2-lock { overflow: hidden; }
   background:
     radial-gradient(52% 62% at 74% 40%, rgba(184, 147, 90, 0.11), transparent 70%),
     radial-gradient(40% 50% at 6% 100%, rgba(107, 16, 24, 0.16), transparent 70%),
-    linear-gradient(160deg, var(--ink) 42%, #070E22);
+    linear-gradient(160deg, var(--ink) 42%, var(--noche-2));
   box-shadow: inset 0 0 clamp(70px, 13vw, 170px) rgba(3, 7, 18, 0.5);
 }
 
-/* Nav clara sobre medianoche; vidrio marfil al hacer scroll (script.js) */
-.lpt2-hero .top-nav { padding-top: clamp(22px, 4.2vh, 42px); color: var(--paper); }
+/* Nav clara sobre medianoche; el vidrio (marfil o noche) lo pone styles.css al hacer scroll */
+.lpt2-hero .top-nav:not(.is-glass) { padding-top: clamp(22px, 4.2vh, 42px); color: var(--paper); }
 .lpt2-hero .top-nav:not(.is-glass) .brand-mark g { stroke: var(--gold-on-wine); }
-.lpt2-hero .nav-links a { opacity: 0.86; }
-.lpt2-hero .nav-links a:hover { color: var(--lpt2-gold-lt); opacity: 1; }
-.lpt2-hero .langs b { color: var(--lpt2-gold-lt); border-bottom-color: var(--lpt2-gold-lt); }
-.lpt2-hero .langs a { opacity: 0.8; }
-.lpt2-hero .langs a:hover { color: var(--lpt2-gold-lt); opacity: 1; }
-.lpt2-hero .top-nav.is-glass { color: var(--ink); }
-.lpt2-hero .top-nav.is-glass .nav-links a:hover { color: var(--wine); }
-.lpt2-hero .top-nav.is-glass .langs b { color: var(--wine); border-bottom-color: var(--wine); }
-.lpt2-hero .top-nav.is-glass .langs a { color: var(--ink); opacity: 0.6; }
-.lpt2-hero .top-nav.is-glass .langs a:hover { color: var(--wine); opacity: 1; }
+.lpt2-hero .top-nav:not(.is-glass) .brand-mark circle { stroke: var(--paper); }
+.lpt2-hero .top-nav:not(.is-glass) .nav-links a:hover,
+.lpt2-hero .top-nav:not(.is-glass) .langs a:hover { color: var(--gold-on-wine); }
+.lpt2-hero .top-nav:not(.is-glass) .langs b { color: var(--gold-on-wine); border-bottom-color: var(--gold-on-wine); }
+.lpt2-hero .top-nav:not(.is-glass) .langs a { opacity: 0.8; }
 .lpt2-hero :focus-visible { outline-color: var(--gold); }
-.lpt2-hero .top-nav.is-glass :focus-visible { outline-color: var(--gold-ink); }
+.lpt2-hero .top-nav.is-glass:not(.sobre-noche) :focus-visible { outline-color: var(--gold-ink); }
 
 /* Dos columnas: el texto (≈ 43 %) y la película en su marco 16:9. El bloque (columnas + oferta) queda centrado
    en el alto que deja la nav: los márgenes automáticos reparten el aire arriba y abajo por igual. */
@@ -58,24 +54,27 @@ html.lpt2-lock { overflow: hidden; }
   flex: 0 0 auto; margin-top: auto;
   display: grid; grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
   column-gap: clamp(36px, 4vw, 64px); align-items: center;
-  padding-top: clamp(20px, 3.2vh, 40px);
+  padding-top: clamp(18px, 2.6vh, 36px);
 }
-.lpt2-hero .eyebrow.gold { color: var(--lpt2-gold-lt); margin-bottom: 20px; }
-@media (max-width: 1200px) { .lpt2-hero .eyebrow.gold { letter-spacing: 0.15em; } }
+/* El nombre del lugar, en la itálica de la casa: es la firma del desarrollo */
+.lpt2-nombre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin: 0 0 clamp(14px, 2.2vh, 22px); animation-delay: 0.05s; }
+.lpt2-marca { font: italic 400 clamp(1.625rem, 2.1vw, 1.9375rem)/1.1 var(--ff-display); letter-spacing: -0.01em; color: var(--gold-on-wine); }
+.lpt2-lugar { font: 500 var(--t-rotulo)/1.5 var(--ff-mono); letter-spacing: 0.13em; text-transform: uppercase; color: var(--lpt2-suave); }
 .lpt2-hero h1 {
   color: var(--paper);
-  font-size: clamp(36px, min(3.55vw, 6vh), 52px); /* ≤ 52 px: «Tu residencia permanente» cabe en una línea de la columna */
+  font-size: clamp(2.25rem, min(3.55vw, 6vh), 3.25rem); /* ≤ 52 px: «Tu residencia permanente» cabe en una línea de la columna */
   line-height: 1.07;
 }
-.lpt2-hero h1 em { color: var(--lpt2-gold-lt); }
-.lpt2-hero h1 em::after { display: none; } /* el subrayado no acompaña bien a un titular que se parte en dos líneas */
-.lpt2-hero .line { display: block; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+.lpt2-hero h1 em { color: var(--gold-on-wine); }
+/* «Une maison et six parcelles» y «no Paraguai, por investimento.» son más largas: un punto menos para que cada mitad ocupe dos líneas y la oferta quede entera */
+@media (min-width: 1024px) { :is(:lang(pt), :lang(fr)) .lpt2-hero h1 { font-size: clamp(1.875rem, min(3.12vw, 5.6vh), 3rem); } }
+.lpt2-hero .line { display: block; overflow: hidden; padding: 0.04em 0.12em 0.14em; margin: -0.04em -0.12em -0.14em; } /* aire para los rasgos que salen de la caja */
 .lpt2-hero .line > span { display: block; transform: translateY(112%); animation: line-rise 1.1s var(--ease-out) forwards; }
 .lpt2-hero .line:nth-child(1) > span { animation-delay: 0.18s; }
 .lpt2-hero .line:nth-child(2) > span { animation-delay: 0.34s; }
-.lpt2-hero__lead { max-width: 33em; margin: 22px 0 0; font-size: 17px; line-height: 1.62; color: var(--lpt2-on-dark); }
+.lpt2-hero__lead { max-width: 33em; margin: 20px 0 0; line-height: 1.58; color: var(--lpt2-on-dark); }
 .lpt2-hero__lead.line-up { animation-delay: 0.62s; }
-.lpt2-hero .hero-actions { margin-top: 30px; gap: 14px 30px; }
+.lpt2-hero .hero-actions { margin-top: clamp(20px, 3vh, 28px); gap: 14px 30px; }
 .lpt2-hero .cta {
   background: var(--paper); border-color: var(--paper); color: var(--wine);
   box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.8);
@@ -83,31 +82,39 @@ html.lpt2-lock { overflow: hidden; }
 .lpt2-hero .cta:hover { background: #fff; border-color: #fff; box-shadow: 0 24px 46px -20px rgba(0, 0, 0, 0.85); }
 .lpt2-hero .cta::before { background: linear-gradient(105deg, transparent, rgba(184, 147, 90, 0.35) 45%, rgba(184, 147, 90, 0.08) 55%, transparent); }
 .lpt2-hero .quiet-link { color: var(--paper); border-color: rgba(242, 237, 224, 0.5); }
-.lpt2-hero .quiet-link span { color: var(--lpt2-gold-lt); }
-.lpt2-hero .quiet-link:hover { color: var(--lpt2-gold-lt); border-color: var(--lpt2-gold-lt); }
+.lpt2-hero .quiet-link span { color: var(--gold-on-wine); }
+.lpt2-hero .quiet-link:hover { color: var(--gold-on-wine); border-color: var(--gold-on-wine); }
 
-/* La película: ventana de cine con filete oro fino, sombra profunda y radio pequeño. Ningún texto encima. */
+/* La película: ventana de cine con filete oro fino, sombra profunda y radio pequeño. Ningún texto encima.
+   La primera imagen es una capa sobre el video, que se retira cuando la película arranca. */
 .lpt2-film { margin: 0; width: 100%; max-width: 780px; justify-self: end; }
 .lpt2-film.line-up { animation-delay: 0.4s; }
 .lpt2-film__frame {
   position: relative; aspect-ratio: 16 / 9; overflow: hidden;
-  border-radius: 4px;
-  background: #0A1230 url("/assets/trianon-film-poster.jpg") 50% 50% / cover no-repeat;
+  border-radius: 3px;
+  background: var(--noche-2);
   box-shadow:
     0 0 0 1px rgba(184, 147, 90, 0.62),
     0 64px 110px -56px rgba(0, 0, 0, 0.95),
     0 30px 60px -36px rgba(184, 147, 90, 0.22);
 }
 .lpt2-film__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.lpt2-film__frame::before {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  background: url("/assets/trianon-film-poster.jpg") 50% 50% / cover no-repeat;
+  background-image: image-set(url("/assets/trianon-film-poster.avif") type("image/avif"), url("/assets/trianon-film-poster.jpg") type("image/jpeg"));
+  transition: opacity 0.7s;
+}
+.lpt2-film__frame.is-playing::before { opacity: 0; }
 .lpt2-film__frame::after { /* filete interior y una viñeta muy leve: el cuadro se lee como una ventana */
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
   box-shadow: inset 0 0 0 1px rgba(242, 237, 224, 0.08), inset 0 0 90px rgba(3, 7, 18, 0.28);
 }
 .lpt2-film__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; margin-top: 12px; }
-.lpt2-film__label {
-  font: 500 11px/1.45 var(--ff-mono); letter-spacing: 0.16em; text-transform: uppercase;
-  color: rgba(242, 237, 224, 0.75);
-}
+/* los puntos medios se dibujan delante de cada parte y se recortan al comienzo de línea: ninguno queda suelto */
+.lpt2-film__label > span { position: relative; padding-left: 1.7em; }
+.lpt2-film__label > span::before { content: "·"; position: absolute; left: 0.62em; }
+.lpt2-film__label { display: flex; flex-wrap: wrap; margin-left: -1.7em; clip-path: inset(0 0 0 1.7em); font: 500 var(--t-rotulo)/1.5 var(--ff-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--lpt2-suave); }
 .lpt2-film__toggle { /* 44 × 44 de toque; el círculo visible (26 px) queda alineado con el borde del marco */
   appearance: none; flex: none; cursor: pointer;
   width: 44px; height: 44px; margin: -8px 0; padding: 0 7px 0 0;
@@ -119,8 +126,8 @@ html.lpt2-lock { overflow: hidden; }
   content: ""; position: absolute; top: 9px; right: 0; width: 26px; height: 26px; border-radius: 50%;
   border: 1px solid rgba(242, 237, 224, 0.32); transition: border-color 0.25s;
 }
-.lpt2-film__toggle:hover { color: var(--lpt2-gold-lt); }
-.lpt2-film__toggle:hover::before { border-color: var(--lpt2-gold-lt); }
+.lpt2-film__toggle:hover { color: var(--gold-on-wine); }
+.lpt2-film__toggle:hover::before { border-color: var(--gold-on-wine); }
 .lpt2-film__toggle svg { width: 12px; height: 12px; }
 .lpt2-film__toggle .lpt2-i-play { display: none; }
 .lpt2-film__toggle[aria-pressed="true"] .lpt2-i-play { display: inline; }
@@ -128,71 +135,77 @@ html.lpt2-lock { overflow: hidden; }
 .lpt2-film__toggle[hidden] { display: none; }
 
 /* La oferta en cuatro líneas: una franja de vidrio medianoche con filete oro */
-.lpt2-hero__offer { margin-top: clamp(30px, 5.6vh, 60px); margin-bottom: auto; padding-bottom: clamp(24px, 4.6vh, 52px); }
+.lpt2-hero__offer { margin-top: clamp(24px, 4.4vh, 52px); margin-bottom: auto; padding-bottom: clamp(20px, 3.6vh, 48px); }
 .lpt2-hero__offer.line-up { animation-delay: 0.8s; }
 .lpt2-oferta {
-  list-style: none; margin: 0; padding: 22px 26px 24px;
+  list-style: none; margin: 0; padding: 20px 26px 22px;
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 26px;
-  border: 1px solid rgba(184, 147, 90, 0.34); border-radius: 4px;
+  border: 1px solid rgba(184, 147, 90, 0.34); border-radius: 3px;
   background: rgba(242, 237, 224, 0.045);
 }
 .lpt2-oferta li { display: flex; flex-direction: column; gap: 6px; padding-left: 16px; border-left: 1px solid rgba(184, 147, 90, 0.4); }
-.lpt2-oferta__n { font: 500 10.5px/1.3 var(--ff-mono); letter-spacing: 0.16em; color: var(--lpt2-gold-lt); margin-bottom: 3px; }
-.lpt2-oferta b { font: 500 clamp(17px, 1.36vw, 20px)/1.22 var(--ff-display); letter-spacing: -0.005em; color: var(--paper); }
-.lpt2-oferta li > span:last-child { font-size: 15px; line-height: 1.5; color: rgba(242, 237, 224, 0.9); }
+.lpt2-oferta__n { font: 500 var(--t-rotulo)/1.3 var(--ff-mono); letter-spacing: 0.14em; color: var(--gold-on-wine); margin-bottom: 2px; }
+.lpt2-oferta b { font: 500 clamp(1.125rem, 1.4vw, 1.25rem)/1.2 var(--ff-display); letter-spacing: -0.005em; color: var(--paper); text-wrap: balance; }
+.lpt2-oferta li > span:last-child { font-size: 0.9375rem; line-height: 1.48; color: rgba(242, 237, 224, 0.9); text-wrap: pretty; }
 .lpt2-oferta li > span:last-child strong { font-weight: 600; color: var(--paper); white-space: nowrap; }
 
 /* Portátiles con la barra del navegador (alto útil ≤ 800 px: 1366×650, 1280×650, 1536×730…): la oferta tiene
    que entrar entera en el primer pantallazo. La película toma el ancho que le deja el alto disponible (lo que
-   ocupan la nav, su barra y la franja de la oferta ≈ 340 px), el texto gana ese ancho y el aire se recorta. */
+   ocupan la nav, su barra y la franja de la oferta ≈ 350 px), el texto gana ese ancho y el aire se recorta. */
 @media (min-width: 1024px) and (max-height: 800px) {
   .lpt2-hero { min-height: 100vh; min-height: 100svh; }
   .lpt2-hero .top-nav:not(.is-glass) { padding-top: 16px; }
   .lpt2-hero__main {
-    padding-top: 14px;
-    grid-template-columns: minmax(0, 1fr) min(780px, calc((100% - clamp(36px, 4vw, 64px)) * 0.57), calc((100vh - 340px) * 16 / 9));
-    grid-template-columns: minmax(0, 1fr) min(780px, calc((100% - clamp(36px, 4vw, 64px)) * 0.57), calc((100svh - 340px) * 16 / 9));
+    padding-top: 12px;
+    grid-template-columns: minmax(0, 1fr) min(780px, calc((100% - clamp(36px, 4vw, 64px)) * 0.55), calc((100vh - 352px) * 16 / 9));
+    grid-template-columns: minmax(0, 1fr) min(780px, calc((100% - clamp(36px, 4vw, 64px)) * 0.55), calc((100svh - 352px) * 16 / 9));
   }
   .lpt2-film { max-width: none; }
-  .lpt2-hero .eyebrow.gold { margin-bottom: 14px; }
-  .lpt2-hero__lead { margin-top: 16px; }
-  .lpt2-hero .hero-actions { margin-top: 22px; }
-  .lpt2-hero__offer { margin-top: 22px; padding-bottom: 16px; }
-  .lpt2-oferta { padding: 18px 24px 20px; }
+  .lpt2-film__bar { margin-top: 8px; }
+  .lpt2-nombre { margin-bottom: 10px; }
+  .lpt2-marca { font-size: 1.5rem; }
+  .lpt2-hero__lead { margin-top: 12px; font-size: 1rem; line-height: 1.5; }
+  .lpt2-hero .hero-actions { margin-top: 16px; }
+  .lpt2-hero .cta { padding-block: 12px; }
+  .lpt2-hero__offer { margin-top: 18px; padding-bottom: 14px; }
+  .lpt2-oferta { padding: 14px 22px 16px; }
+  .lpt2-oferta li { gap: 4px; }
+  .lpt2-oferta b { font-size: 1.125rem; }
+  .lpt2-oferta li > span:last-child { font-size: 0.875rem; line-height: 1.42; }
 }
-/* Entre 1024 y 1279 px manda la columna de texto (el titular y la oferta en francés son los más largos):
-   el texto pasa a ≈ 54 %, la película a ≈ 46 % y la oferta se compacta un punto. */
+/* Entre 1024 y 1279 px manda la columna de texto (el titular y la oferta en francés son los más largos) */
 @media (min-width: 1024px) and (max-width: 1279px) and (max-height: 900px) {
   .lpt2-hero__main {
     column-gap: 32px;
-    grid-template-columns: minmax(0, 1fr) min(780px, calc((100% - 32px) * 0.46), calc((100vh - 340px) * 16 / 9));
-    grid-template-columns: minmax(0, 1fr) min(780px, calc((100% - 32px) * 0.46), calc((100svh - 340px) * 16 / 9));
+    grid-template-columns: minmax(0, 1fr) min(780px, calc((100% - 32px) * 0.44), calc((100vh - 352px) * 16 / 9));
+    grid-template-columns: minmax(0, 1fr) min(780px, calc((100% - 32px) * 0.44), calc((100svh - 352px) * 16 / 9));
   }
   .lpt2-film { max-width: none; }
-  .lpt2-hero h1 { font-size: clamp(31px, min(3.3vw, 5.6vh), 52px); }
-  .lpt2-hero__lead { font-size: 16px; line-height: 1.5; }
-  .lpt2-oferta { gap: 0 20px; padding: 16px 20px 18px; }
+  .lpt2-hero h1 { font-size: clamp(1.9375rem, min(3.3vw, 5.6vh), 3.25rem); }
+  .lpt2-hero__lead { font-size: 1rem; line-height: 1.48; }
+  .lpt2-oferta { gap: 0 20px; padding: 14px 18px 16px; }
   .lpt2-oferta li { padding-left: 14px; }
-  .lpt2-oferta b { font-size: 16.5px; }
-  .lpt2-oferta li > span:last-child { font-size: 14px; line-height: 1.45; }
+  .lpt2-oferta b { font-size: 1.0625rem; }
+  .lpt2-oferta li > span:last-child { font-size: 0.875rem; line-height: 1.42; }
 }
 
-/* ── I · La propiedad, hoy: galería real ─────────────────────── */
-.lpt2-propiedad .section-lead { margin-bottom: 40px; }
-/* Seis columnas: la casa grande (4) con el portón y la piscina al lado (2 + 2); debajo, el parque y la vista
-   aérea a medias (3 + 3). Cada foto conserva casi su proporción de origen y ninguna pasa de ~850 px de ancho. */
-.lpt2-gal { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
-.lpt2-gal.reveal { filter: none; } /* las fotos reales entran con fundido y subida, nunca desenfocadas */
-.lpt2-ph { position: relative; margin: 0; overflow: hidden; border-radius: 3px; background: #DCD3C2; }
-.lpt2-ph--casa { grid-column: 1 / 5; grid-row: 1 / 3; }
-.lpt2-ph--porton { grid-column: 5 / 7; grid-row: 1; aspect-ratio: 16 / 9; }
-.lpt2-ph--piscina { grid-column: 5 / 7; grid-row: 2; aspect-ratio: 16 / 9; }
-.lpt2-ph--parque { grid-column: 1 / 4; grid-row: 3; aspect-ratio: 16 / 9; }
-.lpt2-ph--aerea { grid-column: 4 / 7; grid-row: 3; aspect-ratio: 16 / 9; }
+/* ── I · La propiedad: galería real ──────────────────────────── */
+/* Doce columnas. La casa grande (8) con el portón y la piscina al lado (4 + 4); debajo, el interior en cuatro tomas
+   verticales (3 × 4); cierra la vista aérea (8) con el terreno de los lotes (4). Ninguna pasa de ~890 px de ancho. */
+.lpt2-gal { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+.lpt2-ph { position: relative; margin: 0; overflow: hidden; border-radius: 3px; background: var(--banda); }
+.lpt2-ph--casa { grid-column: 1 / 9; grid-row: 1 / 3; }
+.lpt2-ph--porton, .lpt2-ph--piscina { grid-column: 9 / 13; aspect-ratio: 16 / 9; }
+.lpt2-ph--entrada, .lpt2-ph--sala, .lpt2-ph--cocina, .lpt2-ph--galeria { grid-column: span 3; aspect-ratio: 4 / 5; }
+.lpt2-ph--aerea { grid-column: span 8; aspect-ratio: 16 / 9; }
+.lpt2-ph--lotes { grid-column: span 4; }
 .lpt2-ph a { position: absolute; inset: 0; display: block; cursor: zoom-in; }
 .lpt2-ph img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease-out); }
+.lpt2-ph picture { display: block; width: 100%; height: 100%; }
 .lpt2-ph--piscina img { object-position: 35% 50%; } /* la piscina queda a la izquierda del cuadro */
-.lpt2-ph a:focus-visible { outline: 2px solid var(--gold-ink); outline-offset: 3px; }
+.lpt2-ph--lotes img { object-position: 50% 62%; } /* el césped y los troncos, sin la tierra del primer plano */
+.lpt2-ph a:focus-visible { outline: 0; }
+.lpt2-ph:has(a:focus-visible) { outline: 2px solid var(--gold-ink); outline-offset: 3px; } /* en la figura: dentro, el recorte lo taparía */
 .lpt2-ph a::after { /* «ampliar»: un círculo marfil con una cruz fina, solo trazo CSS */
   content: ""; position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%;
   background:
@@ -211,48 +224,62 @@ html.lpt2-lock { overflow: hidden; }
   position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px);
   padding: 7px 12px 8px; border-radius: 2px;
   background: rgba(248, 244, 232, 0.95); color: var(--ink);
-  font: 400 13px/1.4 var(--ff-ui);
+  font: 400 var(--t-nota)/1.4 var(--ff-ui);
   box-shadow: 0 12px 26px -16px rgba(11, 23, 56, 0.7);
   pointer-events: none;
 }
 .lpt2-ph--aerea figcaption { top: 12px; bottom: auto; } /* arriba: el límite dorado queda libre */
-.lpt2-ph figcaption b { font: 500 16px/1.2 var(--ff-display); }
-.lpt2-ph figcaption i { font: italic 400 16px/1.2 var(--ff-display); color: var(--wine); }
-/* Tarjetas chicas (≈ 290–340 px de ancho: portón y piscina entre 1024 y 1199 px; las cuatro de abajo en la
-   galería de dos columnas, 721–1023 px): el pie, más compacto y en una sola línea, tapa poco la foto. */
-@media (min-width: 721px) and (max-width: 1199px) {
-  .lpt2-ph--porton figcaption, .lpt2-ph--piscina figcaption { left: 10px; bottom: 10px; max-width: calc(100% - 20px); padding: 6px 10px 7px; }
-  .lpt2-ph--porton figcaption b, .lpt2-ph--piscina figcaption b, .lpt2-ph--piscina figcaption i { font-size: 13.5px; }
-}
-@media (min-width: 721px) and (max-width: 1023px) {
-  .lpt2-ph--parque figcaption, .lpt2-ph--aerea figcaption { left: 10px; max-width: calc(100% - 20px); padding: 6px 10px 7px; }
-  .lpt2-ph--parque figcaption { bottom: 10px; }
-  .lpt2-ph--aerea figcaption { top: 10px; }
-  .lpt2-ph--parque figcaption b, .lpt2-ph--aerea figcaption b { font-size: 13.5px; }
-}
+.lpt2-ph figcaption b { font: 500 1.0625rem/1.2 var(--ff-display); }
+.lpt2-ph figcaption i { font: italic 400 1.0625rem/1.2 var(--ff-display); color: var(--wine); }
 .lpt2-propiedad .ip-actions { margin-top: 26px; }
 
 /* ── II · La oferta ──────────────────────────────────────────── */
-.lpt2-oferta-sec { background: var(--paper); }
-.lpt2-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); margin-top: 52px; }
-.lpt2-col { border-top: 1px solid var(--line-2); padding-top: 22px; }
-.lpt2-col--precio { border-top: 2px solid var(--wine); padding-top: 21px; }
-.lpt2-col h3 { margin: 0 0 14px; font: 500 25px/1.15 var(--ff-display); }
-.lpt2-col p { margin: 0; font-size: 15.5px; line-height: 1.65; color: var(--muted); }
-.lpt2-dash { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
-.lpt2-dash li { position: relative; padding-left: 24px; font-size: 15px; line-height: 1.55; color: var(--muted); }
-.lpt2-dash li::before { content: "—"; position: absolute; left: 0; color: var(--gold-ink); }
-.lpt2-oferta-sec .ip-common { margin-top: 44px; font-size: 12px; }
-.lpt2-nota { max-width: 760px; margin: 14px 0 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
-.lpt2-oferta-sec .ip-actions { margin-top: 30px; }
+/* Lo que se compra: dos opciones, cada una con el plano y su parte encendida */
+.lpt2-opciones { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
+.lpt2-opcion { display: grid; grid-template-columns: clamp(112px, 11vw, 158px) minmax(0, 1fr); gap: clamp(22px, 3vw, 44px); align-items: start; align-content: start; padding: 34px clamp(20px, 3vw, 44px) 36px 0; }
+.lpt2-opcion + .lpt2-opcion { padding: 34px 0 36px clamp(20px, 3vw, 44px); border-left: 1px solid var(--line-2); }
+.lpt2-chico { width: 100%; height: auto; --raya: var(--paper); --borde: rgba(122, 92, 40, 0.75); --l1: rgba(11, 23, 56, 0.07); --l2: rgba(11, 23, 56, 0.07); }
+.lpt2-opcion--casa .lpt2-chico { --l1: var(--wine); }
+.lpt2-opcion--lote .lpt2-chico { --l2: var(--gold); }
+.lpt2-rotulo { font: 500 var(--t-rotulo)/1.5 var(--ff-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-ink); margin: 0 0 8px; }
+.lpt2-rotulo .u { text-transform: none; } /* las unidades van siempre en minúscula */
+.lpt2-opcion h3 { margin: 0 0 10px; font: 400 var(--t-h3)/1.08 var(--ff-display); letter-spacing: -0.015em; }
+.lpt2-opcion p:last-child { margin: 0; line-height: 1.6; color: var(--muted); }
+
+.lpt2-incluye { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); padding: 42px 0 46px; }
+.lpt2-incluye h3, .lpt2-uso h3 { margin: 0 0 18px; font: 500 var(--t-h3)/1.18 var(--ff-display); letter-spacing: -0.01em; }
+.lpt2-dash { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(24px, 3vw, 44px); }
+.lpt2-dash li { position: relative; padding: 11px 0 12px 26px; border-top: 1px solid var(--line); font-size: var(--t-ficha); line-height: 1.5; color: var(--text); }
+.lpt2-dash li::before { content: ""; position: absolute; left: 0; top: calc(11px + 0.72em); width: 13px; height: 1.5px; background: var(--gold); }
+.lpt2-dash li:first-child { grid-column: 1 / -1; font-weight: 500; color: var(--ink); }
+.lpt2-precio { border-left: 2px solid var(--wine); padding-left: clamp(24px, 2.6vw, 38px); }
+.lpt2-precio h3 { margin-bottom: 12px; }
+.lpt2-precio p { margin: 0; line-height: 1.62; color: var(--muted); }
+
+/* Condiciones de uso: qué califica y qué sigue otra vía, dicho de una vez */
+.lpt2-uso {
+  display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr); gap: 22px clamp(28px, 4vw, 64px);
+  padding: clamp(26px, 3vw, 38px) clamp(22px, 3vw, 42px);
+  background: var(--paper-2); border: 1px solid rgba(184, 147, 90, 0.5); border-radius: 3px;
+}
+.lpt2-uso h3 { margin: 0; text-wrap: balance; }
+.lpt2-uso dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 3vw, 44px); }
+.lpt2-uso dt { display: flex; flex-direction: column-reverse; gap: 8px; font: 500 var(--t-h4)/1.25 var(--ff-display); }
+.lpt2-uso dd { margin: 8px 0 0; font-size: var(--t-ficha); line-height: 1.58; color: var(--muted); }
+.lpt2-sello { display: inline-flex; align-items: center; gap: 9px; font: 500 var(--t-rotulo)/1.4 var(--ff-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute-2); }
+.lpt2-sello::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--gold-ink); }
+.lpt2-uso__si .lpt2-sello { color: var(--wine); }
+.lpt2-uso__si .lpt2-sello::before { background: var(--wine); border-color: var(--wine); }
+.lpt2-uso__pie { grid-column: 1 / -1; margin: 0; padding-top: 16px; border-top: 1px solid var(--line); font-size: var(--t-nota); line-height: 1.6; color: var(--mute-2); max-width: none; padding-right: max(0px, calc(100% - 40em)); }
+.lpt2-oferta-sec .ip-actions { margin-top: 34px; }
 
 /* ── III · La maqueta 3D: el marco (póster → loop → iframe) ───── */
 .lpt2-maqueta .section-lead { margin-bottom: 0; }
 .lpt-stage { position: relative; z-index: 1; width: var(--lpt2-wrap); margin: clamp(36px, 5vh, 52px) auto 0; scroll-margin-top: 64px; }
 .lpt-stage__media {
-  position: relative; height: max(540px, 70vh);
-  border-radius: 4px; overflow: hidden; isolation: isolate;
-  background: #0A1230;
+  position: relative; height: clamp(540px, 56.25vw, 82vh); /* 16:9 como el póster y el video, sin pasar del alto de la pantalla */
+  border-radius: 3px; overflow: hidden; isolation: isolate;
+  background: var(--noche-2);
   box-shadow: 0 0 0 1px rgba(184, 147, 90, 0.22), 0 70px 120px -70px rgba(0, 0, 0, 0.95);
 }
 .lpt-stage__poster, .lpt-stage__poster img, .lpt-stage__loop, .lpt-stage__frame { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -265,26 +292,26 @@ html.lpt2-lock { overflow: hidden; }
 .lpt-stage__overlay {
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(180deg, rgba(11, 23, 56, 0.08), transparent 30%, transparent 62%, rgba(11, 23, 56, 0.5));
   transition: opacity 0.4s;
 }
+@media (min-width: 721px) { .lpt-stage__overlay { align-items: flex-end; justify-content: flex-start; padding: 24px; } } /* abajo a la izquierda: la esquina que queda libre en todo el vaivén */
 .lpt-stage__open {
   display: inline-flex; align-items: center; gap: 14px;
   min-height: 60px; padding: 8px 26px 8px 8px; border-radius: 999px;
-  background: rgba(242, 237, 224, 0.95); color: var(--ink);
-  box-shadow: 0 26px 50px -22px rgba(0, 0, 0, 0.75);
+  background: #fff; color: var(--ink);
+  box-shadow: 0 0 0 1px rgba(11, 23, 56, 0.08), 0 18px 36px -18px rgba(11, 23, 56, 0.45);
   transition: transform 0.35s var(--ease-out), background 0.3s, box-shadow 0.4s;
 }
-.lpt-stage__open:hover { transform: translateY(-2px); background: #fff; box-shadow: 0 30px 56px -22px rgba(0, 0, 0, 0.8); }
+.lpt-stage__open:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(11, 23, 56, 0.1), 0 24px 44px -18px rgba(11, 23, 56, 0.5); }
 .lpt-stage__open:focus-visible { outline: 2px solid var(--paper); outline-offset: 4px; }
 .lpt-stage__disc { width: 44px; height: 44px; border-radius: 50%; flex: none; background: var(--wine); color: var(--paper); display: grid; place-items: center; }
 .lpt-stage__disc svg { width: 22px; height: 22px; animation: lpt-spin 16s linear infinite; }
-.lpt-stage__open-text b { font: 500 15px/1.15 var(--ff-ui); }
+.lpt-stage__open-text b { font: 500 1rem/1.2 var(--ff-ui); }
 .lpt-stage__status {
   position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 2;
   margin: 0; padding: 8px 14px; border-radius: 2px;
-  font: 500 10.5px/1.4 var(--ff-mono); letter-spacing: 0.16em; text-transform: uppercase; white-space: nowrap;
-  color: var(--paper); background: rgba(11, 23, 56, 0.72);
+  font: 500 var(--t-rotulo)/1.4 var(--ff-mono); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
+  color: var(--paper); background: rgba(11, 23, 56, 0.78);
   opacity: 0; pointer-events: none; transition: opacity 0.3s;
 }
 .lpt-stage.is-live .lpt-stage__status { opacity: 1; }
@@ -296,106 +323,130 @@ html.lpt2-lock { overflow: hidden; }
 }
 @keyframes lpt-spin { to { transform: rotate(360deg); } }
 .lpt-stage__plinth { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; margin: 0; padding: 14px 2px 0; }
-.lpt-stage__note { margin: 0; font-size: 13px; line-height: 1.6; color: rgba(242, 237, 224, 0.7); }
+.lpt-stage__note { margin: 0; font-size: var(--t-nota); line-height: 1.6; color: var(--lpt2-suave); }
 .lpt-stage__links { display: flex; flex-wrap: wrap; gap: 4px 28px; }
-.lpt2-maqueta .quiet-link { color: var(--paper); border-color: rgba(242, 237, 224, 0.4); }
-.lpt2-maqueta .quiet-link span { color: var(--gold); }
-.lpt2-maqueta .quiet-link:hover { color: var(--gold); border-color: var(--gold); }
+.lpt2-maqueta .quiet-link { font-size: 0.9375rem; color: var(--paper); border-color: rgba(242, 237, 224, 0.4); }
+.lpt2-maqueta .quiet-link span { color: var(--gold-on-wine); }
+.lpt2-maqueta .quiet-link:hover { color: var(--gold-on-wine); border-color: var(--gold-on-wine); }
 
-/* Los siete lotes: tabla compacta */
-.lpt2-lotes { width: 100%; margin-top: clamp(52px, 8vh, 80px); border-collapse: collapse; font-variant-numeric: tabular-nums; }
+/* El plano (dibujado con las medidas de la maqueta, tools/maqueta/plano.js) y la tabla: se señalan entre sí */
+.lpt2-planta { display: grid; grid-template-columns: minmax(0, 37fr) minmax(0, 63fr); gap: clamp(36px, 4.4vw, 72px); align-items: center; margin-top: clamp(52px, 8vh, 84px); }
+.lpt2-plano-marco { margin: 0; }
+.lpt2-plano { width: 100%; height: auto; overflow: visible; }
+.lpt2-plano path, .lpt2-plano rect { fill: none; stroke: rgba(242, 237, 224, 0.4); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.lpt2-plano .pl-calle { fill: rgba(242, 237, 224, 0.075); stroke: rgba(242, 237, 224, 0.22); }
+.lpt2-plano .pl { cursor: pointer; }
+.lpt2-plano .pl > path { fill: rgba(242, 237, 224, 0.025); stroke: rgba(207, 173, 116, 0.75); transition: fill 0.3s; }
+.lpt2-plano .pl:hover > path, .lpt2-plano .pl.is-on > path { fill: rgba(207, 173, 116, 0.24); }
+.lpt2-plano .pl.is-current > path { fill: rgba(207, 173, 116, 0.42); }
+.lpt2-plano text { font: 400 50px var(--ff-display); fill: var(--paper); text-anchor: middle; pointer-events: none; }
+.lpt2-plano .pl-obra { pointer-events: none; }
+.lpt2-plano .pl-obra path { fill: rgba(242, 237, 224, 0.82); stroke: rgba(242, 237, 224, 0.82); }
+.lpt2-plano .pl-obra .pl-abierta { fill: rgba(242, 237, 224, 0.2); stroke: rgba(242, 237, 224, 0.55); } /* galería y accesos techados */
+.lpt2-plano .pl-obra .pl-losa { fill: rgba(242, 237, 224, 0.1); stroke: rgba(242, 237, 224, 0.28); }
+.lpt2-plano .pl-obra .pl-agua { fill: rgba(11, 23, 56, 0.35); stroke: var(--paper); }
+.lpt2-plano .pl-predio { stroke: var(--gold); stroke-width: 1.75; pointer-events: none; }
+.lpt2-plano .pl-porton { fill: var(--gold-on-wine); }
+.lpt2-plano .pl-ruta { stroke: rgba(242, 237, 224, 0.4); stroke-dasharray: 9 7; }
+.lpt2-plano .pl-norte { stroke: var(--gold-on-wine); }
+.lpt2-plano .pl-n { font: 500 25px var(--ff-mono); fill: var(--gold-on-wine); }
+.lpt2-plano .pl-nota { font: italic 400 29px var(--ff-display); fill: rgba(242, 237, 224, 0.8); }
+.lpt2-plano .pl-izq { text-anchor: start; }
+.lpt2-plano .pl-der { text-anchor: end; }
+
+.lpt2-lotes { width: 100%; border-collapse: collapse; }
 .lpt2-lotes th, .lpt2-lotes td { text-align: left; vertical-align: middle; }
 .lpt2-lotes thead th {
-  padding: 0 16px 12px 0; border-bottom: 1px solid rgba(242, 237, 224, 0.24);
-  font: 500 10px/1.4 var(--ff-mono); letter-spacing: 0.16em; text-transform: uppercase; color: rgba(242, 237, 224, 0.66);
+  padding: 0 14px 12px 0; border-bottom: 1px solid rgba(242, 237, 224, 0.24);
+  font: 500 var(--t-rotulo)/1.4 var(--ff-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--lpt2-suave);
 }
-.lpt2-lotes tbody th, .lpt2-lotes tbody td { padding: 13px 16px 13px 0; border-bottom: 1px solid rgba(242, 237, 224, 0.12); }
-.lpt2-lotes tbody th { width: 30%; white-space: nowrap; font-weight: 400; }
+.lpt2-lotes tbody th, .lpt2-lotes tbody td { padding: 12px 14px 12px 0; border-bottom: 1px solid rgba(242, 237, 224, 0.12); }
+.lpt2-lotes tbody th { width: 62px; font-weight: 400; }
 .lpt2-n {
   display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; vertical-align: middle;
   border: 1px solid rgba(242, 237, 224, 0.42); color: var(--paper);
-  font: 500 19px/1 var(--ff-display);
+  font: 500 1.1875rem/1 var(--ff-display);
   transition: background 0.3s, border-color 0.3s, color 0.3s;
 }
-.lpt2-lotes tbody th small { margin-left: 14px; vertical-align: middle; font: 500 10px/1.3 var(--ff-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--lpt2-gold-lt); }
-.lpt2-sup { font: 400 21px/1.1 var(--ff-display); color: var(--paper); white-space: nowrap; }
-.lpt2-fr { font: 500 13px/1.2 var(--ff-mono); color: rgba(242, 237, 224, 0.72); white-space: nowrap; }
+.lpt2-que { font-size: var(--t-ficha); line-height: 1.4; color: rgba(242, 237, 224, 0.84); text-wrap: balance; }
+.lpt2-lotes tr[data-lote="1"] .lpt2-que { color: var(--gold-on-wine); font-weight: 500; }
+.lpt2-lotes tr[data-lote="1"] .lpt2-n { border-color: var(--gold-on-wine); color: var(--gold-on-wine); }
+.lpt2-sup { font: 400 1.3125rem/1.1 var(--ff-display); font-variant-numeric: lining-nums; color: var(--paper); white-space: nowrap; }
+.lpt2-fr { font-size: var(--t-nota); line-height: 1.3; color: var(--lpt2-suave); white-space: nowrap; }
 .lpt2-acc { text-align: right !important; white-space: nowrap; padding-right: 0 !important; }
-.lpt2-acc .quiet-link { font-size: 11.5px; }
-.lpt2-acc .quiet-link + .quiet-link { margin-left: 26px; }
-.lpt2-lotes tbody tr:hover .lpt2-n { border-color: var(--gold); }
+.lpt2-acc .quiet-link + .quiet-link { margin-left: 22px; }
+.lpt2-lotes tbody tr:hover .lpt2-n, .lpt2-lotes tbody tr.is-on .lpt2-n { border-color: var(--gold-on-wine); background: rgba(207, 173, 116, 0.18); }
 .lpt2-lotes tbody tr.is-current .lpt2-n { background: var(--gold); border-color: var(--gold); color: var(--ink); }
 
 /* ── IV · Cómo funciona ──────────────────────────────────────── */
 .lpt2-proceso .split { row-gap: 0; }
-.lpt2-proceso p.eyebrow { margin: 0 0 18px; font-size: 11px; line-height: 1.2; color: var(--wine); } /* .process p de styles.css no debe pisar el antetítulo */
-.lpt2-proceso .after-note { grid-column: 2; margin-top: 4px; } /* el plazo cierra la lista de pasos, en su misma columna */
-@media (max-width: 720px) { .lpt2-proceso .after-note { grid-column: 1; } }
+.lpt2-proceso .after-note { grid-column: 2; margin-top: 4px; font-size: var(--t-ficha); } /* el plazo cierra la lista de pasos, en su misma columna */
+@media (max-width: 1000px) { .lpt2-proceso ol { margin-top: 32px; } .lpt2-proceso .after-note { grid-column: 1; } }
 
 /* ── V · Por qué confiar ─────────────────────────────────────── */
 .lpt2-trust { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(28px, 4vw, 56px); }
 .lpt2-trust li { position: relative; padding-top: 24px; border-top: 1px solid var(--line-2); }
 .lpt2-trust li::before { content: ""; position: absolute; left: 0; top: -5px; width: 9px; height: 9px; border-radius: 50%; background: var(--paper-2); border: 1.5px solid var(--gold-ink); }
-.lpt2-trust h3 { margin: 0 0 10px; font: 500 22px/1.2 var(--ff-display); }
-.lpt2-trust p { margin: 0; font-size: 15px; line-height: 1.65; color: var(--muted); }
+.lpt2-trust h3 { margin: 0 0 10px; font: 500 var(--t-h3)/1.18 var(--ff-display); letter-spacing: -0.01em; }
+.lpt2-trust p { margin: 0; line-height: 1.62; color: var(--muted); }
 
 /* ── VI · Preguntas ──────────────────────────────────────────── */
-.lpt2-preguntas { background: var(--paper); }
 .lpt2-preguntas .wrap { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 0 clamp(32px, 6vw, 96px); align-items: start; }
-.lpt2-preguntas h2.eyebrow { margin: 0; padding-top: 26px; }
+.lpt2-preguntas h2.eyebrow { margin: 0; padding-top: 28px; }
 .lpt2-preguntas .faq-list { margin-top: 0; max-width: none; }
 
 /* ── VII · Conversemos: medianoche con el portón real ─────────── */
 .lpt2-cierre__bg {
   position: absolute; z-index: 0; top: 0; right: 0; bottom: 0; width: min(72%, 1180px); height: 100%;
-  object-fit: cover; object-position: 50% 55%; opacity: 0.18; pointer-events: none;
+  object-fit: cover; object-position: 50% 55%; opacity: 0.2; pointer-events: none;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 48%);
   mask-image: linear-gradient(90deg, transparent 0%, #000 48%);
 }
-.lpt2-cierre .constellation svg > g { display: none; } /* el octógono del sitio caería sobre la foto del portón */
-.lpt2-cierre .contact-lead { max-width: 540px; }
+.lpt2-cierre .contact-lead { max-width: 30em; margin: 22px 0 0; }
 .lpt2-cierre .lpt-chips { margin-top: 30px; }
 .lpt2-cierre .diag-opt { min-height: 44px; border-color: rgba(242, 237, 224, 0.42); color: var(--paper); }
-.lpt2-cierre .diag-opt:hover { border-color: var(--gold); color: var(--gold); }
+.lpt2-cierre .diag-opt:hover { border-color: var(--gold-on-wine); color: var(--gold-on-wine); }
 .lpt2-cierre .diag-opt[aria-pressed="true"] { background: var(--paper); border-color: var(--paper); color: var(--ink); }
 .lpt2-cierre__cta { margin-top: 24px; flex-wrap: wrap; }
 .lpt2-cierre .whatsapp-link {
   padding: 15px 24px; border-radius: 2px;
   background: var(--paper); color: var(--wine); border-color: var(--paper);
-  font: 500 14px var(--ff-ui); letter-spacing: 0;
+  font: 500 1rem/1.35 var(--ff-ui);
   box-shadow: 0 18px 34px -18px rgba(0, 0, 0, 0.6);
 }
 .lpt2-cierre .whatsapp-link:hover { background: #fff; border-color: #fff; transform: translateY(-2px); }
 .lpt2-cierre .whatsapp-link .arw svg { width: 16px; height: 16px; }
-.lpt2-cierre .fine-print { margin-top: 30px; color: rgba(242, 237, 224, 0.6); }
-.lpt2-firma { margin: 16px 0 0; font: italic 400 19px/1.3 var(--ff-display); color: var(--paper); }
+.lpt2-cierre .fine-print { margin-top: 30px; }
+.lpt2-firma { margin: 16px 0 0; font: italic 400 1.25rem/1.3 var(--ff-display); color: var(--paper); }
 
 /* ── Visor de fotos (<dialog>): la foto nunca se muestra a más de 1280 px ── */
 .lpt2-lb {
   width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none;
   margin: 0; padding: 0; border: 0;
-  background: #070E22; color: var(--paper);
+  background: var(--noche-2); color: var(--paper);
   overflow: hidden;
 }
 .lpt2-lb[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 .lpt2-lb::backdrop { background: rgba(7, 14, 34, 0.7); }
 .lpt2-lb :focus-visible { outline-color: var(--gold); }
-.lpt2-lb__stage { position: relative; min-height: 0; display: grid; place-items: center; padding: 68px 80px 6px; }
+.lpt2-lb__stage { /* pista acotada: sin ella una foto vertical, o cualquiera en una notebook baja, empuja el pie fuera de la pantalla */
+  position: relative; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 68px 80px 6px;
+}
 .lpt2-lb__img {
   width: min(1280px, 100%); height: 100%; max-height: 100%;
   object-fit: contain; user-select: none; -webkit-user-drag: none;
   transition: opacity 0.25s;
 }
-.lpt2-lb__img[src*="trianon-foto-parque"], .lpt2-lb__img[src*="trianon-foto-porton"] { width: min(960px, 100%); }
+.lpt2-lb__img[src*="trianon-foto-porton"] { width: min(960px, 100%); }
 .lpt2-lb__img.is-loading { opacity: 0.35; }
 .lpt2-lb__bar {
   display: flex; align-items: center; gap: 12px 28px;
   width: min(1280px, calc(100% - 160px)); margin: 0 auto; padding: 16px 0 24px;
 }
-.lpt2-lb__cap { flex: 1; margin: 0; font-size: 14.5px; line-height: 1.5; color: rgba(242, 237, 224, 0.9); }
-.lpt2-lb__cap b { font: 500 17px/1.2 var(--ff-display); }
-.lpt2-lb__cap i { font: italic 400 17px/1.2 var(--ff-display); color: var(--lpt2-gold-lt); }
-.lpt2-lb__count { margin: 0; font: 500 11px/1 var(--ff-mono); letter-spacing: 0.16em; color: var(--lpt2-gold-lt); white-space: nowrap; }
+.lpt2-lb__cap { flex: 1; margin: 0; font-size: var(--t-ficha); line-height: 1.5; color: rgba(242, 237, 224, 0.9); }
+.lpt2-lb__cap b { font: 500 1.125rem/1.2 var(--ff-display); }
+.lpt2-lb__cap i { font: italic 400 1.125rem/1.2 var(--ff-display); color: var(--gold-on-wine); }
+.lpt2-lb__count { margin: 0; font: 500 var(--t-rotulo)/1 var(--ff-mono); letter-spacing: 0.14em; color: var(--gold-on-wine); white-space: nowrap; }
 .lpt2-lb__nav { display: flex; gap: 10px; }
 .lpt2-lb__btn {
   appearance: none; cursor: pointer; flex: none;
@@ -404,7 +455,7 @@ html.lpt2-lock { overflow: hidden; }
   display: grid; place-items: center;
   transition: border-color 0.25s, color 0.25s, background 0.25s;
 }
-.lpt2-lb__btn:hover { border-color: var(--gold); color: var(--gold); }
+.lpt2-lb__btn:hover { border-color: var(--gold-on-wine); color: var(--gold-on-wine); }
 .lpt2-lb__btn svg { width: 18px; height: 18px; }
 .lpt2-lb__close { position: absolute; top: 12px; right: 14px; z-index: 1; }
 
@@ -419,34 +470,41 @@ html.lpt2-lock { overflow: hidden; }
   }
   .lpt2 .quiet-link:hover { --ql: var(--wine); }
   .lpt2-hero .quiet-link, .lpt2-maqueta .quiet-link { --ql: rgba(242, 237, 224, 0.45); }
-  .lpt2-hero .quiet-link:hover, .lpt2-maqueta .quiet-link:hover { --ql: var(--gold); }
+  .lpt2-hero .quiet-link:hover, .lpt2-maqueta .quiet-link:hover { --ql: var(--gold-on-wine); }
   .lpt2 .brand { padding: 10px 0; margin: -10px 0; }
-  .lpt2 .langs { gap: 30px; }
-  .lpt2 .langs a { padding: 17px 15px; margin: -17px -15px; }
   .lpt2 footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; margin: -10px 0; }
   .lpt2 .faq-list summary { min-height: 44px; }
 }
 
 /* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 1180px) {
+  /* El plano arriba y la tabla debajo, los dos con aire */
+  .lpt2-planta { grid-template-columns: minmax(0, 1fr); }
+  .lpt2-plano-marco { width: min(560px, 100%); margin: 0 auto; }
+}
 @media (max-width: 1023px) {
   /* Tableta: el texto arriba, la película debajo, la oferta en 2 × 2 */
   .lpt2-hero { min-height: 0; }
   .lpt2-hero__main { grid-template-columns: minmax(0, 1fr); row-gap: 40px; padding: 48px 0 0; }
   .lpt2-film { justify-self: start; }
-  .lpt2-hero h1 { font-size: clamp(34px, 5.6vw, 52px); max-width: 15em; }
+  .lpt2-hero h1 { font-size: clamp(2.125rem, 5.6vw, 3.25rem); max-width: 15em; }
   .lpt2-oferta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 26px; }
-  /* Galería en dos columnas: la casa a todo el ancho; debajo, portón y piscina, parque y vista aérea (16:9).
-     Así los sizes del HTML (88vw y 44vw) son ciertos y los pies entran sin tapar la foto. */
+  /* Galería en dos columnas: la casa, la vista aérea y el terreno a todo el ancho; lo demás, de a dos.
+     Así los sizes del HTML (88vw, 44vw y 43vw) son ciertos y los pies entran sin tapar la foto. */
   .lpt2-gal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lpt2-ph--casa { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 16 / 9; }
-  .lpt2-ph--porton, .lpt2-ph--piscina, .lpt2-ph--parque, .lpt2-ph--aerea { grid-column: auto; grid-row: auto; aspect-ratio: 16 / 9; }
+  .lpt2-gal .lpt2-ph { grid-column: auto; grid-row: auto; }
+  .lpt2-gal .lpt2-ph--casa, .lpt2-gal .lpt2-ph--aerea, .lpt2-gal .lpt2-ph--lotes { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+  .lpt2-opcion { grid-template-columns: 1fr; justify-items: start; }
+  .lpt2-chico { width: 132px; }
+  .lpt2-uso { grid-template-columns: 1fr; }
 }
 @media (max-width: 960px) {
-  .lpt2 .nav-links { display: none; } /* cinco enlaces no caben en una línea: quedan la marca y los idiomas */
+  .lpt2 .nav-links { display: none; } /* sin JS tampoco se amontonan: quedan la marca y los idiomas */
   .lpt2 .langs { margin-left: auto; }
 }
 @media (max-width: 900px) {
-  .lpt2-cols, .lpt2-trust { grid-template-columns: 1fr; gap: 30px; }
+  .lpt2-incluye, .lpt2-trust { grid-template-columns: 1fr; gap: 34px; }
+  .lpt2-precio { border-left: 0; border-top: 2px solid var(--wine); padding: 20px 0 0; }
   .lpt2-preguntas .wrap { grid-template-columns: 1fr; }
   .lpt2-preguntas h2.eyebrow { padding-top: 0; margin-bottom: 22px; }
   .lpt2-cierre__bg { width: 100%; opacity: 0.14; -webkit-mask-image: linear-gradient(180deg, transparent 30%, #000 85%); mask-image: linear-gradient(180deg, transparent 30%, #000 85%); }
@@ -456,32 +514,45 @@ html.lpt2-lock { overflow: hidden; }
      entre entera en el alto visible de Safari (≈ 660 px) y la oferta empiece dentro de los 844 px. */
   .lpt2-hero { display: block; box-shadow: none; }
   .lpt2-hero .top-nav:not(.is-glass) { padding-top: 16px; }
-  .lpt2-hero__main { display: block; padding: 14px 0 0; }
-  .lpt2-hero .eyebrow.gold { margin-bottom: 12px; font-size: 10px; letter-spacing: 0.12em; }
-  .lpt2-hero h1 { font-size: clamp(29px, 7.6vw, 36px); max-width: none; }
-  .lpt2-hero__lead { margin-top: 14px; font-size: 16px; line-height: 1.5; }
-  .lpt2-hero .hero-actions { margin-top: 20px; gap: 6px 26px; }
+  .lpt2-hero__main { display: block; padding: 24px 0 0; }
+  .lpt2-nombre { gap: 2px 14px; margin-bottom: 14px; }
+  .lpt2-pais { display: none; } /* el país está en el titular: así el nombre y la ciudad entran en una línea */
+  .lpt2-marca { font-size: 1.5rem; }
+  .lpt2-lugar { letter-spacing: 0.09em; }
+  .lpt2-hero h1 { font-size: clamp(1.8125rem, 7.8vw, 2.25rem); max-width: none; }
+  .lpt2-hero__lead { margin-top: 14px; font-size: 1rem; line-height: 1.52; }
+  .lpt2-hero .hero-actions { margin-top: 18px; gap: 6px 26px; }
   .lpt2-hero .hero-actions .quiet-link { display: none; } /* la película y la oferta están justo debajo */
   .lpt2-hero .cta { min-height: 50px; }
   .lpt2-film { max-width: none; margin: 22px calc(50% - 50vw) 0; width: 100vw; }
   .lpt2-film__frame { border-radius: 0; box-shadow: 0 1px 0 rgba(184, 147, 90, 0.55), 0 -1px 0 rgba(184, 147, 90, 0.55), 0 40px 70px -40px rgba(0, 0, 0, 0.9); }
+  .lpt2-film__frame::before { background-image: image-set(url("/assets/trianon-film-poster-800.avif") type("image/avif"), url("/assets/trianon-film-poster.jpg") type("image/jpeg")); }
   .lpt2-film__frame::after { box-shadow: inset 0 0 60px rgba(3, 7, 18, 0.22); }
   .lpt2-film__bar { padding: 0 6vw; margin-top: 8px; }
-  .lpt2-film__label { font-size: 10px; letter-spacing: 0.1em; }
+  .lpt2-film__label { letter-spacing: 0.04em; }
   .lpt2-hero__offer { margin-top: 0; padding-bottom: 44px; }
   .lpt2-oferta { grid-template-columns: 1fr; gap: 0; padding: 6px 0 0; border: 0; border-radius: 0; background: none; }
   .lpt2-oferta li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 3px 10px; padding: 13px 0 14px; border-left: 0; border-top: 1px solid rgba(242, 237, 224, 0.16); }
   .lpt2-oferta li:last-child { border-bottom: 1px solid rgba(242, 237, 224, 0.16); }
   .lpt2-oferta__n { grid-row: span 2; padding-top: 5px; margin: 0; }
-  .lpt2-oferta b { font-size: 18.5px; }
+  .lpt2-oferta b { font-size: 1.1875rem; }
+  .lpt2-oferta li > span:last-child { font-size: 1rem; }
 
-  .lpt2-gal { grid-template-columns: 1fr; gap: 10px; }
-  .lpt2-gal .lpt2-ph { grid-column: auto; grid-row: auto; aspect-ratio: 3 / 2; }
+  .lpt2-gal { gap: 10px; }
   .lpt2-gal .lpt2-ph--casa, .lpt2-gal .lpt2-ph--aerea { aspect-ratio: 16 / 10; }
-  .lpt2-ph figcaption { left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 6px 10px 7px; font-size: 12.5px; }
+  .lpt2-gal .lpt2-ph--porton, .lpt2-gal .lpt2-ph--piscina, .lpt2-gal .lpt2-ph--lotes { grid-column: 1 / -1; aspect-ratio: 3 / 2; }
+  .lpt2-ph figcaption { left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 6px 10px 7px; }
   .lpt2-ph--aerea figcaption { top: 8px; bottom: auto; max-width: calc(100% - 56px); }
-  .lpt2-ph figcaption b, .lpt2-ph figcaption i { font-size: 15px; }
   .lpt2-ph a::after { top: 8px; right: 8px; width: 32px; height: 32px; }
+
+  .lpt2-opciones { grid-template-columns: 1fr; }
+  .lpt2-opcion, .lpt2-opcion + .lpt2-opcion { grid-template-columns: 84px minmax(0, 1fr); gap: 20px; align-items: start; padding: 26px 0 28px; }
+  .lpt2-opcion + .lpt2-opcion { border-left: 0; border-top: 1px solid var(--line-2); }
+  .lpt2-chico { width: 100%; margin-top: 4px; }
+  .lpt2-incluye { padding: 34px 0 38px; }
+  .lpt2-dash { grid-template-columns: 1fr; }
+  .lpt2-uso { margin: 0 -3vw; padding: 26px 5vw; }
+  .lpt2-uso dl { grid-template-columns: 1fr; }
 
   .lpt-stage { width: 88vw; }
   .lpt-stage__media { height: auto; aspect-ratio: 3 / 4; max-height: 68vh; }
@@ -489,26 +560,30 @@ html.lpt2-lock { overflow: hidden; }
   .lpt-stage__open { min-height: 50px; padding: 5px 18px 5px 5px; gap: 10px; }
   .lpt-stage__disc { width: 40px; height: 40px; }
   .lpt-stage__disc svg { width: 18px; height: 18px; }
-  .lpt-stage__open-text b { font-size: 14px; }
   .lpt-stage__full { display: none !important; }
 
-  /* Tabla de lotes: cada fila, una tarjeta de dos líneas (número, superficie y frente; debajo, las acciones
-     a todo el ancho). La columna del número es ancha para que «con la casa» se lea a 10,5 px. */
-  .lpt2-lotes, .lpt2-lotes tbody { display: block; }
-  .lpt2-lotes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .lpt2-lotes tr {
-    display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center;
-    grid-template-areas: "n sup fr" "acc acc acc";
-    gap: 6px 12px; padding: 16px 0 10px; border-bottom: 1px solid rgba(242, 237, 224, 0.14);
+  /* Tabla de lotes: cada fila, una ficha. Arriba el número, qué es y la superficie; debajo, las acciones. */
+  .lpt2-plano text { font-size: 56px; }
+  .lpt2-plano .pl-nota { font-size: 36px; }
+  .lpt2-plano .pl-n { font-size: 33px; }
+  .lpt2-lotes, .lpt2-lotes thead, .lpt2-lotes tbody { display: block; }
+  .lpt2-lotes thead tr { display: flex; justify-content: flex-end; padding-bottom: 10px; border-bottom: 1px solid rgba(242, 237, 224, 0.24); }
+  .lpt2-lotes thead th { padding: 0; border: 0; }
+  .lpt2-lotes thead th:nth-child(1) { margin-right: auto; }
+  .lpt2-lotes thead th:nth-child(2), .lpt2-lotes thead th:nth-child(5) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .lpt2-lotes thead th:nth-child(3)::after { content: "·"; margin: 0 0.6em; } /* superficie arriba, frente debajo */
+  .lpt2-lotes tbody tr {
+    display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; align-items: center;
+    grid-template-areas: "n que sup sup" "n acc acc fr"; /* las acciones usan también el ancho que le sobra a la superficie */
+    gap: 0 14px; padding: 13px 0 7px; border-bottom: 1px solid rgba(242, 237, 224, 0.14);
   }
   .lpt2-lotes tbody th, .lpt2-lotes tbody td { display: block; padding: 0; border: 0; width: auto; }
-  .lpt2-lotes tbody th { grid-area: n; align-self: start; white-space: normal; }
-  .lpt2-lotes tbody th small { display: block; margin: 8px 0 0; font-size: 10.5px; letter-spacing: 0.06em; line-height: 1.3; text-wrap: balance; } /* «con la casa» cabe en una línea; «avec la maison», en dos cortas */
-  .lpt2-sup { grid-area: sup; font-size: 20px; }
-  .lpt2-fr { grid-area: fr; text-align: right; }
-  .lpt2-acc { grid-area: acc; display: flex !important; flex-wrap: wrap; justify-content: flex-start; gap: 0 26px; text-align: left !important; }
+  .lpt2-lotes tbody th { grid-area: n; align-self: start; padding-top: 4px; }
+  .lpt2-que { grid-area: que; }
+  .lpt2-sup { grid-area: sup; font-size: 1.25rem; text-align: right !important; }
+  .lpt2-fr { grid-area: fr; text-align: right !important; }
+  .lpt2-acc { grid-area: acc; display: flex !important; flex-wrap: wrap; gap: 0 20px; text-align: left !important; white-space: normal; }
   .lpt2-acc .quiet-link + .quiet-link { margin-left: 0; }
-  .lpt2-acc .quiet-link { font-size: 12px; }
 
   .lpt2-lb__stage { padding: 64px 0 4px; }
   .lpt2-lb__bar { flex-wrap: wrap; width: 88vw; padding: 14px 0 22px; }
@@ -521,3 +596,4 @@ html.lpt2-lock { overflow: hidden; }
   .lpt2-hero .line > span { transform: none; }
   .lpt-stage__poster img, .lpt2-ph img { transition: none; }
 }
+@media (min-width: 1600px) { .lpt2 .marginalia { display: block; } }
