@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
     const out = { groupName: g.name, inScene: !!scene, stats: h.stats(), lotMarkers: Object.keys(h.lotMarkers).map(k => [k, h.lotMarkers[k].name, h.lotMarkers[k].userData]), children: g.children.length };
     const lights = g.children.filter(c => c.isPointLight);
     out.lightsOffDay = lights.every(l => !l.visible);
-    h.setNight(true); out.lightsOnNight = lights.every(l => l.visible) && lights.length <= 4;
+    h.setNight(true); out.lightsOnNight = lights.every(l => l.visible) && lights.length <= 6;
     out.windowEmissive = h.meshes.ventana.material.emissive.getHexString();
     h.setNight(false); out.lightsOffAgain = lights.every(l => !l.visible); out.windowEmissiveDay = h.meshes.ventana.material.emissive.getHexString();
     h.update(0.016, 1.0); h.update(0.016, 2.0);

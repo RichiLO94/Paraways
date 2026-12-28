@@ -1,7 +1,6 @@
 /* Tarjetas Open Graph del desarrollo: renderiza og-trianon.html?lang=… a 1200×630 con Chromium.
    Uso: node og-render.js <carpeta de salida> [idiomas=es,pt,en,fr]
-   Requiere el servidor local del repo (python3 -m http.server 8765 desde la raíz) y red para Google Fonts
-   (si no hay red, Chromium usa las Newsreader/Inter/JetBrains Mono instaladas en el sistema).
+   Requiere el servidor local del repo (python3 -m http.server 8765 desde la raíz); las tipografías son las del sitio (assets/fonts).
    El fondo es la foto real de la casa (assets/trianon-foto-casa.jpg): las capturas salen en 24 bits (~830 KB);
    para publicarlas, pasarlas por png-optimize.py (paleta 256 con libimagequant, ≈280 KB):
      python3.12 -I png-optimize.py <salida>/og-trianon-es.png ../../assets/og-trianon-es.png

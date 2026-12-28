@@ -41,20 +41,21 @@
   /* ───────────── utilidades geométricas ───────────── */
   const fmt = (n, d = 2) => I.fmt(n, d);                    /* separadores del idioma del visitante (i18n.js) */
   const M2 = t('unit.m2'), M = t('unit.m');
-  function triangulate(coords) {
+  function triangulate(coords, hole) {
     const pts = coords.map(c => new THREE.Vector2(c[0], c[1]));
     if (pts.length > 1 && pts[0].distanceTo(pts[pts.length - 1]) < 1e-6) pts.pop();
     if (THREE.ShapeUtils.area(pts) < 0) pts.reverse();
-    return { pts, tris: THREE.ShapeUtils.triangulateShape(pts, []) };
+    const hs = hole ? [hole.map(c => new THREE.Vector2(c[0], c[1]))] : []; hs.forEach(h => { if (THREE.ShapeUtils.area(h) > 0) h.reverse(); });
+    return { pts, hs, tris: THREE.ShapeUtils.triangulateShape(pts, hs) };
   }
-  /* Prisma apoyado en el terreno: cara superior triangulada + paredes. uvScale: metros por tile. */
-  function prism(coords, lift, thickness, uvScale) {
-    const { pts, tris } = triangulate(coords);
-    const pos = [], uv = [], idx = [];
+  /* Prisma apoyado en el terreno: cara superior triangulada + paredes. uvScale: metros por tile. hole: hueco en la cara superior (la pileta). */
+  function prism(coords, lift, thickness, uvScale, hole) {
+    const { pts, hs, tris } = triangulate(coords, hole);
+    const pos = [], uv = [], idx = [], all = pts.concat(...hs);
     const n = pts.length;
-    pts.forEach(p => { const h = T.elevation(p.x, p.y); pos.push(p.x, h + lift, -p.y); uv.push(p.x / uvScale, p.y / uvScale); });
+    all.forEach(p => { const h = T.elevation(p.x, p.y); pos.push(p.x, h + lift, -p.y); uv.push(p.x / uvScale, p.y / uvScale); });
     tris.forEach(t => idx.push(t[0], t[1], t[2]));
-    let base = n;
+    let base = all.length;
     for (let i = 0; i < n; i++) {
       const a = pts[i], b = pts[(i + 1) % n];
       const ha = T.elevation(a.x, a.y), hb = T.elevation(b.x, b.y), L = a.distanceTo(b) / uvScale;
@@ -96,6 +97,69 @@
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: opt.depthTest !== false, depthWrite: false }));
     s.scale.set(scale * aspect, scale, 1); s.renderOrder = 20; return s;
   }
+  /* ───────────── rótulos ─────────────
+     Los números de lote, las superficies y las cotas se escriben en HTML sobre la escena (.pw-rot, en ui.css): con la tipografía del
+     sitio quedan nítidos a cualquier distancia; dibujados como textura, en el teléfono no se leían. En cada cuadro se proyectan a la
+     pantalla por orden de importancia, y el que se encima con otro ya puesto o con un panel se retira. Con la interfaz oculta (loop,
+     película, pósters) vuelven a verse los discos dibujados en la escena. */
+  let capa = null, paneles = [], tPaneles = -1e9; const rotulos = [], numeros = {};
+  /* base: punto del plano [x, y] al que pertenece; hacia: segundo punto que marca de qué lado de la cota va el texto;
+     lote: id del lote cuyo número lo lleva debajo o encima (la superficie). cuando(): si corresponde mostrarlo en este cuadro */
+  function rotulo(texto, tipo, orden, cuando, donde) {
+    if (!capa) {
+      const raiz = document.querySelector('.pw-ui'); capa = document.createElement('div'); capa.className = 'pw-rots'; capa.setAttribute('aria-hidden', 'true');
+      if (raiz) raiz.insertBefore(capa, raiz.firstChild); else document.body.appendChild(capa);
+    }
+    const el = document.createElement('span'); el.className = 'pw-rot pw-rot--' + tipo; el.textContent = texto; capa.appendChild(el);
+    const alza = (q, h) => q && new THREE.Vector3(q[0], T.elevation(q[0], q[1]) + h, -q[1]);
+    const o = { el, orden, cuando, lote: donde.lote || 0, base: alza(donde.base, donde.alto || 0), hacia: alza(donde.hacia, donde.alto || 0), puesto: false, lado: 0, w: 0, h: 0 };
+    if (tipo === 'num') numeros[o.lote] = o; else { rotulos.push(o); rotulos.sort((a, b) => a.orden - b.orden); }
+    return o;
+  }
+  function quitarRotulos(lista) { lista.forEach(o => { o.el.remove(); const i = rotulos.indexOf(o); if (i >= 0) rotulos.splice(i, 1); }); }
+  const vista = new THREE.Vector3(), vista2 = new THREE.Vector3(), ocupado = [];
+  /* a píxeles; null si queda detrás de la cámara */
+  function aPantalla(q, v) { v.copy(q).applyMatrix4(camera.matrixWorldInverse); if (-v.z < camera.near) return null; v.applyMatrix4(camera.projectionMatrix); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; }
+  function medir(o) { if (!o.w) { o.w = o.el.offsetWidth; o.h = o.el.offsetHeight; } }
+  function choca(x0, y0, x1, y1, m, propio) { return ocupado.some(k => k[4] !== propio && x0 < k[2] + m && x1 > k[0] - m && y0 < k[3] + m && y1 > k[1] - m); }
+  function mostrar(o, va, x0, y0) {
+    if (va) o.el.style.transform = 'translate(' + x0.toFixed(1) + 'px,' + y0.toFixed(1) + 'px)';
+    if (va !== o.puesto) { o.puesto = va; o.el.classList.toggle('is-on', va); }
+  }
+  function rotulosFrame() {
+    if (!capa) return;
+    const hay = capa.getClientRects().length > 0;   /* interfaz a la vista */
+    Object.values(lots).forEach(l => { l.label.material.opacity = hay ? 0 : 1; });
+    if (!hay) return;
+    camera.updateMatrixWorld(); ocupado.length = 0;
+    /* los paneles se vuelven a medir unas pocas veces por segundo: solo cambian al abrir la ficha o al redimensionar */
+    const ya = performance.now();
+    if (ya - tPaneles > 300) { tPaneles = ya; paneles = [...document.querySelectorAll('.pw-head, .pw-chips, .pw-map, .pw-legend, .pw-toolbar, .pw-sheet.is-open')].map(e => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom, -1]; }).filter(q => q[2] > q[0]); }
+    paneles.forEach(q => ocupado.push(q));
+    const disco = {};
+    Object.values(lots).forEach(l => {
+      const o = numeros[l.data.id], c = l.label.visible ? aPantalla(l.label.position, vista) : null; medir(o);
+      const va = !!c && c.x > -o.w && c.x < innerWidth + o.w && c.y > -o.h && c.y < innerHeight + o.h;
+      if (va) { disco[l.data.id] = c; ocupado.push([c.x - o.w / 2, c.y - o.h / 2, c.x + o.w / 2, c.y + o.h / 2, l.data.id]); }
+      mostrar(o, va, va ? c.x - o.w / 2 : 0, va ? c.y - o.h / 2 : 0);
+    });
+    rotulos.forEach(o => {
+      let sitios = [];
+      if (o.cuando()) {
+        medir(o);
+        if (o.lote) {   /* la superficie: debajo del número o, si ahí no entra, encima; primero donde estaba */
+          const c = disco[o.lote], dy = numeros[o.lote].h / 2 + 4 + o.h / 2; if (c) { sitios = [[c.x, c.y + dy, 0], [c.x, c.y - dy, 1]]; if (o.lado) sitios.reverse(); }
+        } else {
+          const c = aPantalla(o.base, vista), d = aPantalla(o.hacia, vista2);
+          if (c && d) { const L = Math.hypot(d.x - c.x, d.y - c.y) || 1, ux = (d.x - c.x) / L, uy = (d.y - c.y) / L, sep = Math.abs(ux) * o.w / 2 + Math.abs(uy) * o.h / 2 + 5; sitios = [[c.x + ux * sep, c.y + uy * sep, 0]]; }
+        }
+      }
+      const m = o.puesto ? 1 : 5;   /* margen distinto para aparecer y para retirarse: así no parpadea al girar */
+      const bien = sitios.find(q => { const x0 = q[0] - o.w / 2, y0 = q[1] - o.h / 2; return x0 > 2 && x0 + o.w < innerWidth - 2 && y0 > 2 && y0 + o.h < innerHeight - 2 && !choca(x0, y0, x0 + o.w, y0 + o.h, m, o.lote || -9); });
+      if (bien) { o.lado = bien[2]; ocupado.push([bien[0] - o.w / 2, bien[1] - o.h / 2, bien[0] + o.w / 2, bien[1] + o.h / 2, -2]); }
+      mostrar(o, !!bien, bien ? bien[0] - o.w / 2 : 0, bien ? bien[1] - o.h / 2 : 0);
+    });
+  }
   /* texto plano apoyado en el suelo; height en metros; rot = giro en el plano (rad, 0 = legible desde el sur) */
   function groundText(text, opt, height, x, y, rot) {
     const { texture, aspect } = canvasText(text, opt);
@@ -132,10 +196,15 @@
   const fitDist = (radius, base, pad) => { const hFov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect); return Math.max(base, radius / Math.tan(hFov / 2) * (pad || 1.1)); };
   const lotRadius = l => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; l.polygon.forEach(p => { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }); return 0.5 * Math.hypot(x1 - x0, y1 - y0); };
   const VIEWS = {
-    maqueta: () => { const c = slabC(); flyTo(new THREE.Vector3(c.x + 2, 0.5, -c.y - (isMobile ? 0 : 6)), 0.62, env ? (isMobile ? 0.9 : 0.87) : 0.95, env ? (isMobile ? fitDist(48, 222, 1.04) : 168) : (isMobile ? 175 : 128), 1.6); },
+    /* escritorio: la casa y la pileta quedan al frente y los siete lotes a la vista; en vertical, el ángulo que entra a lo ancho */
+    maqueta: () => { const c = slabC(); flyTo(new THREE.Vector3(c.x + 2, 0.5, -c.y - (isMobile ? 0 : 6)), isMobile ? 0.62 : 0.98, env ? (isMobile ? 0.9 : 0.87) : 0.95, env ? (isMobile ? fitDist(48, 222, 1.04) : 168) : (isMobile ? 175 : 128), 1.6); },
     plano: () => { const c = slabC(); flyTo(new THREE.Vector3(c.x, 0, -c.y - 2), 0.0, 0.03, env ? (isMobile ? fitDist(50, 255, 1.04) : 195) : (isMobile ? 200 : 150), 1.8); },
     ruta: () => flyTo(new THREE.Vector3(D.front.gate.center_x + 0.5, 2.4, -8), 0.05, 1.43, 40, 2.0),
-    lote: () => { const l = D.lots.find(l => l.id === state.selected) || D.lots[0]; const c = l.centroid; flyTo(new THREE.Vector3(c[0], 0.5, -c[1]), 0.55, 0.98, fitDist(lotRadius(l), 52, 1.15), 1.5); },
+    lote: () => {
+      const l = D.lots.find(l => l.id === state.selected) || D.lots[0]; const c = l.centroid;
+      /* el lote 1 se mira desde el jardín: la galería, la pileta y la casa detrás */
+      if (l.id === 1) { flyTo(new THREE.Vector3(54.5, 0.9, -17.2), 1.02, 1.12, fitDist(isMobile ? 9.5 : 13.5, 29, 1.05), 1.7); return; } flyTo(new THREE.Vector3(c[0], 0.5, -c[1]), 0.55, 0.98, fitDist(lotRadius(l), 52, 1.15), 1.5);
+    },
     dron: () => { state.dron = true; flyTo(new THREE.Vector3(SITE_C.x, 2, -SITE_C.y), cam.theta, 1.02, 150, 2.0); },
   };
   function updateCam(dt) {
@@ -267,19 +336,31 @@
     /* el terreno visible es mucho más grande que el rango de trabajo de los módulos (T.extent): campo abierto hasta la niebla */
     const E = { x0: -190, x1: 250, y0: -170, y1: 270 }, nx = 220, ny = 220;
     const g = new THREE.PlaneGeometry(E.x1 - E.x0, E.y1 - E.y0, nx, ny); const p = g.attributes.position; const col = [];
-    const c1 = new THREE.Color(0x8DAD5E), c2 = new THREE.Color(0xA3B96A), c3 = new THREE.Color(0x7B9D55);
+    const c1 = new THREE.Color(0xC4C9AC), c2 = new THREE.Color(0xD8D3B2), c3 = new THREE.Color(0xB4BE9C);   /* tintes casi neutros: el verde lo pone la textura del césped */
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i) + (E.x0 + E.x1) / 2, y = p.getY(i) + (E.y0 + E.y1) / 2; p.setZ(i, T.elevation(x, y));
       const n = T.noise(x * 0.06 + 3, y * 0.06 + 1), inside = T.inside(x, y) ? 1 : 0;
       const c = _c1.copy(c1).lerp(c2, n).lerp(c3, inside * 0.5); col.push(c.r, c.g, c.b);
     }
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+    /* el vaso de la pileta baja más que el terreno: se quitan las caras que lo taparían (el césped del lote cubre el borde) */
+    const PL = D.house && D.house.pool;
+    if (PL && PL.contorno) {
+      const cxE = (E.x0 + E.x1) / 2, cyE = (E.y0 + E.y1) / 2, id = g.index.array, out = [];
+      const x0 = Math.min(...PL.contorno.map(c => c[0])), x1 = Math.max(...PL.contorno.map(c => c[0])), y0 = Math.min(...PL.contorno.map(c => c[1])), y1 = Math.max(...PL.contorno.map(c => c[1]));
+      for (let i = 0; i < id.length; i += 3) {
+        const X = [0, 1, 2].map(k => p.getX(id[i + k]) + cxE), Y = [0, 1, 2].map(k => p.getY(id[i + k]) + cyE);
+        if (Math.max(...X) > x0 && Math.min(...X) < x1 && Math.max(...Y) > y0 && Math.min(...Y) < y1) continue;
+        out.push(id[i], id[i + 1], id[i + 2]);
+      }
+      g.setIndex(out);
+    }
     /* campo lejano: un disco enorme bajo el terreno para que el horizonte nunca muestre el borde de la maqueta */
-    const far = new THREE.Mesh(new THREE.CircleGeometry(1600, 48), new THREE.MeshStandardMaterial({ color: 0x8AA65A, roughness: 1 }));
+    const far = new THREE.Mesh(new THREE.CircleGeometry(1600, 48), new THREE.MeshStandardMaterial({ color: 0x7F9A55, roughness: 1 }));
     far.rotation.x = -Math.PI / 2; far.position.set(SITE_C.x, -2.2, -SITE_C.y); far.receiveShadow = false; far.name = 'campo-lejano'; scene.add(far);
     const lawn = tex && tex.get('lawn');
-    terrainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, map: lawn || null });
-    if (lawn) { lawn.repeat.set((E.x1 - E.x0) / 4, (E.y1 - E.y0) / 4); terrainMat.userData.lawn = lawn; }
+    terrainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, map: lawn || null }); if (lawn) tex.pasto(terrainMat);
+    if (lawn) { const tl = tex.tile.lawn.m; lawn.repeat.set((E.x1 - E.x0) / tl, (E.y1 - E.y0) / tl); terrainMat.userData.lawn = lawn; }
     terrainMesh = new THREE.Mesh(g, terrainMat); terrainMesh.rotation.x = -Math.PI / 2; terrainMesh.position.set((E.x0 + E.x1) / 2, 0, -(E.y0 + E.y1) / 2); terrainMesh.receiveShadow = true; terrainMesh.name = 'terreno'; scene.add(terrainMesh);
     /* plano base de la arquitecta (líneas) sobre el terreno */
     const X0 = -40, X1 = 100, Y0 = -30, Y1 = 115; const pg = new THREE.PlaneGeometry(X1 - X0, Y1 - Y0, 140, 145); const pp = pg.attributes.position;
@@ -324,10 +405,11 @@
       g.position.set(isl.x, T.elevation(isl.x, isl.y) + 0.08, -isl.y); g.rotation.y = THREE.MathUtils.degToRad(isl.ang || 0); scene.add(g);
     });
     const tm = new THREE.MeshStandardMaterial({ color: 0x5A7A3A, roughness: 1 }); const tac = new THREE.Mesh(prism(D.tacuaral, 0.14, 0.3, 4), tm); tac.receiveShadow = true; tac.name = 'tacuaral-suelo'; scene.add(tac);
-    const fm = new THREE.MeshStandardMaterial({ color: P.cespedClaro, roughness: 1, map: (tex && tex.get('lawn')) || null }); if (fm.map) { fm.map = fm.map.clone(); fm.map.repeat.set(1, 1); fm.map.needsUpdate = true; }
-    [D.front.strip, D.front.strip_oeste].filter(Boolean).forEach(poly => { const front = new THREE.Mesh(prism(poly, 0.1, 0.25, 6), fm); front.receiveShadow = true; front.name = 'area-verde-frente'; scene.add(front); });
+    const fm = new THREE.MeshStandardMaterial({ color: tex ? 0xE4F4C6 : P.cespedClaro, roughness: 1, map: (tex && tex.get('lawn')) || null }); if (fm.map) { fm.map = fm.map.clone(); fm.map.repeat.set(1, 1); fm.map.needsUpdate = true; tex.pasto(fm); }   /* apenas más claro que los lotes */
+    const tl = tex ? tex.tile.lawn.m : 6;
+    [D.front.strip, D.front.strip_oeste].filter(Boolean).forEach(poly => { const front = new THREE.Mesh(prism(poly, 0.1, 0.25, tl), fm); front.receiveShadow = true; front.name = 'area-verde-frente'; scene.add(front); });
     buildNorthMarker();
-    (D.verde_extra || []).forEach(v => { const m = new THREE.Mesh(prism(v, 0.12, 0.25, 6), fm); m.receiveShadow = true; scene.add(m); });
+    (D.verde_extra || []).forEach(v => { const m = new THREE.Mesh(prism(v, 0.12, 0.25, tl), fm); m.receiveShadow = true; scene.add(m); });
     /* Franja de vereda-ripio sobre la línea de frente (y 4.6–5.4 del plano) */
     const walk = [[D.front.gate.x1 + 0.2, 4.6], [D.site.polygon[0][0] - 1, 4.6], [D.site.polygon[0][0] - 1, 5.4], [D.front.gate.x1 + 0.2, 5.4]];
     const walk2 = [[D.site.polygon[1][0] + 1, 4.6], [D.front.gate.x0 - 0.2, 4.6], [D.front.gate.x0 - 0.2, 5.4], [D.site.polygon[1][0] + 1, 5.4]];
@@ -399,12 +481,14 @@
   }
   function buildLots() {
     buildGlowLights();
-    const lawn = tex && tex.get('lawn'), lawn2 = tex && tex.get('lawnMown');
+    const lawn = tex && tex.get('lawn');
     D.lots.forEach((l, i) => {
-      const map = (i % 2 ? lawn2 : lawn) || null;
-      const mat = new THREE.MeshStandardMaterial({ color: map ? 0xffffff : (i % 2 ? P.cesped : P.cespedClaro), roughness: 1, map, emissive: 0x000000 });
-      if (map) { mat.map = map.clone(); mat.map.needsUpdate = true; }
-      const mesh = new THREE.Mesh(prism(l.polygon, 0.2, 0.42, 4), mat); mesh.receiveShadow = true; mesh.castShadow = false; mesh.name = 'lote-' + l.id; mesh.userData.lotId = l.id; scene.add(mesh); pickables.push(mesh);
+      const map = lawn || null;
+      const mat = new THREE.MeshStandardMaterial({ color: map ? (i % 2 ? 0xF1F6E6 : 0xffffff) : (i % 2 ? P.cesped : P.cespedClaro), roughness: 1, map, emissive: 0x000000 });
+      if (map) { mat.map = map.clone(); mat.map.repeat.set(1, 1); mat.map.needsUpdate = true; tex.pasto(mat); }
+      const pool = l.id === 1 && D.house && D.house.pool && D.house.pool.contorno;
+      const mesh = new THREE.Mesh(prism(l.polygon, 0.2, 0.42, tex ? tex.tile.lawn.m : 4, pool), mat); mesh.receiveShadow = true; mesh.castShadow = false; mesh.name = 'lote-' + l.id; mesh.userData.lotId = l.id; scene.add(mesh); pickables.push(mesh);
+      if (pool) { const tapa = new THREE.Mesh(prism(pool, 0.2, 0.01, 4), mat); tapa.visible = false; tapa.userData.lotId = l.id; scene.add(tapa); pickables.push(tapa); }   /* tocar el agua también elige el lote */
       /* contorno luminoso: una cinta de luz dorada (valores HDR para que el bloom la haga brillar) que se ve por encima de cercos y árboles */
       /* depthTest se conmuta por cuadro: de lejos (maqueta) la cinta se dibuja por encima de cercos y árboles; de cerca respeta la casa */
       const ringMat = new THREE.MeshBasicMaterial({ color: GLOW_HOV.clone(), transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -415,11 +499,11 @@
       const wash = new THREE.Mesh(glowWash(pts, 3.6), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false })); wash.visible = false; wash.renderOrder = 13; scene.add(wash);
       const label = sprite(String(l.id), { size: 64, disc: true, weight: 500, color: '#6B1018', stroke: '#6B1018', bg: '#F8F4E8', pad: 16 }, 4.2);
       const lp = l.label; label.position.set(lp[0], T.elevation(lp[0], lp[1]) + 2.4, -lp[1]); label.userData.base = label.position.clone(); scene.add(label);
-      /* superficie calculada sobre la mensura (area_drawn); la tabla del plano de fraccionamiento queda como referencia en la nota técnica */
-      const area = sprite(fmt(l.area_drawn) + M2, { size: 28, font: '"JetBrains Mono", monospace', weight: 500, color: '#F2EDE0', bg: 'rgba(107,16,24,0.92)', pad: 10 }, 2.3);
-      area.position.set(lp[0], T.elevation(lp[0], lp[1]) + 0.9, -lp[1] + 2.2); area.visible = false; area.userData.base = area.scale.clone(); scene.add(area);
+      /* superficie calculada sobre la mensura (area_drawn); la tabla del plano de la arquitecta queda como referencia en la nota técnica */
+      const num = rotulo(String(l.id), 'num', 0, null, { lote: l.id });
+      const area = { visible: false }; rotulo('≈ ' + fmt(l.area_drawn, 0) + M2, 'sup', 1, () => area.visible, { lote: l.id });
       scene.add(lineOn(l.polygon, 0x5E7D3B, 0.215, 0.5));
-      lots[l.id] = { data: l, mesh, ring, ringMat, halo, wash, label, area, lift: 0, liftTarget: 0, baseY: mesh.position.y };
+      lots[l.id] = { num, data: l, mesh, ring, ringMat, halo, wash, label, area, lift: 0, liftTarget: 0, baseY: mesh.position.y };
     });
     perimeter = new THREE.Mesh(ringGeo(D.site.ring, 0.24), new THREE.MeshBasicMaterial({ color: P.bordo, transparent: true, opacity: 0.0, depthWrite: false, side: THREE.DoubleSide })); perimeter.renderOrder = 4; scene.add(perimeter);
     buildPerimeterDims();
@@ -432,11 +516,13 @@
       const A = [a[0] + n[0] * off, a[1] + n[1] * off], B = [b[0] + n[0] * off, b[1] + n[1] * off];
       perimDims.add(lineOn([A, B], P.bordo, 0.8, 0.9));
       [[a, A], [b, B]].forEach(([p, q]) => perimDims.add(lineOn([[p[0] + n[0] * 0.4, p[1] + n[1] * 0.4], [q[0] + n[0] * 0.8, q[1] + n[1] * 0.8]], P.bordo, 0.8, 0.6)));
-      const sp = sprite(fmt(parseFloat(s.label), 2) + M, { size: 30, font: '"JetBrains Mono", monospace', weight: 500, color: '#6B1018', bg: 'rgba(248,244,232,0.92)', pad: 8 }, 3.0);
-      sp.position.set(s.mid[0] + n[0] * (off + 2.6), T.elevation(s.mid[0], s.mid[1]) + 1.2, -(s.mid[1] + n[1] * (off + 2.6))); sp.userData.base = sp.scale.clone(); sp.material.depthTest = false; sp.renderOrder = 21; perimDims.add(sp);
+      const me = [s.mid[0] + n[0] * off, s.mid[1] + n[1] * off];
+      rotulo(fmt(parseFloat(s.label), 2) + M, 'lado', 30, () => perimDims.visible, { base: me, hacia: [me[0] + n[0] * 3, me[1] + n[1] * 3], alto: 0.8 });
     });
   }
+  const rotLote = [];
   function showLotDims(id) {
+    quitarRotulos(rotLote); rotLote.length = 0;
     if (lotDims) { scene.remove(lotDims); lotDims.traverse(o => { o.geometry && o.geometry.dispose(); o.material && o.material.map && o.material.map.dispose(); }); lotDims = null; }
     if (!id) return;
     const l = lots[id].data; lotDims = new THREE.Group(); lotDims.name = 'cotas-lote';
@@ -445,8 +531,8 @@
       const n = s.n, off = -2.3; const A = [s.a[0] + n[0] * off, s.a[1] + n[1] * off], B = [s.b[0] + n[0] * off, s.b[1] + n[1] * off];   /* hacia adentro, lejos del contorno luminoso */
       lotDims.add(lineOn([A, B], P.oroTinta, 0.7, 0.95));
       [[s.a, A], [s.b, B]].forEach(([p, q]) => lotDims.add(lineOn([[p[0] + n[0] * -0.2, p[1] + n[1] * -0.2], [q[0] + n[0] * -0.5, q[1] + n[1] * -0.5]], P.oroTinta, 0.7, 0.8)));
-      const sp = sprite('≈ ' + fmt(s.len, 1) + M, { size: 26, font: '"JetBrains Mono", monospace', weight: 500, color: '#F2EDE0', bg: s.calle ? 'rgba(107,16,24,0.9)' : 'rgba(122,92,40,0.9)', pad: 8 }, 2.1);
-      sp.position.set(s.mid[0] + n[0] * (off - 1.4), T.elevation(s.mid[0], s.mid[1]) + 1.0, -(s.mid[1] + n[1] * (off - 1.4))); sp.userData.base = sp.scale.clone(); sp.material.depthTest = false; sp.renderOrder = 21; lotDims.add(sp);
+      const me = [s.mid[0] + n[0] * off, s.mid[1] + n[1] * off];
+      rotLote.push(rotulo('≈ ' + fmt(s.len, 1) + M, s.calle ? 'calle' : 'cota', s.calle ? 10 : 20 - s.len / 100, () => true, { base: me, hacia: [me[0] - n[0] * 3, me[1] - n[1] * 3], alto: 0.7 }));
     });
     /* estacas doradas en los vértices */
     const pts = triangulate(l.polygon).pts; const sg = new THREE.CylinderGeometry(0.12, 0.12, 1.2, 6); const sm = new THREE.MeshStandardMaterial({ color: P.oro, roughness: 0.4, metalness: 0.3, emissive: 0x3a2a10 });
@@ -455,7 +541,7 @@
   }
 
   /* ───────────── selección e interacción ───────────── */
-  /* elevación del lote al pasar el mouse / seleccionar; el lote 1 no se eleva porque sostiene la casa existente y la pileta */
+  /* elevación del lote al pasar el mouse / seleccionar; el lote 1 no se eleva porque sostiene la casa y la pileta */
   function liftFor(l, hoverId) {
     if (l.data.id === 1) return 0;
     if (l.data.id === state.selected) return 0.32;
@@ -496,7 +582,8 @@
     if (!camera) return;
     const open = !!(state.selected && ui && ui.isSheetOpen && ui.isSheetOpen());
     /* escritorio: la escena se corre a la izquierda del panel; móvil: sube para quedar por encima del bottom sheet */
-    viewOff.tx = open && innerWidth > 720 ? Math.round(innerWidth * (innerWidth <= 1200 ? 0.05 : 0.12)) : 0;   /* en tablet la columna izquierda ya ocupa casi la mitad: corrimiento corto */
+    viewOff.tx = open && innerWidth > 720 ? Math.round(innerWidth * (innerWidth <= 1200 ? 0.05 : 0.1))   /* en tablet la columna izquierda ya ocupa casi la mitad: corrimiento corto */
+      : ui && innerWidth > 1200 ? -Math.round(innerWidth * 0.045) : 0;   /* sin ficha, la escena se corre a la derecha de la columna de la cabecera y el plano */
     viewOff.ty = open && innerWidth <= 720 ? Math.round(innerHeight * 0.24) : 0;
     if (reduced) { viewOff.x = viewOff.tx; viewOff.y = viewOff.ty; }
     applyViewOffset();
@@ -548,8 +635,9 @@
      (settle, capturas); en el bucle k sigue a dt para que los fundidos duren lo mismo a cualquier tasa de cuadros */
   function lotFrame(l, k) {
       l.lift += (l.liftTarget - l.lift) * k;
-      l.mesh.position.y = l.lift; l.ring.position.y = l.lift; l.halo.position.y = l.lift; l.label.position.y = l.label.userData.base.y + l.lift; l.area.position.y = T.elevation(l.data.label[0], l.data.label[1]) + 0.9 + l.lift;
+      l.mesh.position.y = l.lift; l.ring.position.y = l.lift; l.halo.position.y = l.lift; l.label.position.y = l.label.userData.base.y + l.lift;
       const sel = l.data.id === state.selected, hov = l.data.id === state.hover;
+      l.num.el.classList.toggle('is-sel', sel);
       l.ring.visible = sel || hov || l.ringMat.opacity > 0.02;
       /* seleccionado: luz dorada intensa que "respira"; hover: brillo suave */
       const nightK = state.light === 'noche' ? 0.55 : 1;                      /* de noche la luz no necesita gritar */
@@ -572,14 +660,7 @@
       /* en la vista lote (o muy cerca) el disco y el rótulo del lote elegido se retiran: la ficha ya lo nombra y así no tapan las cotas */
       const closeSel = sel && (state.view === 'lote' || dcam < 60);
       l.label.visible = dcam >= 28 && !closeSel; l.label.material.depthTest = near; l.label.renderOrder = near ? 0 : 20;
-      /* rótulo de superficie y cotas: escalan con la distancia como los discos */
-      const ks = THREE.MathUtils.clamp(dcam / 110, 0.45, 1.6);
-      if (l.area.userData.base) { l.area.scale.copy(l.area.userData.base).multiplyScalar(ks); l.area.material.depthTest = near; l.area.renderOrder = near ? 0 : 20; }
       l.area.visible = (planoOn || (sel && !closeSel)) && dcam >= 45;
-      if (sel && lotDims) lotDims.children.forEach(o => { if (o.isSprite && o.userData.base) o.scale.copy(o.userData.base).multiplyScalar(ks); });
-  }
-  function cotasFrame() {
-    if (perimDims && perimDims.visible) { const kp = THREE.MathUtils.clamp(camera.position.distanceTo(new THREE.Vector3(SITE_C.x, 0, -SITE_C.y)) / 150, 0.6, 1.6); perimDims.children.forEach(o => { if (o.isSprite && o.userData.base) o.scale.copy(o.userData.base).multiplyScalar(kp); }); }
   }
   function loop() {
     rafId = 0;
@@ -587,7 +668,7 @@
     const now = performance.now(); const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; clock += dt;
     updateCam(dt); updateLight(dt); env && env.update(dt, clock);
     const k = 1 - Math.pow(0.002, dt);
-    Object.values(lots).forEach(l => lotFrame(l, k)); cotasFrame();
+    Object.values(lots).forEach(l => lotFrame(l, k)); rotulosFrame();
     veg && veg.update && veg.update(dt, clock); arch && arch.update && arch.update(dt, clock); tex && tex.waterTick && tex.waterTick(dt);
     renderFrame();
     rafId = requestAnimationFrame(loop);
@@ -664,6 +745,8 @@
     hemi = new THREE.HemisphereLight(0xF1D6B4, 0x5C6A3E, 0.7); scene.add(hemi); amb = new THREE.AmbientLight(0xffffff, 0.1); scene.add(amb);
     setupSky(); setLight(state.light, true);
     const ctx = { THREE, scene, camera, renderer, data: D, terrain: T, palette: P, toWorld: T.toWorld, elevation: T.elevation, rng: PW.rng, quality: isMobile ? 'low' : 'high', shadows: true, mode: state.mode, night: state.light === 'noche', selectedLot: null, lights: { sun, hemi, amb, cur: lightCur } };
+    /* los rótulos, el cartel y los números se dibujan en canvas: esperar las tipografías del sitio (como mucho 2,5 s) */
+    if (document.fonts && document.fonts.load) await Promise.race([Promise.all(['500 48px Newsreader', '400 48px Newsreader', 'italic 400 48px Newsreader', '500 28px "JetBrains Mono"'].map(f => document.fonts.load(f))).catch(() => null), new Promise(r => setTimeout(r, 2500))]);
     try { tex = PW.textures && PW.textures.build ? PW.textures.build(ctx) : null; } catch (e) { console.warn('textures', e); tex = null; }
     ui && ui.setLoading && ui.setLoading(0.2); await step();
     buildTerrain(); ui && ui.setLoading && ui.setLoading(0.35); await step();
@@ -680,16 +763,16 @@
     /* cámara: entrada cinematográfica desde arriba hacia la vista maqueta */
     cam.target.set(SITE_C.x, 1, -SITE_C.y); cam.theta = 0.2; cam.phi = 0.25; cam.dist = 300; cam.tTarget.copy(cam.target); cam.tTheta = cam.theta; cam.tPhi = cam.phi; cam.tDist = cam.dist; applyCam();
     bindControls(renderer.domElement); addEventListener('keydown', onKey);
-    addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; renderer.setSize(innerWidth, innerHeight); post && post.setSize(innerWidth, innerHeight); frameForSheet(); });
+    addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; renderer.setSize(innerWidth, innerHeight); post && post.setSize(innerWidth, innerHeight); rotulos.concat(Object.values(numeros)).forEach(o => { o.w = 0; }); tPaneles = -1e9; frameForSheet(); });
     setupPost();
     document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running && !rafId) { lastT = performance.now(); loop(); } });
     ui && ui.setLoading && ui.setLoading(false); ui && ui.setView('maqueta'); ui && ui.setMode(state.mode); ui && ui.setLight(state.light);
-    state.ready = true; loop();
+    state.ready = true; frameForSheet(); loop();
     /* estado inicial: ?lote= abre el lote (vista lote salvo que la URL pida otra), ?view= fija la vista; si no, la entrada cinematográfica a la maqueta */
     if (PARAMS.lote && (!PARAMS.view || PARAMS.view === 'lote')) select(PARAMS.lote, true);
     else if (PARAMS.view) { if (PARAMS.lote) select(PARAMS.lote, false); setView(PARAMS.view); }
     else { VIEWS.maqueta(); cam.tween.dur = reduced ? 0.01 : 2.6; }
-    app.state = state; app.params = PARAMS; app.select = select; app.setView = setView; app.setLight = setLight; app.setMode = setMode; app.setCotas = setCotas; app.scene = scene; app.renderer = renderer; app.camera = camera; app.lots = lots; app.cam = cam;
+    app.state = state; app.params = PARAMS; app.select = select; app.setView = setView; app.setLight = setLight; app.setMode = setMode; app.setCotas = setCotas; app.scene = scene; app.renderer = renderer; app.camera = camera; app.lots = lots; app.cam = cam; app.offset = viewOff;   /* offset: corrimiento del encuadre; las capturas sin interfaz lo ponen en cero */
     /* posición en pantalla del disco de un lote (pruebas automáticas) */
     app.screenPos = function (id) { const v = lots[id].label.position.clone().project(camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; };
     /* termina al instante todas las transiciones (pruebas automáticas y capturas) */
@@ -699,7 +782,7 @@
       viewOff.x = viewOff.tx; viewOff.y = viewOff.ty; applyViewOffset(); applyCam();
       if (lightTo) { lightT0 = -1e12; updateLight(0); }
       env && env.settle();
-      Object.values(lots).forEach(l => lotFrame(l, 1)); cotasFrame();   /* misma presentación que el bucle, aplicada de golpe */
+      Object.values(lots).forEach(l => lotFrame(l, 1)); rotulosFrame();   /* misma presentación que el bucle, aplicada de golpe */
       renderFrame();
     };
     app.post = () => post; app.env = () => env;

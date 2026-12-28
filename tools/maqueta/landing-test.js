@@ -11,15 +11,17 @@
      · el CTA del hero es WhatsApp; todos los enlaces wa.me con texto, target=_blank, rel=noopener, data-wa-from=trianon-…;
      · la película: fuentes de escritorio (webm + mp4) en escritorio y solo la móvil en móvil; con
        prefers-reduced-motion no se carga ningún video (queda el póster); pausa fuera de pantalla y a pedido;
-     · la galería abre un <dialog>, flechas, Esc y foco devuelto; ninguna foto se muestra a más de 1280 px;
+     · la galería (nueve fotos) abre un <dialog>, flechas, Esc y foco devuelto; ninguna foto se muestra a más de 1280 px y, en
+       pantallas de 1440×900, 1366×650 y 390×844, cada foto ampliada y su pie entran enteros;
      · «Explorar la maqueta 3D» (sección III) inserta el iframe en escritorio y es un enlace en móvil;
-     · los chips del cierre reescriben el WhatsApp; sin scroll horizontal; objetivos táctiles ≥ 44 px en móvil;
-     · ≤ 1.100 palabras visibles (texto del body sin scripts, estilos ni plantillas; incluye las respuestas plegadas);
+     · los chips del cierre reescriben el WhatsApp; sin scroll horizontal; objetivos táctiles ≥ 44 px en móvil (los idiomas, 34 × 44);
+     · un tope de palabras visibles por idioma (texto del body sin scripts, estilos ni plantillas; incluye las respuestas plegadas);
      · Actualización 4 (cumplimiento): ninguna frase retirada (la misma BANNED de home-banda-test.js, más «privado»,
        «lista para alquilar» y equivalentes) en el texto visible, alt, title, aria-label, figcaption, metas, JSON-LD,
-       #pw-i18n y textos de WhatsApp; «con casa» en la línea 01 de la oferta; fotos con srcset «-800 800w, … 1920w» y
-       width/height 1920×1088; crédito satelital en el pie de la aérea; description/og:title/og:description sin el
-       umbral pegado al Investor Pass («dentro del Investor Pass desde» y equivalentes) y con «con casa»;
+       #pw-i18n y textos de WhatsApp; la línea 01 de la oferta dice las dos opciones (la casa del lote 1, o un lote y la
+       construcción de una casa); fotos con srcset y width/height de su formato (1920×1088 o vertical 1200×1500); crédito
+       satelital en el pie de la aérea; description/og:title/og:description sin el umbral pegado al Investor Pass («dentro del
+       Investor Pass desde» y equivalentes) y con «una casa»;
      · todos los href/src internos responden 200.
    Capturas: out/v2-<sufijo>-<vista>.png (primer pantallazo) y out/v2-<sufijo>-<vista>-tNN.png (página completa por
    tramos; tools/maqueta/stitch.py las cose a partir de out/raw-v2-<sufijo>-<vista>/). Imprime un JSON con los resultados. */
@@ -34,20 +36,22 @@ const OUT = path.join(__dirname, 'out');
 fs.mkdirSync(OUT, { recursive: true });
 const IGNORE = /_vercel\/insights\/script\.js/;
 const PENDING = /\/assets\/(trianon-film|trianon-foto|trianon-aerea)[^/]*$/;
-const MAX_WORDS = 1100;
+/* La página nació con un tope de 1.100; los tres puntos que pidió el socio (casa y lotes, residencia fiscal, condiciones de uso
+   del Investor Pass) y las preguntas de verificación lo llevaron a este. El francés necesita más palabras para decir lo mismo. */
+const MAX_WORDS = { es: 1320, pt: 1370, en: 1400, fr: 1480 }; // el mismo texto ocupa más palabras fuera del español
 /* Frases retiradas en la v2: la misma lista que home-banda-test.js (banda de las homes) … */
 const BANNED = /ya existe|ya construida|proyecto en papel|já existe|já construída|already exists|already built|on paper|existe déjà|déjà construite|sur plan|mensura|medição|survey|relevé|casa modelo|show home|maison témoin|en regla|barrio cerrado|frente al lago|vista al lago/i;
 /* … y lo que la Actualización 4 prohíbe además en esta página (sin \b final tras letras acentuadas: en JS \b es ASCII). */
 const BANNED_A4 = /\bprivad[oa]s?\b|\bprivately\b|en privé|\bem dia\b|en règle|lista para alquilar|pronta para alugar|ready to (?:let|rent)|prête à louer/i;
-/* Copy por idioma de la Actualización 4: «con casa», crédito satelital y el umbral que no va pegado al Investor Pass. */
+/* Copy por idioma: las dos opciones de la línea 01, «una casa» en las metas, crédito satelital y el umbral que no va pegado al Investor Pass. */
 const A4 = {
-  es: { conCasa: /lote y (?:la construcción de )?tu casa/i, sat: /Imagen satelital: Google/, umbral: /dentro del Investor Pass,?\s+desde/i, retirados: /\bparcelas?\b|fraccionamiento|alta fiscal|cul-de-sac|casa nueva/i, retiradosTxt: '«parcela», «fraccionamiento», «alta fiscal», «cul-de-sac» ni «casa nueva»' },
-  /* PT/EN/FR alineados con el ES (WORDING 4.1): «seu lote e sua casa» / «o lote e a construção da sua casa» y equivalentes.
+  es: { dos: /casa del lote 1, o un lote y la construcción de una casa/i, casa: /una casa/i, sat: /Imagen satelital: Google/, umbral: /dentro del Investor Pass,?\s+desde/i, retirados: /\bparcelas?\b|fraccionamiento|alta fiscal|cul-de-sac|casa nueva|lote con casa|empedrad|llave en mano|condominio/i, retiradosTxt: '«parcela», «fraccionamiento», «alta fiscal», «cul-de-sac», «casa nueva», «lote con casa», «empedrada», «llave en mano» ni «condominio»' },
+  /* PT/EN/FR dicen lo mismo que el ES.
      «lote com casa», «plot with a house» y «parcelle avec maison» se leen como una casa ya construida y quedan retirados, igual que
      los términos que afirman un régimen legal no verificado (WORDING 3.2) y, en EN/FR, «lot» (la página dice «plot» / «parcelle»). */
-  pt: { conCasa: /lote e (?:a construção da )?sua casa/i, sat: /Imagem de satélite: Google/, umbral: /dentro do Investor Pass,?\s+a partir de/i, retirados: /lote com casa|loteamento|condom[ií]nio|escritura imediata/i, retiradosTxt: '«lote com casa», «loteamento», «condomínio» ni «escritura imediata»' },
-  en: { conCasa: /plot and (?:the construction of )?your house/i, sat: /Satellite image: Google/, umbral: /with(?:in)? the Investor Pass,?\s+from/i, retirados: /plot with a house|\bsubdivision\b|\bgated\b|\blots?\b/i, retiradosTxt: '«plot with a house», «subdivision», «gated» ni «lot»' },
-  fr: { conCasa: /parcelle et (?:la construction de )?votre maison/i, sat: /Image satellite : Google/, umbral: /Investor Pass,?\s+dès/i, retirados: /parcelle avec maison|lotissement|résidence fermée|\blots?\b/i, retiradosTxt: '«parcelle avec maison», «lotissement», «résidence fermée» ni «lot»' },
+  pt: { dos: /casa do lote 1,? ou um lote e a construção de uma casa/i, casa: /uma casa/i, sat: /Imagem de satélite: Google/, umbral: /dentro do Investor Pass,?\s+a partir de/i, retirados: /lote com casa|loteamento|condom[ií]nio|escritura imediata/i, retiradosTxt: '«lote com casa», «loteamento», «condomínio» ni «escritura imediata»' },
+  en: { dos: /house on plot 1,? or a plot and the construction of a house/i, casa: /\b(?:a|one) house/i, sat: /Satellite image: Google/, umbral: /with(?:in)? the Investor Pass,?\s+from/i, retirados: /plot with a house|\bsubdivision\b|\bgated\b|\blots?\b/i, retiradosTxt: '«plot with a house», «subdivision», «gated» ni «lot»' },
+  fr: { dos: /maison de la parcelle 1,? ou (?:dans )?une parcelle et la construction d['’]une maison/i, casa: /une maison/i, sat: /Image satellite : Google/, umbral: /Investor Pass,?\s+dès/i, retirados: /parcelle avec maison|lotissement|résidence fermée|\blots?\b/i, retiradosTxt: '«parcelle avec maison», «lotissement», «résidence fermée» ni «lot»' },
 }[LANG];
 const LAUNCH = { executablePath: '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] };
 const VIEWS = [[1440, 900, 'desktop'], [390, 844, 'mobile']];
@@ -191,13 +195,15 @@ const VIEWS = [[1440, 900, 'desktop'], [390, 844, 'mobile']];
         check(`${LANG.toUpperCase()}: sin ${A4.retiradosTxt}`, viejos.length, 0);
         if (viejos.length) note('términos retirados encontrados', viejos.slice(0, 12));
       }
-      check('la línea 01 de la oferta dice «con casa»', A4.conCasa.test(a4.oferta1), true);
+      check('la línea 01 de la oferta dice las dos opciones: la casa, o un lote y la construcción', A4.dos.test(a4.oferta1.replace(/\s+/g, ' ')), true);
       note('línea 01 de la oferta', a4.oferta1);
       const imgBad = a4.imgs.filter((im) => {
         const base = im.src.replace(/\.jpg$/, '');
-        return !(im.w === '1920' && im.h === '1088' && im.srcset.includes(base + '-800.jpg 800w') && im.srcset.includes(im.src + ' 1920w'));
+        const apaisada = im.w === '1920' && im.h === '1088' && im.srcset.includes(base + '-800.jpg 800w') && im.srcset.includes(im.src + ' 1920w');
+        const vertical = im.w === '1200' && im.h === '1500' && im.srcset.includes(base + '-640.jpg 640w') && im.srcset.includes(im.src + ' 1200w');
+        return !(apaisada || vertical);
       });
-      check(`fotos reales con srcset «-800 800w, … 1920w» y width/height 1920×1088 (${a4.imgs.length})`, a4.imgs.length >= 6 && imgBad.length === 0, true);
+      check('nueve fotos en la galería y una en el cierre, con srcset y medidas de su formato', a4.imgs.length === 10 && imgBad.length === 0, true);
       if (imgBad.length) note('fotos a revisar', imgBad);
       check('el pie de la vista aérea lleva el crédito satelital', A4.sat.test(a4.aerea), true);
       note('pie de la vista aérea', a4.aerea);
@@ -207,7 +213,9 @@ const VIEWS = [[1440, 900, 'desktop'], [390, 844, 'mobile']];
       check('el rótulo de la película lleva el crédito satelital', flat(a4.filmLabel).includes(flat(A4.sat.source)), true);
       note('rótulo de la película', flat(a4.filmLabel));
       check('description / og:title / og:description sin el umbral pegado al Investor Pass', a4.og.filter((t) => A4.umbral.test(t)).length, 0);
-      check('description y og:description dicen «con casa»', A4.conCasa.test(a4.og[0]) && A4.conCasa.test(a4.og[2]), true);
+      check('description y og:description nombran la casa', A4.casa.test(a4.og[0].replace(/\s+/g, ' ')) && A4.casa.test(a4.og[2].replace(/\s+/g, ' ')), true);
+      const unidos = a4.texts.map(([, t]) => (t || '').replace(/\s+/g, ' ')).join(' ¦ ');
+      check('sin precio de lotes: el único monto es el umbral de la inversión', (unidos.match(/(?:USD|US\$|\$|€)\s?\d[\d.,\s]*\d|\d[\d\s.,]*\d\s?(?:USD|€|euros?|dólares)/g) || []).filter((m) => m.replace(/\D/g, '') !== '200000').length, 0);
     }
 
     /* La película */
@@ -218,18 +226,20 @@ const VIEWS = [[1440, 900, 'desktop'], [390, 844, 'mobile']];
         preload: v.getAttribute('preload'), poster: v.getAttribute('poster'),
         srcs: Array.from(v.querySelectorAll('source[src]')).map((s) => s.getAttribute('src')),
         all: v.querySelectorAll('source').length,
+        fondo: getComputedStyle(document.querySelector('.lpt2-film__frame'), '::before').backgroundImage.includes('trianon-film-poster'),
         currentSrc: v.currentSrc, paused: v.paused, t: v.currentTime,
         toggleHidden: document.querySelector('[data-lpt2-film-toggle]').hidden
       };
     });
     note(`${label}: película`, film);
-    check(`${label}: <video autoplay muted loop playsinline preload=metadata poster>, sin controles`, film.attrs === 'autoplay=true muted=true loop=true playsinline=true controls=false' && film.preload === 'metadata' && film.poster === '/assets/trianon-film-poster.jpg', true);
-    if (label === 'desktop') check('desktop: fuentes de escritorio (webm + mp4), sin la móvil', JSON.stringify(film.srcs), JSON.stringify(['/assets/trianon-film.webm', '/assets/trianon-film.mp4']));
-    else check('mobile: solo la fuente móvil', JSON.stringify(film.srcs), JSON.stringify(['/assets/trianon-film-movil.mp4']));
+    /* el póster es el fondo del marco: con el atributo poster además, el teléfono lo bajaba dos veces */
+    check(`${label}: <video autoplay muted loop playsinline preload=metadata>, sin controles, con el póster de fondo`, film.attrs === 'autoplay=true muted=true loop=true playsinline=true controls=false' && film.preload === 'metadata' && !film.poster && film.fondo, true);
+    if (label === 'desktop') check('desktop: fuentes de escritorio (webm + mp4), sin la móvil', JSON.stringify(film.srcs), JSON.stringify(['/assets/trianon-film.webm?v=2', '/assets/trianon-film.mp4?v=2']));
+    else check('mobile: solo la fuente móvil', JSON.stringify(film.srcs), JSON.stringify(['/assets/trianon-film-movil.mp4?v=2']));
     const h264 = await p.evaluate(() => document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"'));
-    const filmMissing = film.srcs.some((u) => served404.has(u));
+    const filmMissing = film.srcs.some((u) => served404.has(u.split('?')[0]));
     let filmAvailable = !!film.currentSrc && !film.paused && !filmMissing && !(label === 'mobile' && !h264);
-    if (filmMissing) note(`${label}: la película todavía no está en /assets (queda el póster)`, film.srcs.filter((u) => served404.has(u)));
+    if (filmMissing) note(`${label}: la película todavía no está en /assets (queda el póster)`, film.srcs.filter((u) => served404.has(u.split('?')[0])));
     if (label === 'mobile' && !h264) note('mobile: este Chromium de prueba no decodifica H.264: la reproducción del mp4 móvil se comprueba en un navegador real', film.currentSrc || '(sin archivo)');
     if (filmAvailable) {
       try {
@@ -273,7 +283,7 @@ const VIEWS = [[1440, 900, 'desktop'], [390, 844, 'mobile']];
         clone.querySelectorAll('script, style, template, noscript, dialog').forEach((n) => n.remove());
         return clone.textContent.split(/\s+/).filter((t) => /[0-9A-Za-zÀ-ÿ]/.test(t)).length;
       });
-      check(`palabras visibles ≤ ${MAX_WORDS}`, words <= MAX_WORDS, true);
+      check(`palabras visibles ≤ ${MAX_WORDS[LANG]}`, words <= MAX_WORDS[LANG], true);
       note('palabras visibles', words);
     }
 
@@ -284,18 +294,23 @@ const VIEWS = [[1440, 900, 'desktop'], [390, 844, 'mobile']];
 
     /* Captura de la página completa por tramos (reveals forzados, sin nav fija ni FAB durante la captura) */
     const stageH = await p.evaluate(() => Math.round(document.querySelector('.lpt-stage__media').getBoundingClientRect().height));
-    await p.addStyleTag({ content: `#pw-shot{} .reveal,.line-up{opacity:1!important;transform:none!important;filter:none!important;transition:none!important;animation:none!important} h2 em::after{transform:scaleX(1)!important;transition:none!important} .lpt-stage__media{height:${stageH}px!important;max-height:none!important;aspect-ratio:auto!important} .fab{display:none!important} .top-nav.is-glass{visibility:hidden!important} .progress{display:none!important}` });
+    await p.addStyleTag({ content: `#pw-shot{} .reveal,.line-up{opacity:1!important;transform:none!important;filter:none!important;transition:none!important;animation:none!important} .lpt-stage__media{height:${stageH}px!important;max-height:none!important;aspect-ratio:auto!important} .fab{display:none!important} .top-nav.is-glass{visibility:hidden!important} .progress{display:none!important}` });
     const overflow = await p.evaluate(() => {
       const bad = [];
       document.querySelectorAll('h1, h2, h3, p, li, td, th, a, b, small, figcaption, summary').forEach((el) => {
         const cs = getComputedStyle(el);
         if (cs.overflow !== 'visible' || el.closest('.lpt2-sr')) return;
         for (let a = el.parentElement; a; a = a.parentElement) if (a.clientWidth > 0 && a.clientWidth <= 1) return; /* encabezados visualmente ocultos */
-        if (el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0) bad.push(el.tagName + '.' + el.className + ' ' + el.scrollWidth + '>' + el.clientWidth + ' «' + el.textContent.trim().slice(0, 40) + '»');
+        const aire = el.tagName === 'H1' ? parseFloat(cs.fontSize) * 0.15 : 0; /* las líneas del titular llevan aire para los rasgos que salen de la caja */
+        if (el.scrollWidth > el.clientWidth + 2 + aire && el.clientWidth > 0) bad.push(el.tagName + '.' + el.className + ' ' + el.scrollWidth + '>' + el.clientWidth + ' «' + el.textContent.trim().slice(0, 40) + '»');
       });
       return bad.slice(0, 12);
     });
     check(`${label}: sin textos desbordados`, overflow.length, 0);
+    /* <summary> es una caja flexible: con el texto suelto en varios trozos, cada uno se iría a una punta */
+    const sueltas = await p.evaluate(() => [...document.querySelectorAll('.faq-list summary')].filter((s) => [...s.childNodes].filter((n) => n.textContent.trim()).length !== 1).map((s) => s.textContent.trim()));
+    check(`${label}: cada pregunta va en un solo trozo`, sueltas.length, 0);
+    if (sueltas.length) note(`${label}: preguntas partidas`, sueltas);
     if (overflow.length) note(`${label}: desbordes`, overflow);
     const rawDir = path.join(OUT, `raw-v2-${tag}-${label}`);
     fs.rmSync(rawDir, { recursive: true, force: true }); fs.mkdirSync(rawDir, { recursive: true });
@@ -320,7 +335,8 @@ const VIEWS = [[1440, 900, 'desktop'], [390, 844, 'mobile']];
       const small = await p.evaluate(() => Array.from(document.querySelectorAll('a[href], button, summary')).filter((el) => {
         const cs = getComputedStyle(el); const b = el.getBoundingClientRect();
         if (cs.display === 'none' || cs.visibility === 'hidden' || el.hidden || b.width === 0 || el.closest('[hidden], dialog, .fab, .lpt2-sr')) return false;
-        return b.height < 44 - 0.5 || b.width < 44 - 0.5;
+        const ancho = el.closest('.langs') ? 33 : 44; /* los idiomas van contiguos y a la misma distancia que en la portada: 44 de alto y 34 de ancho */
+        return b.height < 44 - 0.5 || b.width < ancho - 0.5;
       }).map((el) => el.tagName + '.' + (el.className || '').toString().slice(0, 30) + ' ' + Math.round(el.getBoundingClientRect().width) + '×' + Math.round(el.getBoundingClientRect().height) + ' «' + el.textContent.trim().slice(0, 24) + '»'));
       check('mobile: objetivos táctiles ≥ 44 px', small.length, 0);
       if (small.length) note('mobile: objetivos pequeños', small);
@@ -337,7 +353,7 @@ const VIEWS = [[1440, 900, 'desktop'], [390, 844, 'mobile']];
     await p.keyboard.press('ArrowRight');
     await p.waitForTimeout(250);
     const c2 = await p.evaluate(() => document.querySelector('.lpt2-lb__count').textContent);
-    check(`${label}: la flecha derecha pasa a la foto 2`, /^2\D+5$/.test(c2.trim()), true);
+    check(`${label}: la flecha derecha pasa a la foto 2`, /^2\D+9$/.test(c2.trim()), true);
     await p.keyboard.press('ArrowLeft');
     await p.keyboard.press('Escape');
     await p.waitForFunction(() => !document.documentElement.classList.contains('lpt2-lock'), null, { timeout: 4000 }).catch(() => {});
@@ -351,7 +367,7 @@ const VIEWS = [[1440, 900, 'desktop'], [390, 844, 'mobile']];
       bs[0].click(); const reset = link.getAttribute('href');
       return { before, after, pressed, reset };
     });
-    check(`${label}: el chip «Invertir con el Investor Pass» reescribe el WhatsApp`, chip.after !== chip.before && /Investor%20Pass/.test(chip.after) && chip.after.startsWith('https://wa.me/595993474309?text=') && chip.pressed === 'true', true);
+    check(`${label}: el chip de la casa reescribe el WhatsApp`, chip.after !== chip.before && /Le%20Petit%20Trianon/.test(chip.after) && /Investor%20Pass/.test(chip.after) && chip.after.startsWith('https://wa.me/595993474309?text=') && chip.pressed === 'true', true);
     check(`${label}: un segundo toque devuelve el mensaje base`, chip.reset, chip.before);
 
     /* La maqueta: «Explorar la maqueta 3D» de la sección III */
@@ -393,11 +409,28 @@ const VIEWS = [[1440, 900, 'desktop'], [390, 844, 'mobile']];
     await ctx.close();
   }
 
+  /* La foto ampliada y su pie, enteros en pantalla: las verticales y las notebooks bajas son el caso difícil */
+  for (const [w, h, label] of [[1440, 900, 'desktop'], [1366, 650, 'notebook'], [390, 844, 'mobile']]) {
+    const { ctx, p } = await newPage(w, h, label);
+    await p.evaluate(() => document.querySelector('.lpt2-ph--casa a').click());
+    await p.waitForTimeout(500);
+    const mal = [];
+    for (let i = 1; i <= 9; i++) {
+      await p.waitForFunction(() => { const im = document.querySelector('.lpt2-lb__img'); return im.complete && im.naturalWidth > 0 && !im.classList.contains('is-loading'); }, null, { timeout: 8000 }).catch(() => {});
+      const c = await p.evaluate(() => { const a = document.querySelector('.lpt2-lb__img').getBoundingClientRect(), z = document.querySelector('.lpt2-lb__bar').getBoundingClientRect(); return { ok: a.top >= 0 && a.bottom <= z.top + 1 && z.bottom <= innerHeight + 1 && a.left >= -1 && a.right <= innerWidth + 1, foto: document.querySelector('.lpt2-lb__cap').textContent }; });
+      if (!c.ok) mal.push(c.foto);
+      await p.keyboard.press('ArrowRight'); await p.waitForTimeout(120);
+    }
+    check(`${label} ${w}×${h}: cada foto ampliada y su pie entran enteros`, mal.length, 0);
+    if (mal.length) note(`${label}: ampliaciones cortadas`, mal);
+    await ctx.close();
+  }
+
   /* prefers-reduced-motion: ningún video, queda el póster */
   for (const [w, h, label] of VIEWS) {
     const { ctx, p, errs, requests } = await newPage(w, h, label, { reducedMotion: 'reduce' });
     await p.waitForTimeout(1500);
-    const rm = await p.evaluate(() => { const v = document.querySelector('[data-lpt2-film]'); return { srcs: v.querySelectorAll('source[src]').length, currentSrc: v.currentSrc, toggleHidden: document.querySelector('[data-lpt2-film-toggle]').hidden, poster: getComputedStyle(document.querySelector('.lpt2-film__frame')).backgroundImage.includes('trianon-film-poster') }; });
+    const rm = await p.evaluate(() => { const v = document.querySelector('[data-lpt2-film]'); return { srcs: v.querySelectorAll('source[src]').length, currentSrc: v.currentSrc, toggleHidden: document.querySelector('[data-lpt2-film-toggle]').hidden, poster: getComputedStyle(document.querySelector('.lpt2-film__frame'), '::before').backgroundImage.includes('trianon-film-poster') }; });
     const videoReqs = requests.filter((u) => /trianon-film(\.|-movil)/.test(u) && !/poster/.test(u));
     check(`${label} · reduced-motion: sin video (ninguna fuente, ninguna descarga), queda el póster`, rm.srcs === 0 && !rm.currentSrc && rm.toggleHidden && rm.poster && videoReqs.length === 0, true);
     check(`${label} · reduced-motion: cero errores de consola`, errs.length, 0);

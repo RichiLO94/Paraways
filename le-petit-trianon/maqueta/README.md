@@ -18,7 +18,7 @@ le-petit-trianon/maqueta/
   terrain.js            PW.terrain (elevación, toWorld), PW.palette (colores), PW.rng (aleatorio determinista)
   textures.js           PW.textures: texturas procedurales (CanvasTexture), sprites y planos de texto
   vegetation.js         PW.vegetation: arbolado instanciado (parque/bosque), césped, cercos vivos
-  architecture.js       PW.architecture: casa existente, portón y casilla, cerco, faroles, marcadores de lote
+  architecture.js       PW.architecture: casa del lote 1, portón y casilla, cerco, faroles, marcadores de lote
   environment.js        PW.environment: cielo y PMREM, sombra del sol, modo diorama (maqueta de mesa)
   ui.js, ui.css         PW.ui: cabecera, chips, minimapa, barra, ficha de lote, ayuda, avisos
   app.js                núcleo: escena, cámara, vistas, luz, selección, parámetros de URL; expone PW.app
@@ -61,11 +61,13 @@ Valores inválidos se ignoran. Sin `embed`, la marca lleva a la página del desa
 
 Teclado: `1`–`7` elige lote, `←` `→` cambia de lote, `Esc` cierra, `V` vista, `L` luz, `T` vegetación, `C` cotas, `P` plano, `R` reinicia, `?` ayuda. Mouse y táctil: arrastrar orbita, rueda o pellizco acerca, botón derecho desplaza, tocar un lote lo selecciona.
 
+**Rótulos.** Los números de lote, las superficies y las cotas son HTML sobre la escena (`.pw-rots` en `ui.css`; `rotulo()` y `rotulosFrame()` en `app.js`): así salen con la tipografía del sitio y nítidos en cualquier pantalla. En cada cuadro se proyectan por orden de importancia y el que se encima con otro, o con un panel, se retira. Los discos numerados de la escena (`l.label`) siguen existiendo y vuelven a verse solos cuando la interfaz está oculta: son los que aparecen en el loop, la película y los pósters.
+
 ## Editar los datos (`data.js`)
 
 `data.js` es una sola línea: `window.PW_DATA = { … };`. Todo está en **metros** en el marco del plano: origen en el vértice 2 (esquina camino vecinal / ruta), X hacia el este, Y hacia el fondo. `terrain.js` convierte a mundo 3D (`toWorld(x, y)` → `(x, elevación, −y)`). Claves de primer nivel: `meta`, `site` (polígono del predio medido, lados con sus cotas, anillo), `lots[]`, `road` (eje, calzada, veredas, anchos, curva), `tacuaral`, `front` (área verde, muro, portón con casilla y carriles), `house` (volúmenes, pileta, cochera, contorno), `trees_plan`, `islands`, `ruta`, `camino_vecinal`, `verde_extra`, `geo` (la mensura: CRS, vértices, centroide, azimut). El detalle campo por campo está en `CONTRACT.md`.
 
-- **Superficies.** Cada lote tiene `area_drawn` (calculada sobre la mensura georreferenciada: es la que muestran la ficha, los chips y los rótulos 3D) y `area_plan` (tabla del plano de fraccionamiento de la Arquitecta Lolia Lima, anterior a la mensura; referencia en la nota técnica). `frente_calle` es aproximado, con un decimal. Si cambias una superficie, actualiza también: `tools/maqueta/data.json`, la tabla de `nota-tecnica/index.html`, los chips de lotes de la página del desarrollo (`le-petit-trianon/index.html` y sus idiomas) y los valores esperados en `tools/maqueta/ui-interact-test.js` e `i18n-test.js` (lote 3: `633,90 m²`).
+- **Superficies.** Cada lote tiene `area_drawn` (calculada sobre la mensura georreferenciada: la ficha, los chips y los rótulos 3D la muestran redondeada al metro, «≈ 634 m²»: la definitiva es la del título) y `area_plan` (tabla del plano de la Arquitecta Lolia Lima, anterior a la mensura). `frente_calle` es aproximado, con un decimal. Si cambias una superficie, actualiza también: `tools/maqueta/data.json`, la tabla de `nota-tecnica/index.html`, los chips de lotes de la página del desarrollo (`le-petit-trianon/index.html` y sus idiomas) y los valores esperados en `tools/maqueta/ui-interact-test.js` e `i18n-test.js` (lote 3: `≈ 634 m²`).
 - **Plano base.** `plano-base.png` es el dibujo de la Arquitecta Lolia Lima sin rótulos exteriores; `app.js` lo apoya sobre el predio y lo deforma al límite medido en la vista Plano. Es solo una imagen: la geometría viene de `data.js`.
 - **Mensura.** `geo` y `site.polygon` llevan el límite medido (GNSS RTK, UTM 21S, WGS84). El norte y las coordenadas de la cabecera salen de `geo` (`azimut_eje_x`, `centroide`). No contiene nombres de personas y debe seguir así.
 - **Copia legible.** `tools/maqueta/data.json` es exactamente `JSON.stringify(PW_DATA, null, 1)`: sirve para leer y comparar. Tras editar `data.js`, regenérala desde `tools/maqueta/`:
@@ -96,7 +98,7 @@ PW.i18n = {
 
 - Cuatro diccionarios de claves planas (`'sección.nombre'`): **ES** es la fuente; **PT-BR** con «você»; **EN** sobrio; **FR** con «vous» y espacio fino insecable (U+202F) delante de `;` `:` y de las unidades. Una clave que falta en un idioma cae al español; si tampoco existe, `t()` devuelve la clave (se ve en pantalla, y así se detecta). Los valores que no son cadenas (las listas de la ayuda, `help.keys` y `help.mouse`) se devuelven tal cual.
 - `{n}`, `{k}`… se sustituyen con `vars`. Las claves `*_title` y `*_aria` son títulos y `aria-label`; `sheet.wa_lot` y `sheet.wa_full` son los textos prellenados de WhatsApp; `meta.title` y `meta.description` reescriben `<title>` y la descripción al cargar.
-- **Todo** texto visible o audible (DOM, `aria-label`, `title`, rótulos pintados en canvas) pasa por `t()`, y todo número por `fmt()` con la unidad de `t('unit.m2')` / `t('unit.m')`. No escribas texto ni números en `ui.js`, `app.js` ni `architecture.js`.
+- **Todo** texto visible o audible (DOM, `aria-label`, `title`, rótulos sobre la escena) pasa por `t()`, y todo número por `fmt()` con la unidad de `t('unit.m2')` / `t('unit.m')`. No escribas texto ni números en `ui.js`, `app.js` ni `architecture.js`.
 - Para añadir un texto: crea la clave en ES, PT, EN y FR (los cuatro, siempre) y úsala con `t()`. Para añadir un idioma: `LANGS`, un diccionario nuevo en `DICTS`, sus separadores en `NUM`, `coord.hemi` (hemisferios: EN usa `W`), y la tabla `EXPECT` de `tools/maqueta/i18n-test.js`.
 - No se traducen: Le Petit Trianon, San Bernardino, Ruta San Bernardino – Pirayú (Ruta II), UTM 21S, GNSS RTK, los nombres de teclas (salvo `Esc`, que en FR es `Échap`) ni la ruta de la nota técnica, que existe solo en español (en PT/EN/FR el enlace lo indica y lleva `hreflang="es"`).
 - Textos fuera de `i18n.js`: el `<noscript>` de `index.html` (ES, PT, EN y FR), la nota técnica (ES) y los valores por defecto de `<title>` y descripción en `index.html` (los sobrescribe `i18n.js`). La fila `M` de `help.keys` es para un módulo de música que no está en el repositorio; la interfaz la oculta si `PW.music` no existe.
@@ -151,7 +153,8 @@ flock /tmp/pw-render.lock node landing-test.js /le-petit-trianon/ es       # 144
 python3 -I stitch.py out/raw-es-desktop out/landing-es-desktop-full.png    # cose las capturas por pantalla en una imagen de página completa
 flock /tmp/pw-render.lock node poster.js lista.json                        # pósters del visor sin interfaz (lista JSON: out, w, h, js, wait) → jpg-optimize.py
 flock /tmp/pw-render.lock node og-render.js out/og es,pt,en,fr             # tarjetas Open Graph 1200×630 desde og-trianon.html (servida en /tools/maqueta/) → png-optimize.py
-flock /tmp/pw-render.lock node loop-frames.js out/frames 144 1280 720      # cuadros de una órbita de 360° → sh loop-encode.sh out/frames ../../assets/trianon-loop 24 1280
+flock /tmp/pw-render.lock node loop-frames.js out/frames 145 1280 720      # vaivén de 12 s (ida renderizada, vuelta en espejo) → sh loop-encode.sh out/frames ../../assets/trianon-loop 24 1280
+flock /tmp/pw-render.lock node loop-frames.js out/poster 1 1600 900        # póster de escritorio: es el primer cuadro del vaivén, con la misma cámara → jpg-optimize.py, avif.py
 ```
 
 `landing-test.js` imprime además la lista de URLs internas de la página para comprobarlas con `curl` (en local no existen los `.html` sin extensión: usa siempre rutas con `/` final).
@@ -169,6 +172,8 @@ Todas llevan `noindex`, cargan los módulos con rutas relativas (`../i18n.js`, `
 
 Debe correr fluido en un celular de gama media. Límites: ≤ 350 k triángulos en escena, ≤ 120 draw calls por módulo, instancing obligatorio para la vegetación, texturas generadas en código (ninguna imagen externa salvo `plano-base.png`), `castShadow` solo en lo que importa. `app.js` decide la calidad al cargar: en móvil (≤ 720 px o táctil con menos de 1024 px) `quality: 'low'`, pixel ratio ≤ 1,5 (≤ 2 en escritorio), sombra del sol de 1024 px (2048 en escritorio; 4096 en `environment.js`) y sin postproceso; con `prefers-reduced-motion` las transiciones son instantáneas. El contorno luminoso del lote es el único material HDR (umbral del bloom 2,4). Mide con el harness antes y después de cada cambio y mira las capturas de `final-queue.sh` en escritorio y móvil.
 
+En el teléfono, la barra de abajo puede ocupar dos o tres filas según el idioma y el ancho. `ui.js` mide su alto con un `ResizeObserver` y lo publica en `--pw-barra`; los botones de los lotes y los avisos se ubican con esa variable, así nunca quedan tapados.
+
 ## Reglas de contenido
 
 Valen para el visor, la nota técnica y cualquier texto nuevo:
@@ -179,23 +184,23 @@ Valen para el visor, la nota técnica y cualquier texto nuevo:
 - Ningún nombre de personas en código, datos, imágenes ni documentación: se firma como «el equipo de Paraways». El repositorio es público: sin notas internas.
 - Disclaimers en positivo («Lo que ves es el plano de la Arquitecta Lolia Lima…», «Las medidas definitivas son las del título»).
 - Sin emojis: íconos y flechas solo como SVG inline.
-- Sin librerías externas, sin CDNs, sin `fetch`, sin `Math.random` (usa `PW.rng(seed)`). Lo único remoto: Google Fonts (las inyecta `ui.js`) y `/_vercel/insights/script.js`.
+- Sin librerías externas, sin CDNs, sin `fetch`, sin `Math.random` (usa `PW.rng(seed)`). Las tipografías se sirven desde el propio sitio (`/assets/fonts/`); lo único que no está en el repositorio es `/_vercel/insights/script.js`.
 - Español rioplatense neutro con «tú»; PT-BR con «você»; EN sobrio; FR con «vous» y espacios finos en las cifras. El nombre es siempre **Le Petit Trianon**.
 
 Antes de publicar, un barrido rápido de datos personales o internos sobre `le-petit-trianon/` y `tools/`:
 
 ```sh
-grep -rniE '\bruc\b|padr[oó]n|matr[ií]cula\b|[a-z0-9._-]+@[a-z0-9.-]+\.[a-z]{2,}|wa\.me/[0-9]+|\bcliente|/tmp/|scratchpad' le-petit-trianon tools \
+grep -rniE '\b[0-9]{6,8}-[0-9]\b|padr[oó]n|matr[ií]cula\b|[a-z0-9._-]+@[a-z0-9.-]+\.[a-z]{2,}|wa\.me/[0-9]+|\bcliente|/tmp/|scratchpad' le-petit-trianon tools \
   --include='*.html' --include='*.js' --include='*.css' --include='*.md' --include='*.json' --include='*.py' --include='*.sh' \
   | grep -vE 'wa\.me/595993474309|ricardo@paraways\.com|three\.min\.js|addons/|pw-render\.lock|^le-petit-trianon/maqueta/README\.md:[0-9]+:grep '
 ```
 
-Debe devolver vacío (la última exclusión es este mismo comando). (`ricardo@paraways.com` es el correo del pie del sitio; `addons/math/SimplexNoise.js` conserva la atribución de sus autores, que forma parte de la licencia.)
+Debe devolver vacío (el primer patrón busca números de RUC; la última exclusión es este mismo comando). (`ricardo@paraways.com` es el correo del pie del sitio; `addons/math/SimplexNoise.js` conserva la atribución de sus autores, que forma parte de la licencia.)
 
 ## Licencias
 
 - **three.js r158** (`three.min.js` y `addons/`): MIT, Copyright 2010–2023 Three.js Authors. Los addons son copias de `examples/jsm/` de esa versión, sin cambios propios (postprocessing, shaders, `math/SimplexNoise.js` con los créditos de sus autores originales); `addons/three.js` es el puente propio hacia el `THREE` global. Sin OrbitControls ni otros módulos de `examples/`.
-- **Fuentes**: Newsreader, Inter y JetBrains Mono, servidas por Google Fonts bajo SIL Open Font License 1.1; no se incluyen en el repositorio (`ui.js` inserta el `<link>`).
+- **Fuentes**: Newsreader, Inter y JetBrains Mono, bajo SIL Open Font License 1.1; los archivos y sus licencias están en `/assets/fonts/`.
 - El código propio del visor y el contenido (datos del predio, textos, imágenes del plano y de la mensura) pertenecen a Paraways. El repositorio no declara por ahora una licencia abierta: consulta antes de reutilizarlo fuera de paraways.com.
 
 ## Cómo se integra en el sitio
@@ -203,5 +208,5 @@ Debe devolver vacío (la última exclusión es este mismo comando). (`ricardo@pa
 - La página del desarrollo (`/le-petit-trianon/` y `/pt/`, `/en/`, `/fr/`) tiene un marco `figure.lpt-stage#escena[data-lpt-stage]` con un póster (`/assets/trianon-maqueta.jpg`; `trianon-maqueta-movil.jpg` hasta 720 px), un loop opcional (`<template id="lpt-loop">` con `trianon-loop.webm` / `.mp4`, solo en escritorio y sin `prefers-reduced-motion`; si los archivos no existen queda el póster) y el botón «Explorar la maqueta 3D» (`[data-lpt-open]`).
 - `trianon.js` inserta el visor **solo tras un gesto del visitante** y solo en escritorio (≥ 721 px): `<iframe class="lpt-stage__frame" src="/le-petit-trianon/maqueta/?lang=xx&embed=1" title="…" loading="lazy" allow="fullscreen">`. En móvil (≤ 720 px) y sin JavaScript, el mismo enlace abre el visor a pantalla completa en la misma pestaña (`/le-petit-trianon/maqueta/?lang=xx`). Los enlaces con `data-maqueta="lote=N"` o `data-maqueta="view=plano"` recargan el iframe con esos parámetros; `[data-lpt-full]` abre el visor en pestaña nueva. Eventos de analítica: `maqueta_open` (página), `trianon_chip` (chips de WhatsApp) y, dentro del visor, `whatsapp_click` con `maqueta-<idioma>`.
 - Con `embed=1` el visor no navega fuera del iframe: la marca abre el inicio del sitio con `target="_top"`, la nota técnica y WhatsApp abren en pestaña nueva.
-- `vercel.json`: `X-Frame-Options: SAMEORIGIN` solo bajo `/le-petit-trianon/maqueta/` (en el resto del sitio es `DENY`), así que el visor solo puede embeberse desde paraways.com. Caché: los `.js`, `.css`, `.png` y `.jpg` del visor se sirven con `max-age=86400, stale-while-revalidate=604800` (al cambiar un archivo, la versión vieja puede verse hasta un día); `/assets/` con `max-age=604800`. `cleanUrls` y `trailingSlash` están activos: enlaza siempre con `/` final.
+- `vercel.json`: `X-Frame-Options: SAMEORIGIN` solo bajo `/le-petit-trianon/maqueta/` (en el resto del sitio es `DENY`), así que el visor solo puede embeberse desde paraways.com. Caché: los `.js`, `.css`, `.png` y `.jpg` del visor se sirven con `max-age=86400, stale-while-revalidate=604800` (por eso `index.html` pide los archivos propios con `?v=N`: al cambiar cualquiera, **sube el número en todos**, para que nadie mezcle versiones); `/assets/` con `max-age=604800`. `cleanUrls` y `trailingSlash` están activos: enlaza siempre con `/` final.
 - Indexación: el visor, las páginas de `dev/` y la nota técnica llevan `noindex`; la página del desarrollo es la que se indexa. `tools/` y `docs/` no se despliegan (`.vercelignore`); `tools/maqueta/out/` está en `.gitignore`.

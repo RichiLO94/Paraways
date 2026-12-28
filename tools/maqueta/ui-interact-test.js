@@ -14,7 +14,7 @@ const assert = (c, m) => { if (!c) throw new Error('FALLO: ' + m); console.log('
   await p.click('.pw-chip[data-id="3"]');
   assert(await p.evaluate(() => document.querySelector('.pw-sheet').classList.contains('is-open')), 'clic en chip 3 abre la ficha');
   assert(await p.evaluate(() => document.querySelector('.pw-sheet-title').textContent) === 'Lote 3', 'ficha muestra Lote 3');
-  assert(await p.evaluate(() => document.querySelector('.pw-area-num').textContent) === '633,90 m²', 'superficie con coma: 633,90 m² (sobre la mensura)');
+  assert(await p.evaluate(() => document.querySelector('.pw-area-num').textContent) === '≈ 634 m²', 'superficie redondeada: ≈ 634 m² (la definitiva es la del título)');
   assert((await calls()).some(c => c.includes('onSelect 3')), 'handler onSelect(3) llamado');
   assert(await p.evaluate(() => document.querySelector('.pw-cta').href.includes('wa.me/595993474309?text=' + encodeURIComponent('Hola, vi el lote 3 de Le Petit Trianon (San Bernardino) en la maqueta 3D y quiero saber más.'))), 'CTA WhatsApp con texto codificado');
   assert(await p.evaluate(() => document.querySelector('.pw-chip[data-id="3"]').getAttribute('aria-pressed')) === 'true', 'chip 3 aria-pressed');
@@ -47,7 +47,7 @@ const assert = (c, m) => { if (!c) throw new Error('FALLO: ' + m); console.log('
   await p.click('.pw-group[aria-label="Luz"] .pw-tb:nth-of-type(1)');
   assert((await calls()).some(c => c.includes('onLight "dia"')), 'botón Día → onLight("dia")');
   await p.evaluate(() => { ui.toast('Lote 4 seleccionado'); ui.setHover(4, { x: 500, y: 300 }); });
-  assert(await p.evaluate(() => document.querySelector('.pw-toast').classList.contains('is-on') && document.querySelector('.pw-float').textContent === 'Lote 4 · 399,46 m²'), 'toast y hint flotante');
+  assert(await p.evaluate(() => document.querySelector('.pw-toast').classList.contains('is-on') && document.querySelector('.pw-float').textContent === 'Lote 4 · ≈ 399 m²'), 'toast y hint flotante');
   await p.evaluate(() => ui.setLoading(0.5)); assert(await p.evaluate(() => document.querySelector('.pw-loading-fill').style.width) === '50%', 'setLoading(0.5) → barra al 50 %');
   await p.evaluate(() => ui.setLoading(false)); await p.waitForTimeout(800); assert(!(await p.evaluate(() => !!document.querySelector('.pw-loading'))), 'setLoading(false) retira la pantalla de carga');
   await p.evaluate(() => ui.setView('libre')); assert(await p.evaluate(() => document.querySelectorAll('.pw-group[aria-label="Vista"] [aria-pressed="true"]').length) === 0, 'vista libre: ningún botón de vista activo');

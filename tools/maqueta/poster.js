@@ -17,11 +17,11 @@ const shots = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
     await p.goto(URL + (s.query || ''));
     await p.waitForFunction(() => window.PW && PW.app && PW.app.state && PW.app.state.ready, null, { timeout: 120000 }).catch(e => errs.push('ready timeout: ' + e.message));
     await p.waitForTimeout(3800);                                   /* sombras, PMREM y entrada cinematográfica */
-    await p.evaluate(() => { const u = document.querySelector('.pw-ui'); if (u) u.style.display = 'none'; });
+    await p.evaluate(() => { const u = document.querySelector('.pw-ui'); if (u) u.style.display = 'none'; const o = PW.app.offset; if (o) o.x = o.y = o.tx = o.ty = 0; });   /* sin interfaz, sin corrimiento */
     if (s.js) { try { const r = await p.evaluate(s.js); if (r !== undefined) console.log('eval:', JSON.stringify(r)); } catch (e) { errs.push('eval: ' + e.message); } }
     await p.waitForTimeout(s.wait || 1500);
-    /* discos numerados fuera (acercamientos): el disco es un sprite; lotFrame no toca su opacidad */
-    if (s.hideDiscs) await p.evaluate(() => Object.values(PW.app.lots).forEach(l => { l.label.material.transparent = true; l.label.material.opacity = 0; l.area.material.transparent = true; l.area.material.opacity = 0; }));
+    /* discos numerados fuera (acercamientos): se ocultan por material, porque rotulosFrame() repone la opacidad en cada cuadro */
+    if (s.hideDiscs) await p.evaluate(() => Object.values(PW.app.lots).forEach(l => { l.label.material.visible = false; }));
     /* encuadre: centra la losa del diorama (huella + espesor) y ajusta la distancia para que entre con el margen pedido
        (margen negativo = recorte deliberado). Itera: el desplazamiento se mide sobre el plano del suelo */
     if (s.fit) {

@@ -433,12 +433,18 @@
         return keep(merge(parts));
       }
       function topiaryBallGeo() {
-        const g = new THREE.SphereGeometry(0.62, 14, 10), p = g.attributes.position, uv = g.attributes.uv;
-        for (let i = 0; i < p.count; i++) {
-          const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.06 * (hash3(Math.round(x * 1000), Math.round(y * 1000), Math.round(z * 1000), 61) - 0.5);
-          p.setXYZ(i, x * k, y * k + 1.72, z * k); uv.setXY(i, uv.getX(i) * 6.5, 0.04 + uv.getY(i) * 0.74);
+        /* cada cara toma un trozo de follaje al azar y sin estirar (con el mapeo esférico se veían vetas de sandía) */
+        const g = new THREE.IcosahedronGeometry(0.62, low ? 2 : 4), p = g.attributes.position, uv = g.attributes.uv, nr = g.attributes.normal, rnd = makeRng(61), v = [0, 1, 2].map(() => new THREE.Vector3()), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), nn = new THREE.Vector3();
+        for (let i = 0; i < p.count; i += 3) {
+          v.forEach((q, k) => q.fromBufferAttribute(p, i + k)); nn.copy(v[0]).add(v[1]).add(v[2]).normalize(); e1.copy(v[1]).sub(v[0]).normalize(); e2.crossVectors(nn, e1);
+          const a = rnd() * 6.2832, ca = Math.cos(a) * 1.5, sa = Math.sin(a) * 1.5, u0 = rnd(), v0 = 0.32 + rnd() * 0.18;
+          v.forEach((q, k) => { const dx = q.clone().sub(v[0]), x = dx.dot(e1), y = dx.dot(e2); uv.setXY(i + k, u0 + x * ca - y * sa, v0 + x * sa + y * ca); });
         }
-        g.computeVertexNormals(); return keep(merge([{ g: g }]));
+        for (let i = 0; i < p.count; i++) {
+          const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.09 * (hash3(Math.round(x * 1000), Math.round(y * 1000), Math.round(z * 1000), 61) - 0.5);
+          nr.setXYZ(i, x / 0.62, y / 0.62, z / 0.62); p.setXYZ(i, x * k, y * k + 1.72, z * k);
+        }
+        return keep(merge([{ g: g }]));
       }
       function caneGeo() {
         const g = new THREE.CylinderGeometry(0.035, 0.065, 6, 5, 1, true), uv = g.attributes.uv;
@@ -697,9 +703,9 @@
         const rndB = makeRng(3001);
         const big = bigTrees.map(t => { placed.push([t.x, t.y]); return { x: t.x, y: t.y, rot: rndB() * 6.28, s: 1.45 + rndB() * 0.15, sy: 0.95 + rndB() * 0.1, c: C.leaf(rndB), ct: C.trunk(rndB), sp: 'dark', g: 0 }; });
 
-        /* (3) palmeras pindó: 2 flanqueando el portón por dentro + 3 en el lote 1 junto a la pileta */
+        /* (3) palmeras pindó: 2 flanqueando el portón por dentro + 3 en el jardín del lote 1, sin tapar la galería ni la pileta */
         const rndP = makeRng(3002);
-        const palmPos = [[gateX - 6.1, 9.2, 1.08], [gateX + 6.3, 9.2, 1.18], [68.0, 13.5, 1.0], [63.6, 24.6, 1.12], [58.8, 12.3, 0.92]];
+        const palmPos = [[gateX - 6.1, 9.2, 1.08], [gateX + 6.3, 9.2, 1.18], [69.6, 24.4, 1.0], [64.8, 26.4, 1.14], [45.2, 9.3, 0.92]];
         const palms = palmPos.map(p => { placed.push([p[0], p[1]]); return { x: p[0], y: p[1], rot: rndP() * 6.28, s: p[2], c: C.frond(rndP), ct: C.trunk(rndP, true) }; });
 
         /* (1) lapachos en hilera sobre las veredas, cada ~8 m alternando lado, sin invadir calle ni portón */
@@ -764,6 +770,10 @@
           if (xx < 1.5 || xx > 72.5 || pip(xx, yy, corridor) || minEdgeDist(xx, yy, corridor) < 1.0) continue;
           topiaries.push({ x: xx, y: yy, rot: rndT() * 6.28, s: 0.92 + rndT() * 0.16, c: C.hedge(rndT) });
         }
+
+        /* bojes redondos junto al camino de losas de la casa del lote 1 (bolas bajas, apoyadas en el césped) */
+        const HC = D.house || {}, acceso = (HC.volumes || []).find(v => v.name === 'acceso');
+        if (acceso) [[acceso.x0 - 1.5, 16.35, 0.62], [acceso.x0 - 2.5, 18.65, 0.56], [acceso.x0 - 3.7, 16.3, 0.52], [acceso.x0 - 0.9, 15.1, 0.66]].forEach(p => topiaries.push({ x: p[0], y: p[1], rot: rndT() * 6.28, s: p[2], sink: 1.22 * p[2] - 0.2, c: C.hedge(rndT) }));
 
         /* (5) cercos vivos entre lotes (lados sin calle y que no son el perímetro), retranqueados 0,25 m, con huecos en esquinas;
                flores que asoman sobre el seto */
@@ -852,6 +862,24 @@
         }
         bushes.forEach(b => flowers.push(b));
 
+        /* (7 b) la casa del lote 1: cantero del frente al pie de la ventana, plantas a los lados y la enredadera sobre su pérgola */
+        const vines = [], arbustos = [];
+        if (acceso) {
+          const rndK = makeRng(3012);
+          /* arbusto de hoja: una copa del modelo claro llevada a escala de cantero, apoyada en el suelo */
+          const mata = (x, y, s, alto) => { const k = alto / (2 * CR.light.ry); arbustos.push({ x: x, y: y, rot: rndK() * 6.28, s: s, sy: k, sink: CR.light.cy * k - 0.2 - alto * 0.42, c: [0x8FA57C, 0x7C9869, 0x9FAC82, 0x869F6A][Math.floor(rndK() * 4)] }); };
+          for (let y = 19.7; y < 22.5; y += 0.62) { mata(43.85 + (rndK() - 0.5) * 0.25, y, 0.13 + rndK() * 0.04, 0.75 + rndK() * 0.3); mata(43.2 + (rndK() - 0.5) * 0.3, y + 0.3, 0.11 + rndK() * 0.03, 0.45 + rndK() * 0.2); }
+          mata(44.7, 23.3, 0.2, 1.7); mata(44.6, 24.2, 0.17, 1.35); mata(41.05, 12.1, 0.15, 0.95); mata(41.0, 14.6, 0.13, 0.8);
+          const pv = HC.volumes.find(v => v.name.indexOf('pérgola') === 0);
+          if (pv) {
+            const hv = elevation(57, 22) + 0.53 + pv.h;                      /* nivel de los listones: el mismo cálculo de PW.architecture (hb + h) */
+            const cy = CR.light.cy;
+            [[53.0, 11.2, 0.3], [54.2, 11.6, 0.3], [53.4, 12.6, 0.34], [54.5, 13.1, 0.3], [53.2, 13.9, 0.3], [54.4, 14.3, 0.26], [54.9, 12.2, 0.24]].forEach(p => {
+              vines.push({ x: p[0], y: p[1], rot: rndK() * 6.28, s: p[2], sy: p[2] * 0.62, sink: -(hv + 0.3 - cy * p[2] * 0.62 - elevation(p[0], p[1])), c: [0xA9BC8E, 0x98B07C, 0xB5C49A][Math.floor(rndK() * 3)] });
+            });
+          }
+        }
+
         /* (8) entorno: pastizal y monte fuera del predio (sin ruta, sin camino vecinal, sin tapar el acceso) */
         const rndE = makeRng(3009), rndG = makeRng(3010);
         const entMed = [], entTall = [], grass = [];
@@ -888,6 +916,7 @@
           instanced(G.trunk[sp][g], M.bark, trunkOf(list), true, sp + '-tronco-' + g, { receive: true });
           instanced(G.crown[sp][g], M.leaf[sp], list, true, sp + '-copa-' + g);   /* VIS-08: las copas no reciben sombra (se auto-sombreaban tarjeta sobre tarjeta) */
         }
+        instanced(G.crown.light[1], M.leaf.light, vines, true, 'enredadera'); instanced(G.crown.light[0], M.leaf.light, arbustos, true, 'cantero-casa');
         instanced(G.palmTrunk, M.palmBark, trunkOf(palms), true, 'pindo-tronco', { receive: true });
         instanced(G.palmCrown, M.frond, palms, true, 'pindo-corona');
         instanced(G.trunk.light[0], M.barkLod, trunkOf(entMed), true, 'entorno-medio-tronco');
@@ -897,7 +926,7 @@
         instanced(G.trunk.tall[0], M.barkLod, trunkOf(entTall), true, 'entorno-alto-tronco');
         instanced(G.crown.tall[0], M.leafLod.tall, entTall, true, 'entorno-alto-copa');
         instanced(G.imp.tall, M.imp.tall, impOf(entTall), false, 'entorno-alto-impostor');
-        instanced(G.topiaryTrunk, M.bark, topiaries.map(e => Object.assign({}, e, { c: 0xA89078 })), false, 'topiaria-tronco');
+        instanced(G.topiaryTrunk, M.bark, topiaries.filter(e => e.sink === undefined).map(e => Object.assign({}, e, { c: 0xA89078 })), false, 'topiaria-tronco');
         instanced(G.topiaryBall, M.topiary, topiaries, true, 'topiaria-esfera', { receive: true });
         buildHedges(hedgeSegs);
         instanced(G.cane, M.cane, canes, true, 'tacuaral-canas', { receive: true });

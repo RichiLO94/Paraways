@@ -1,11 +1,10 @@
 /* Prueba de la capa v3 en las cuatro homes (banda Le Petit Trianon, nav, tarjeta Inmobiliaria, formulario, FAB).
-   Banda v2: foto real de la casa (trianon-foto-casa.jpg 1920×1088 con srcset de la -800), pie «foto de la propiedad»,
-   mensaje «lote y construcción de tu casa, dentro del Investor Pass» (PT/EN/FR: «seu lote e sua casa», «your plot and your house»,
-   «votre parcelle et votre maison»), pie «… la casa del lote 1» y equivalentes, sin las frases retiradas («ya existe», «ya construida», …)
-   ni los términos retirados por idioma («lote com casa», «plot with a house», «parcelle avec maison», …).
+   Banda: foto real de la casa (trianon-foto-casa 1920×1088, AVIF y JPG), pie «foto de la propiedad · la casa del lote 1»,
+   titular «una casa y seis lotes … con el Investor Pass» y sus equivalentes, sin las frases retiradas («ya existe», «ya construida»,
+   …) ni los términos retirados por idioma («lote com casa», «plot with a house», «parcelle avec maison», …).
    Uso: NODE_PATH=/opt/node22/lib/node_modules flock /tmp/pw-render.lock node home-banda-test.js [es,pt,en,fr]
-   A 1440×900 y 390×844 por idioma: cero errores de consola (ignora el 404 de /_vercel/insights/script.js; las
-   fallas de red de Google Fonts se listan aparte como avisos de entorno), nav en una sola línea a 1440 px,
+   A 1440×900 y 390×844 por idioma: cero errores de consola (ignora el 404 de /_vercel/insights/script.js) y
+   ninguna petición a terceros (las tipografías son propias), nav en una sola línea a 1440 px,
    #trianon presente con su foto cargada, reveals visibles, FAB nombrando la sección, enlace en la tarjeta
    Inmobiliaria, formulario sin opción «trianon» (el desarrollo entra solo por WhatsApp), JSON #pw-i18n con la
    sección. Captura la banda en
@@ -19,13 +18,13 @@ const BASE = process.env.PW_BASE || 'http://127.0.0.1:8765';
 const OUT = path.join(__dirname, 'out');
 fs.mkdirSync(OUT, { recursive: true });
 const IGNORE = /_vercel\/insights\/script\.js/;
-const ENV_NET = /fonts\.googleapis\.com|fonts\.gstatic\.com/;
-/* Copy v2 por idioma: pie de la foto, «con casa» en el h2 y en el enlace de la tarjeta, CTA y términos retirados (banda y enlace). */
+const TERCEROS = (u) => !u.startsWith(BASE) && !u.startsWith('data:') && !u.startsWith('blob:');
+/* Copy por idioma: pie de la foto, «una casa» en el h2 y en el enlace de la tarjeta, CTA y términos retirados (banda y enlace). */
 const V2 = {
-  es: { cap: 'FOTO DE LA PROPIEDAD · LA CASA DEL LOTE 1', conCasa: /lote y (?:la construcción de )?tu casa/i, cta: 'Ver Le Petit Trianon', retirados: /\bparcelas?\b|casa nueva|lote con casa/i },
-  pt: { cap: 'FOTO DA PROPRIEDADE · A CASA DO LOTE 1', conCasa: /lote e (?:a construção da )?sua casa/i, cta: 'Ver o Le Petit Trianon', retirados: /lote com casa|loteamento|condom[ií]nio/i },
-  en: { cap: 'PHOTO OF THE PROPERTY · THE HOUSE ON PLOT 1', conCasa: /plot and (?:the construction of )?your house/i, cta: 'View Le Petit Trianon', retirados: /plot with a house|plot and house|\bsubdivision\b|\bgated\b|\blots?\b/i },
-  fr: { cap: 'PHOTO DE LA PROPRIÉTÉ · LA MAISON DE LA PARCELLE 1', conCasa: /parcelle et (?:la construction de )?votre maison/i, cta: 'Voir Le Petit Trianon', retirados: /parcelle avec maison|lotissement|résidence fermée|\blots?\b/i },
+  es: { cap: 'FOTO DE LA PROPIEDAD · LA CASA DEL LOTE 1', casa: /una casa/i, cta: 'Ver Le Petit Trianon', retirados: /\bparcelas?\b|casa nueva|lote con casa/i },
+  pt: { cap: 'FOTO DA PROPRIEDADE · A CASA DO LOTE 1', casa: /uma casa/i, cta: 'Ver o Le Petit Trianon', retirados: /lote com casa|loteamento|condom[ií]nio/i },
+  en: { cap: 'PHOTO OF THE PROPERTY · THE HOUSE ON PLOT 1', casa: /\b(?:a|one) house/i, cta: 'View Le Petit Trianon', retirados: /plot with a house|plot and house|\bsubdivision\b|\bgated\b|\blots?\b/i },
+  fr: { cap: 'PHOTO DE LA PROPRIÉTÉ · LA MAISON DE LA PARCELLE 1', casa: /une maison/i, cta: 'Voir Le Petit Trianon', retirados: /parcelle avec maison|lotissement|résidence fermée|\blots?\b/i },
 };
 /* Frases retiradas en la v2 (en la banda y en el enlace de la tarjeta, incluidos alt y pies). */
 const BANNED = /ya existe|ya construida|proyecto en papel|já existe|já construída|already exists|already built|on paper|existe déjà|déjà construite|sur plan|mensura|medição|survey|relevé|casa modelo|show home|maison témoin|en regla|barrio cerrado|frente al lago|vista al lago/i;
@@ -45,7 +44,8 @@ const BANNED = /ya existe|ya construida|proyecto en papel|já existe|já constru
       const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: label === 'mobile', hasTouch: label === 'mobile' });
       const errs = [];
       const env = [];
-      const push = (msg, url) => { if (IGNORE.test(url)) return; if (ENV_NET.test(url)) env.push(msg); else errs.push(msg); };
+      const push = (msg, url) => { if (!IGNORE.test(url)) errs.push(msg); };
+      p.on('request', (r) => { if (TERCEROS(r.url())) env.push(r.url()); });
       p.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
       p.on('console', (m) => { if (m.type() !== 'error') return; const u = (m.location() || {}).url || ''; push('console: ' + u + ' ' + m.text(), u + ' ' + m.text()); });
       p.on('requestfailed', (r) => push('requestfailed: ' + r.url() + ' ' + (r.failure() || {}).errorText, r.url()));
@@ -74,6 +74,8 @@ const BANNED = /ya existe|ya construida|proyecto en papel|já existe|já constru
           };
         });
         check('desktop: nav en una sola línea', nav.oneLine, true);
+        /* <summary> es una caja flexible: con el texto suelto en varios trozos, cada uno se iría a una punta */
+        check('desktop: cada pregunta va en un solo trozo', (await p.evaluate(() => [...document.querySelectorAll('.faq-list summary')].filter((s) => [...s.childNodes].filter((n) => n.textContent.trim()).length !== 1).map((s) => s.textContent.trim()))).length, 0);
         check('desktop: nav sin desborde', nav.overflow, false);
         results.push({ name: 'desktop: nav (medidas)', ok: true, got: nav });
         const trIdx = nav.hrefs.indexOf(route + 'le-petit-trianon/');
@@ -105,14 +107,14 @@ const BANNED = /ya existe|ya construida|proyecto en papel|já existe|já constru
       check(`${label}: #trianon va justo después del Investor Pass`, ['inversion', 'investimento', 'investment', 'investissement'].includes(dom.prevId), true);
       check(`${label}: foto real de la casa 1920×1088 lazy, srcset con la -800 y alt`, !!dom.img && dom.img.src === '/assets/trianon-foto-casa.jpg' && dom.img.w === '1920' && dom.img.h === '1088' && dom.img.loading === 'lazy' && /\/assets\/trianon-foto-casa-800\.jpg 800w/.test(dom.img.srcset) && /\/assets\/trianon-foto-casa\.jpg 1920w/.test(dom.img.srcset) && !!dom.img.sizes && dom.img.alt > 40, true);
       check(`${label}: pie de la foto (v2)`, dom.cap, V2[lang].cap);
-      check(`${label}: h2 con «con casa» (v2)`, V2[lang].conCasa.test(dom.h2 || ''), true);
+      check(`${label}: el titular nombra la casa y los lotes`, V2[lang].casa.test(dom.h2 || ''), true);
       check(`${label}: sin frases retiradas en la banda (texto, alt, aria-label)`, (dom.bandText.match(BANNED) || [null])[0], null);
       check(`${label}: sin términos retirados del idioma en la banda ni en el enlace de la tarjeta`, ((dom.bandText + ' ' + (dom.ipLink ? dom.ipLink.text : '')).match(V2[lang].retirados) || [null])[0], null);
       check(`${label}: eyebrow + h2 con em`, dom.eyebrow && dom.h2em, true);
       check(`${label}: CTA .cta hacia la página del idioma`, dom.cta && dom.cta.href, route + 'le-petit-trianon/');
       check(`${label}: texto del CTA (v2)`, dom.cta && dom.cta.text, V2[lang].cta);
-      check(`${label}: enlace en la tarjeta Inmobiliaria`, !!dom.ipLink && dom.ipLink.href === route + 'le-petit-trianon/' && /^(Inmobiliaria|Imobiliária|Real estate|Immobilière)$/.test(dom.ipLink.card), true);
-      check(`${label}: enlace de la tarjeta con «con casa» y sin frases retiradas (v2)`, !!dom.ipLink && /^Le Petit Trianon/.test(dom.ipLink.text) && V2[lang].conCasa.test(dom.ipLink.text) && !BANNED.test(dom.ipLink.text), true);
+      check(`${label}: enlace en la tarjeta Inmobiliaria`, !!dom.ipLink && dom.ipLink.href === route + 'le-petit-trianon/' && /^(Inmobiliaria|Imobiliário|Real estate|Immobilier)$/.test(dom.ipLink.card), true);
+      check(`${label}: el enlace de la tarjeta nombra el desarrollo y el lugar, sin frases retiradas`, !!dom.ipLink && /^Le Petit Trianon/.test(dom.ipLink.text) && /San\s+Bernardino/.test(dom.ipLink.text) && !BANNED.test(dom.ipLink.text), true);
       check(`${label}: formulario sin option trianon (canal único: WhatsApp)`, dom.optTrianonIdx, -1);
       check(`${label}: «otro» sigue cerrando la lista de intereses`, dom.optOtroIdx, dom.opts.length - 1);
       check(`${label}: #pw-i18n sections.trianon`, dom.i18nTrianon, 'Le Petit Trianon');
@@ -160,6 +162,7 @@ const BANNED = /ya existe|ya construida|proyecto en papel|já existe|já constru
       errorsByView[label] = errs;
       envByView[label] = env;
       check(`${label}: cero errores de consola`, errs.length, 0);
+      check(`${label}: ninguna petición a terceros`, env.length, 0);
       await p.close();
     }
     report[lang] = { route, pass: results.filter((r) => r.ok).length + '/' + results.length, failed: results.filter((r) => !r.ok), results, errors: errorsByView, envWarnings: envByView };

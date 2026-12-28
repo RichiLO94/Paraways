@@ -103,15 +103,16 @@
         }
         return out;
       }
+      const tl = (window.PW.textures && PW.textures.tile && PW.textures.tile.lawn.m) || 4;
       const lawnSrc = (function () { const t = scene.getObjectByName('terreno'); const m = t && t.material; return (m && (m.userData.lawn || m.map)) || null; })();
       /* mismos verdes que el terreno del núcleo, apenas más claros: la franja se acerca al césped de los lotes */
-      const c1 = new THREE.Color(0x97B463), c2 = new THREE.Color(0xACC274), c3 = new THREE.Color(0x82A35A), _c = new THREE.Color();
+      const c1 = new THREE.Color(0xCCD0B2), c2 = new THREE.Color(0xDFDAB9), c3 = new THREE.Color(0xBAC4A2), _c = new THREE.Color();
       function buildTop() {
         const pos = [], nor = [], uv = [], col = []; const h = 0.5;
         const emit = p => {
           const x = p[0], y = p[1], e = elevation(x, y);
           const nx = -(elevation(x + h, y) - elevation(x - h, y)) / (2 * h), nz = (elevation(x, y + h) - elevation(x, y - h)) / (2 * h);
-          const L = Math.hypot(nx, 1, nz); pos.push(x, e - 0.04, -y); nor.push(nx / L, 1 / L, nz / L); uv.push(x / 4, y / 4);
+          const L = Math.hypot(nx, 1, nz); pos.push(x, e - 0.04, -y); nor.push(nx / L, 1 / L, nz / L); uv.push(x / tl, y / tl);
           const n = T.noise(x * 0.06 + 3, y * 0.06 + 1), ins = T.inside(x, y) ? 1 : 0; _c.copy(c1).lerp(c2, n).lerp(c3, ins * 0.5); col.push(_c.r, _c.g, _c.b);
         };
         const gx0 = Math.floor(bb.x0 / GRID) * GRID, gy0 = Math.floor(bb.y0 / GRID) * GRID;
@@ -131,6 +132,7 @@
       let lawn = null;
       if (lawnSrc) { lawn = keepT(lawnSrc.clone()); lawn.repeat.set(1, 1); lawn.wrapS = lawn.wrapT = THREE.RepeatWrapping; lawn.needsUpdate = true; }
       const topMat = keepM(new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, map: lawn, fog: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+      if (lawn && window.PW.textures && PW.textures.pasto) PW.textures.pasto(THREE, topMat);
       const top = new THREE.Mesh(buildTop(), topMat); top.receiveShadow = true; top.name = 'losa-superior'; group.add(top);
 
       /* ───────── caras laterales: corte de terreno (estratos) ───────── */
@@ -239,7 +241,7 @@
       const SKY = {
         dia: { top: 0x6FA0D6, hor: 0xE4ECF2, ground: 0x7E9052, sun: 0xFFF3DC, dir: sunDir(10, 62), sunI: 5.0, hemiK: 0.68, ambK: 0.7, page: PAGE, shadowA: 0.28 },
         atardecer: { top: 0x5B7BB4, hor: 0xF6D6AE, ground: 0x727C4A, sun: 0xFFC78A, dir: sunDir(282, 13), sunI: 7.0, hemiK: 0.7, ambK: 0.75, page: PAGE, shadowA: 0.3 },
-        noche: { top: 0x070E22, hor: 0x1C2C55, ground: 0x0E182E, sun: 0x9DB1E4, dir: sunDir(45, 48), sunI: 1.2, hemiK: 0.85, ambK: 0.8, page: PAGE_NIGHT, shadowA: 0.22 },
+        noche: { top: 0x070E22, hor: 0x1C2C55, ground: 0x0E182E, sun: 0x9DB1E4, dir: sunDir(45, 48), sunI: 1.75, hemiK: 1.35, ambK: 1.2, page: PAGE_NIGHT, shadowA: 0.22 },
       };
       const DIO_HEMI = 0.9, DIO_AMB = 0.8;       /* en diorama la página clara rebota luz: la hemisférica baja un poco más */
       const skyScene = new THREE.Scene();

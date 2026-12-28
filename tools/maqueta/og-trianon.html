@@ -4,31 +4,29 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=1200" />
   <meta name="robots" content="noindex" />
-  <title>Tarjeta Open Graph · Le Petit Trianon</title>
+  <title>Tarjeta para compartir · Le Petit Trianon</title>
   <!-- Plantilla de la tarjeta Open Graph (1200×630) del desarrollo. Se renderiza con tools/maqueta/og-render.js
        sobre el servidor local del repo: /tools/maqueta/og-trianon.html?lang=es|pt|en|fr → assets/og-trianon-<lang>.png.
-       Fondo: la foto real de la casa (assets/trianon-foto-casa.jpg, 1920×1088, salida de sr-photos.py) a la derecha, con un velo
-       medianoche desde la izquierda donde va el texto; tipografías del sitio. -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+       Fondo: la foto real de la casa (assets/trianon-foto-casa.jpg, 1920×1088) a la derecha, con un velo medianoche desde la
+       izquierda donde va el texto. Misma retícula que la tarjeta de la portada (tools/marca/og.html) y tipografías del sitio. -->
+  <link rel="stylesheet" href="/styles.css" />
   <style>
-    :root { --ink: #0B1738; --paper: #F2EDE0; --paper-2: #F8F4E8; --gold: #B8935A; --gold-on-wine: #CFAD74; }
-    html, body { margin: 0; padding: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--ink); }
-    .card { position: relative; width: 1200px; height: 630px; overflow: hidden; background: var(--ink); color: var(--paper); font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    html, body { margin: 0; padding: 0; width: 1200px; height: 630px; overflow: hidden; background: #0B1738; }
+    .card { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #0B1738; color: #F2EDE0; }
     /* la casa, a la derecha: la foto (1920×1088) a 660 px de alto, con la fachada centrada hacia x ≈ 840 */
-    .photo { position: absolute; top: -12px; left: 300px; height: 660px; width: auto; display: block; filter: saturate(0.96) brightness(0.97); }
-    .veil { position: absolute; inset: 0; background: linear-gradient(90deg, var(--ink) 0px, var(--ink) 330px, rgba(11, 23, 56, 0.9) 420px, rgba(11, 23, 56, 0.62) 520px, rgba(11, 23, 56, 0.24) 640px, rgba(11, 23, 56, 0) 760px); }
-    .veil-low { position: absolute; inset: 0; background: linear-gradient(to top, rgba(11, 23, 56, 0.92) 0px, rgba(11, 23, 56, 0.55) 70px, rgba(11, 23, 56, 0) 170px); }
+    .photo { position: absolute; top: -12px; left: 300px; height: 660px; width: auto; max-width: none; display: block; filter: saturate(0.96) brightness(0.97); }
+    .veil { position: absolute; inset: 0; background: linear-gradient(90deg, #0B1738 0px, #0B1738 350px, rgba(11, 23, 56, 0.92) 440px, rgba(11, 23, 56, 0.66) 540px, rgba(11, 23, 56, 0.24) 660px, rgba(11, 23, 56, 0) 780px); }
+    .veil-low { position: absolute; inset: 0; background: linear-gradient(to top, rgba(11, 23, 56, 0.94) 0px, rgba(11, 23, 56, 0.62) 76px, rgba(11, 23, 56, 0) 176px); }
     .veil-top { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(11, 23, 56, 0.35) 0px, rgba(11, 23, 56, 0) 120px); }
-    .brand { position: absolute; left: 72px; top: 56px; display: inline-flex; align-items: center; gap: 13px; font: 500 32px/1 Newsreader, Georgia, serif; letter-spacing: -0.02em; color: var(--paper); }
-    .brand svg { width: 34px; height: 34px; display: block; overflow: visible; }
-    .copy { position: absolute; left: 72px; width: 520px; bottom: 124px; }
-    .eyebrow { font: 500 14px/1.5 'JetBrains Mono', ui-monospace, monospace; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-on-wine); margin: 0 0 20px; }
-    h1 { margin: 0 0 22px; font: 500 100px/0.94 Newsreader, Georgia, serif; font-variation-settings: 'opsz' 72; letter-spacing: -0.025em; color: var(--paper); }
-    h1 em { display: block; font-style: italic; font-weight: 400; color: var(--gold-on-wine); }
-    .sub { margin: 0; font: 400 27px/1.3 Inter, system-ui, sans-serif; color: rgba(242, 237, 224, 0.88); letter-spacing: -0.005em; text-wrap: balance; }
-    .foot { position: absolute; left: 72px; right: 72px; bottom: 44px; display: flex; justify-content: space-between; align-items: baseline; padding-top: 18px; border-top: 1px solid rgba(207, 173, 116, 0.34); font: 400 15px/1 Inter, system-ui, sans-serif; color: rgba(242, 237, 224, 0.7); }
+    .marca { position: absolute; left: 72px; top: 58px; display: flex; align-items: center; gap: 14px; font: 500 35px/1 Newsreader, Georgia, serif; letter-spacing: -0.02em; color: #F2EDE0; }
+    .marca svg { width: 40px; height: 40px; display: block; }
+    .copy { position: absolute; left: 72px; width: 560px; bottom: 122px; }
+    .rot { margin: 0 0 18px; font: 500 16px/1.4 'JetBrains Mono', monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #CFAD74; }
+    h1 { margin: 0 0 24px; font: 400 104px/0.94 Newsreader, Georgia, serif; font-variation-settings: 'opsz' 72; letter-spacing: -0.03em; color: #F2EDE0; }
+    h1 em { display: block; font-style: italic; color: #CFAD74; text-decoration: none; }
+    .sub { margin: 0; font: 400 26px/1.32 Inter, Arial, sans-serif; color: rgba(242, 237, 224, 0.92); letter-spacing: -0.005em; white-space: pre-line; }
+    .pie { position: absolute; left: 72px; right: 72px; bottom: 50px; padding-top: 18px; display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid rgba(207, 173, 116, 0.4); font: 400 18px/1.2 Inter, Arial, sans-serif; color: rgba(242, 237, 224, 0.82); }
+    .pie span:last-child { font: 500 14px/1.2 'JetBrains Mono', monospace; letter-spacing: 0.12em; color: #CFAD74; }
   </style>
 </head>
 <body>
@@ -37,29 +35,26 @@
     <div class="veil-top"></div>
     <div class="veil"></div>
     <div class="veil-low"></div>
-    <div class="brand" id="brand"><svg viewBox="0 0 120 120" aria-hidden="true"><g stroke="#B8935A" stroke-width="3.2" stroke-linecap="round" fill="none"><line x1="60" y1="24" x2="60" y2="49"/><line x1="60" y1="71" x2="60" y2="96"/><line x1="24" y1="60" x2="49" y2="60"/><line x1="71" y1="60" x2="96" y2="60"/><line x1="34.5" y1="34.5" x2="52.2" y2="52.2"/><line x1="67.8" y1="67.8" x2="85.5" y2="85.5"/><line x1="85.5" y1="34.5" x2="67.8" y2="52.2"/><line x1="52.2" y1="67.8" x2="34.5" y2="85.5"/></g><circle cx="60" cy="60" r="5" fill="none" stroke="#B8935A" stroke-width="2"/></svg>paraways</div>
+    <div class="marca"><svg viewBox="22 22 76 76" aria-hidden="true"><g stroke="#B8935A" stroke-width="3" stroke-linecap="round"><path d="M60 24V49M60 71V96M24 60H49M71 60H96M34.5 34.5 52.2 52.2M67.8 67.8 85.5 85.5M85.5 34.5 67.8 52.2M52.2 67.8 34.5 85.5"/></g><circle cx="60" cy="60" r="5" fill="none" stroke="#F2EDE0" stroke-width="2.4"/></svg>paraways</div>
     <div class="copy">
-      <p class="eyebrow" id="eyebrow">San Bernardino · Paraguay · Investor Pass</p>
-      <h1 id="title">Le Petit <em>Trianon</em></h1>
-      <p class="sub" id="sub">Tu lote y la construcción de tu&nbsp;casa, dentro del Investor&nbsp;Pass</p>
+      <p class="rot" id="rot"></p>
+      <h1>Le Petit <em>Trianon</em></h1>
+      <p class="sub" id="sub"></p>
     </div>
-    <div class="foot">
-      <span id="site">paraways.com/le-petit-trianon</span>
-    </div>
+    <div class="pie"><span id="sitio"></span><span id="coord"></span></div>
   </div>
   <script>
     (function () {
       var T = {
-        es: { eyebrow: 'San Bernardino · Paraguay · Investor Pass', sub: 'Tu lote y la construcción de tu\u00a0casa, dentro del Investor\u00a0Pass', site: 'paraways.com/le-petit-trianon' },
-        pt: { eyebrow: 'San Bernardino · Paraguai · Investor Pass', sub: 'Seu lote e a construção da sua\u00a0casa, dentro do Investor\u00a0Pass', site: 'paraways.com/pt/le-petit-trianon' },
-        en: { eyebrow: 'San Bernardino · Paraguay · Investor Pass', sub: 'Your plot and the construction of\u00a0your\u00a0house, under the Investor\u00a0Pass', site: 'paraways.com/en/le-petit-trianon' },
-        fr: { eyebrow: 'San Bernardino · Paraguay · Investor Pass', sub: 'Votre parcelle et la\u00a0construction de votre\u00a0maison, dans\u00a0le\u00a0cadre de l’Investor\u00a0Pass', site: 'paraways.com/fr/le-petit-trianon' }
+        es: ['Desarrollo inmobiliario · Paraguay', 'Una casa y seis lotes en San Bernardino,\ncon el Investor\u00a0Pass', 'paraways.com/le-petit-trianon', 'O'],
+        pt: ['Empreendimento imobiliário · Paraguai', 'Uma casa e seis lotes em San Bernardino,\ncom o Investor\u00a0Pass', 'paraways.com/pt/le-petit-trianon', 'O'],
+        en: ['Property development · Paraguay', 'A house and six plots in San Bernardino,\nfor the Investor\u00a0Pass', 'paraways.com/en/le-petit-trianon', 'W'],
+        fr: ['Programme immobilier · Paraguay', 'Une maison et six parcelles à San Bernardino,\npour l’Investor\u00a0Pass', 'paraways.com/fr/le-petit-trianon', 'O']
       };
-      var lang = (new URLSearchParams(location.search).get('lang') || 'es').toLowerCase();
-      var t = T[lang] || T.es; document.documentElement.lang = lang;
-      document.getElementById('eyebrow').textContent = t.eyebrow;
-      document.getElementById('sub').textContent = t.sub;
-      document.getElementById('site').textContent = t.site;
+      var l = (new URLSearchParams(location.search).get('lang') || 'es').toLowerCase(), t = T[l] || T.es;
+      document.documentElement.lang = l;
+      ['rot', 'sub', 'sitio'].forEach(function (k, i) { document.getElementById(k).textContent = t[i]; });
+      document.getElementById('coord').textContent = '25°20′S · 57°15′' + t[3];
     })();
   </script>
 </body>

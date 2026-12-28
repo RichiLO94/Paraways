@@ -1,19 +1,13 @@
-/* Paraways · Le Petit Trianon — PW.architecture (v4.1 · casa existente de una sola planta según el render de la arquitecta,
-   corregida con los hallazgos de los jueces: alero delgado, tarima chica, sin remate oscuro, escala 3,1 m, puerta 2,15)
+/* Paraways · Le Petit Trianon — PW.architecture (v5 · la casa del lote 1 según el plano de la Arquitecta Lolia Lima y las
+   fotos y videos tomados en el lugar en diciembre de 2026)
    Edificaciones y mobiliario en escala real, apoyados en PW.terrain.elevation():
-   casa existente del lote 1 (huella de PW_DATA.house.volumes): volúmenes de UNA planta con losa plana y parapeto claro
-   (cuerpo principal 3,1 + 0,3; alas 3,2–3,3 + 0,25), revoque greige cálido texturado con zócalo un tono más oscuro,
-   acentos en antracita gris ('alero': losa de entrada de 0,15 m sobre dos parantes de 0,10, pérgola de la cochera,
-   sombrerete) y antracita oscura ('carpinteria': marcos, puerta doble de 2,15 m con vidrio oscuro arriba y panel ciego
-   abajo, macetas), ventanas de vidrio oscuro reflectante con cortina beige cálida detrás, faroles de pared de cuatro
-   caras, macetas con plantas densas, tarima de piedra clara de 3,0 × 4,4 m con dos escalones y camino de losas hasta
-   la vereda; cochera abierta (pérgola liviana sobre tres pilares, piso de adoquines); chimenea esbelta de hierro;
-   pileta con venecitas, agua con normales animadas, borde de piedra, deck de madera, reposeras y sombrilla; driveway de
+   casa de una planta (huella y aberturas de PW_DATA.house): frente beige con techo de chapa clara de una sola agua que baja
+   hacia la pileta y cenefa pizarra; bloque alto del dormitorio; puerta doble de madera entre dos faroles bajo una pérgola
+   pizarra; galería abierta con postes blancos, vidrio sin marcos y parrilla; depósito blanco; pérgola de la enredadera;
+   cochera de listones; explanada de piedra y pileta con el jacuzzi redondo, borde claro y cantos rodados. driveway de
    adoquines con cordón; portón de pilares de piedra, hojas de reja, linternas, casilla, rejilla y cartel bordó con
    letras doradas; cerco perimetral (piedra + varas + postes); faroles, bancos y tótems. Todo se funde por material en
-   pocos meshes (22 buckets 'arch-<bucket>' + 7 placas + halos = 30 meshes, ≈ 13,5 k triángulos; 4 PointLight de noche).
-   Presupuesto de meshes: el bucket 'zocalo' (piedra oscura de la casilla y del cartel) se fundió en 'plinto' (mismo
-   tono, textura de revoque) para dar lugar a 'alero' y 'vidrioPuerta'.
+   pocos meshes ('arch-<bucket>') más las placas de lote, los cantos rodados (instancias) y los halos; hasta 6 PointLight de noche.
    Texturas: PW.textures.canvas(name) (CanvasTexture) con UV en metros por cara; reflejos con un mapa equirectangular
    de cielo dibujado en canvas (three lo convierte a PMREM). Sin Math.random, sin fetch, sin imágenes externas. */
 (function () {
@@ -193,30 +187,41 @@
         return m;
       }
       const M = {
-        /* revoque greige cálido, un tono más oscuro que la membrana (≈ #B0A99D a la luz) con el relieve del 'plaster';
-           el zócalo (plinto) es el mismo revoque un tono más oscuro; también la base de la casilla y del cartel */
-        revoque: texMat('plaster', { tint: 0xB8B1A5, plain: 0xB1AA9E, roughness: 0.88, bumpScale: 0.007 }),
-        plinto: texMat('plaster', { tint: 0xADA69A, plain: 0xA79F93, roughness: 0.92, bumpScale: 0.006 }),   /* un solo tono por debajo del revoque: no se lee como zócalo pintado */
+        /* revoque beige del frente (el de las fotos, a la luz) con el relieve del 'plaster'; blanco cálido en la galería y el
+           depósito; plinto: base de la casilla y del cartel */
+        revoque: texMat('plaster', { tint: 0xC9B69C, plain: 0xC2AF95, roughness: 0.88, bumpScale: 0.007 }),
+        claro: texMat('plaster', { tint: 0xEDEAE3, plain: 0xE6E2DA, roughness: 0.9, bumpScale: 0.004 }),
+        plinto: texMat('plaster', { tint: 0xADA69A, plain: 0xA79F93, roughness: 0.92, bumpScale: 0.006 }),
+        /* interior a la vista por el vidrio de la galería; de noche queda encendido */
+        interior: std({ color: 0xC3B6A1, roughness: 0.8, emissive: 0x000000 }),
+        /* cielo raso del alero (neutro: compensa el rebote verde del césped), piedra continua de la explanada y el borde, y piso pulido */
+        sofito: std({ color: 0xAC9FD2, roughness: 0.95 }),
+        travertino: texMat('plaster', { tint: 0xCBBD9F, plain: 0xC6B899, roughness: 0.8, bumpScale: 0.002 }),
+        piso: std({ color: 0xBFB8AB, roughness: 0.24, metalness: 0, envMap: envTex, envMapIntensity: 0.55 }),
         /* losa de techo (membrana clara) — también el techo cónico de la casilla */
-        losa: texMat('plaster', { tint: 0xCFCAC0, plain: 0xC9C4B9, roughness: 0.94, bumpScale: 0.003 }),
-        /* cortina beige cálida con pliegues suaves, detrás del vidrio (de noche emite con su propio mapa: se ven los pliegues) */
-        cortina: texMat('curtain', { tint: 0xA99B7F, plain: 0xA3957A, roughness: 1, bumpScale: 0.004 }),
-        planta: std({ color: 0x4C7A3A, roughness: 0.85 }),
+        losa: texMat('plaster', { tint: 0xDDDAD2, plain: 0xD6D2C9, roughness: 0.9, bumpScale: 0.003 }),
+        /* cortina de lino con pliegues suaves, detrás del vidrio (de noche emite con su propio mapa: se ven los pliegues) */
+        cortina: texMat('curtain', { tint: 0xA3AAAE, plain: 0x9CA4A9, roughness: 1, bumpScale: 0.004 }),
+        planta: std({ color: 0x5B7748, roughness: 0.62, side: THREE.DoubleSide }),
+        pastoNegro: std({ color: 0x3B5135, roughness: 0.8, side: THREE.DoubleSide }),
         piedra: texMat('stone', { tint: 0xFFFFFF, plain: 0x9A8E7A, roughness: 0.95, bumpScale: 0.06 }),
         piedraClara: texMat('paver', { tint: 0xE6DECF, plain: 0xD8D0BC, roughness: 0.82, bumpScale: 0.012 }),
         adoquin: texMat('paver', { tint: 0xC4BAA4, plain: 0xB9AE98, roughness: 0.95, bumpScale: 0.02 }),
         madera: texMat('wood', { fallback: 'deck', plain: 0xA47A46, roughness: 0.72 }),
-        deck: texMat('deck', { plain: 0xA47A46, roughness: 0.78 }),
+        puerta: texMat('wood', { fallback: 'deck', tint: 0x9A5A3C, plain: 0x6E3F28, roughness: 0.6 }),
+        canto: texMat('gravel', { tint: 0x9A7660, plain: 0x8E6C58, roughness: 0.95, bumpScale: 0.05 }),
         varas: texMat('slatsAlpha', { plain: 0xA98E66, roughness: 0.9, extra: { alphaTest: 0.5, side: THREE.DoubleSide, transparent: false } }),
         /* antracita oscura (#383C40) pintada: marcos y parantes de ventanas, puerta, macetas, remates de la casilla */
         carpinteria: std({ color: 0x383C40, roughness: 0.55, metalness: 0.2, envMap: envTex, envMapIntensity: 0.4 }),
-        /* antracita gris con algo de reflejo (#4A4E53): alero de entrada y sus parantes, pérgola de la cochera, sombrerete */
-        alero: std({ color: 0x4A4E53, roughness: 0.5, metalness: 0.12, envMap: envTex, envMapIntensity: 0.7 }),
+        /* pizarra con algo de reflejo: cenefa del techo, pérgola de entrada, cochera y conducto de la parrilla */
+        alero: std({ color: 0x596271, roughness: 0.55, metalness: 0.06, envMap: envTex, envMapIntensity: 0.55 }),
         /* vidrio de ventanas: oscuro, reflectante y semitransparente (la cortina se ve detrás, apagada); de noche apenas emisivo */
         ventana: std({ color: 0x2F3A41, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.58, depthWrite: false, envMap: envTex, envMapIntensity: 1.1, emissive: 0x000000 }),   /* vidrio oscuro reflectante; la cortina asoma apagada detrás */
         /* vidrio oscuro de la puerta (sobre la hoja antracita), con reflejo: un punto más claro y azulado que la hoja
            (0x2E373B se confundía con la hoja a la sombra del alero) */
         vidrioPuerta: std({ color: 0x2A3237, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.7, depthWrite: false, envMap: envTex, envMapIntensity: 0.45, emissive: 0x000000 }),
+        /* vidrio sin marcos de la galería: casi transparente, con reflejo */
+        cristal: std({ color: 0x9FB4BC, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide, envMap: envTex, envMapIntensity: 1.3 }),
         agua: texMat('water', { tint: 0x3E9EC3, plain: 0x4FA3C7, roughness: 0.1, normalScale: 0.55, extra: { transparent: true, opacity: 0.76, depthWrite: false, envMap: envTex, envMapIntensity: 1.0 } }),
         poolTile: texMat('poolTile', { plain: 0x7CC4DC, roughness: 0.4 }),
         hierro: std({ color: 0x1F1B1A, roughness: 0.5, metalness: 0.7, envMap: envTex, envMapIntensity: 0.5 }),
@@ -228,232 +233,232 @@
       };
       /* el agua lleva su propio mapa de normales animado */
       const aguaNormal = M.agua.normalMap;
+      /* el sol en el agua brilla sin quemarse: por debajo del umbral del resplandor (2,4), que si no lo vuelve una mancha blanca */
+      M.agua.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight / max( 1.0, max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) ) / 1.5 );\n#include <opaque_fragment>'); };
       /* de noche la cortina emite con su propio mapa (los pliegues modulan la luz; sin esto la ventana es un rectángulo plano) */
       if (M.cortina.map) M.cortina.emissiveMap = M.cortina.map;
       /* en móvil (quality 'low') solo proyectan sombra los volúmenes que la definen: cada bucket que proyecta cuesta un draw call más */
       const castList = low
-        ? { revoque: true, plinto: true, madera: true, piedra: true, hierro: true, piedraClara: true, varas: true, carpinteria: true, alero: true }
-        : { revoque: true, plinto: true, losa: true, madera: true, deck: true, piedra: true, hierro: true, piedraClara: true, varas: true, tela: true, carpinteria: true, alero: true, planta: true };
-      const receiveList = { adoquin: true, piedraClara: true, madera: true, deck: true, revoque: true, plinto: true, losa: true, piedra: true, rejilla: true, poolTile: true, carpinteria: true, alero: true, cortina: true };
+        ? { revoque: true, claro: true, plinto: true, madera: true, piedra: true, hierro: true, piedraClara: true, varas: true, carpinteria: true, alero: true, travertino: true }
+        : { revoque: true, claro: true, plinto: true, losa: true, madera: true, piedra: true, hierro: true, piedraClara: true, varas: true, tela: true, carpinteria: true, alero: true, planta: true, pastoNegro: true, travertino: true };
+      const receiveList = { travertino: true, piso: true, sofito: true, adoquin: true, piedraClara: true, madera: true, puerta: true, canto: true, interior: true, tela: true, claro: true, revoque: true, plinto: true, losa: true, piedra: true, rejilla: true, poolTile: true, carpinteria: true, alero: true, cortina: true };
 
-      /* ================================================================== (1) CASA EXISTENTE · lote 1 (una sola planta) */
-      const H = D.house, vols = H.volumes || [];
+      /* ================================================================== (1) LA CASA DEL LOTE 1 (una sola planta) */
+      /* Planta de la Arquitecta Lolia Lima (PW_DATA.house) y alturas medidas sobre las fotos del lugar (12-2026): frente beige
+         con techo de chapa de una sola agua que baja hacia la pileta, bloque alto del dormitorio, galería abierta con vidrio
+         sin marcos, depósito blanco, explanada de piedra, pileta con el jacuzzi redondo y cantos rodados. */
+      const H = D.house, vols = H.volumes || [], PL = H.pool, EX = H.explanada;
       const byName = n => vols.find(v => v.name.indexOf(n) === 0);
-      const vPrincipal = byName('cuerpo principal'), vEste = byName('ala este'), vCochera = byName('ala norte'),
-        vPergola = vols.find(v => v.pergola), vSur = byName('cuerpo sur');
-      /* nivel de piso: la casa apoya nivelada sobre el punto más alto de su huella (+0,32 m para quedar por encima del
-         prisma de césped del núcleo, lift 0,2); cada volumen baja hasta el terreno con su propio zócalo */
-      let hb = -1e9, gmin = 1e9;
-      vols.forEach(v => { [[v.x0, v.y0], [v.x1, v.y0], [v.x0, v.y1], [v.x1, v.y1]].forEach(c => { const e = elevation(c[0], c[1]); hb = Math.max(hb, e); gmin = Math.min(gmin, e); }); });
-      hb += 0.32;
-      const cx = v => (v.x0 + v.x1) / 2, cy = v => (v.y0 + v.y1) / 2, wx = v => v.x1 - v.x0, wy = v => v.y1 - v.y0;
-      /* tramo de una fachada entre dos coordenadas de plano (x en N/S, y en E/W) → [ax, ay, bx, by] recorrido con la
-         normal exterior a la derecha (S: x0→x1 · N: x1→x0 · E: y0→y1 · W: y1→y0) */
-      function span(v, side, c0, c1) {
-        const lo = Math.min(c0, c1), hi = Math.max(c0, c1);
-        return side === 'S' ? [lo, v.y0, hi, v.y0] : side === 'N' ? [hi, v.y1, lo, v.y1] : side === 'E' ? [v.x1, lo, v.x1, hi] : [v.x0, hi, v.x0, lo];
+      const cesped = (x, y) => elevation(x, y) + 0.2;                    /* cara superior del prisma de césped del lote (núcleo, lift 0,2) */
+      /* niveles: la explanada (hd) queda 3 cm sobre el césped en su punto más alto; el piso de la casa (hb), dos escalones arriba */
+      const hd = cesped(EX.x1, PL.y1 + 1.5) + 0.03, hb = hd + 0.30;
+      let gmin = 1e9; vols.forEach(v => { gmin = Math.min(gmin, elevation(v.x0, v.y0)); }); gmin -= 0.35;
+      /* caja por su huella en el plano */
+      const caja = (b, x0, y0, x1, y1, z0, z1, o) => box(b, (x0 + x1) / 2, (y0 + y1) / 2, z0, x1 - x0, z1 - z0, y1 - y0, 0, o);
+      /* superficie de contorno libre (con huecos) a altura z, constante o función de (x, y); boca abajo si abajo = true. UV en metros */
+      function plano(b, poly, huecos, z, abajo) {
+        const v2 = P => P.map(p => new THREE.Vector2(p[0], p[1]));
+        const pts = v2(poly), hs = (huecos || []).map(h => v2(h)); if (THREE.ShapeUtils.area(pts) < 0) pts.reverse(); hs.forEach(h => { if (THREE.ShapeUtils.area(h) > 0) h.reverse(); });
+        const all = pts.concat(...hs), pos = [], uv = [], f = typeof z === 'function' ? z : () => z;
+        THREE.ShapeUtils.triangulateShape(pts, hs).forEach(t => (abajo ? [t[0], t[2], t[1]] : t).forEach(i => { const p = all[i]; pos.push(p.x, f(p.x, p.y), -p.y); uv.push(p.x, p.y); }));
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); add(b, g, null);
       }
-      /* ventana: un paño de vidrio reflectante con marco y parantes de antracita, alféizar de piedra clara y, detrás del
-         vidrio, cortina beige (en los ventanales de ≥ 2,4 m, dos paños de cortina abiertos y la habitación oscura al medio).
-         c0..c1 coordenadas de plano a lo largo de la fachada; yBase altura absoluta del vidrio; h alto; o = { full, panes, u } */
-      function win(v, side, c0, c1, yBase, h, o) {
+      /* faja vertical a lo largo de un contorno (cara hacia la derecha del recorrido: afuera si gira antihorario); z0 y z1 constantes o función de (x, y) */
+      function faja(b, poly, z0, z1, abierta) {
+        const f0 = typeof z0 === 'function' ? z0 : () => z0, f1 = typeof z1 === 'function' ? z1 : () => z1, pos = [], uv = []; let u = 0;
+        for (let i = 0; i < poly.length - (abierta ? 1 : 0); i++) {
+          const p = poly[i], q = poly[(i + 1) % poly.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+          const a = [p[0], f0(p[0], p[1]), -p[1]], c = [q[0], f0(q[0], q[1]), -q[1]], d = [q[0], f1(q[0], q[1]), -q[1]], e = [p[0], f1(p[0], p[1]), -p[1]];
+          [[a, u], [c, u + L], [d, u + L], [a, u], [d, u + L], [e, u]].forEach(k => { pos.push(k[0][0], k[0][1], k[0][2]); uv.push(k[1], k[0][1]); }); u += L;
+        }
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); add(b, g, null);
+      }
+      /* contorno antihorario corrido d metros hacia afuera (negativo: hacia adentro) */
+      function corre(poly, d) {
+        const n = poly.length;
+        return poly.map((p, i) => {
+          const a = poly[(i + n - 1) % n], c = poly[(i + 1) % n], l1 = Math.hypot(p[0] - a[0], p[1] - a[1]), l2 = Math.hypot(c[0] - p[0], c[1] - p[1]);
+          const n1 = [(p[1] - a[1]) / l1, -(p[0] - a[0]) / l1], n2 = [(c[1] - p[1]) / l2, -(c[0] - p[0]) / l2], k = d / (1 + n1[0] * n2[0] + n1[1] * n2[1]);
+          return [p[0] + (n1[0] + n2[0]) * k, p[1] + (n1[1] + n2[1]) * k];
+        });
+      }
+      /* cuerpo de techo plano: muros, canto del parapeto y losa clara retranqueada */
+      function cuerpo(b, poly, z1, par) {
+        const dentro = corre(poly, -0.18);
+        faja(b, poly, gmin, z1); plano(b, poly, [dentro], z1); faja(b, dentro.slice().reverse(), z1 - par, z1); plano('losa', dentro, null, z1 - par);
+      }
+      /* ventana sobre el tramo a → b (normal exterior a la derecha del recorrido): vidrio, cortina detrás, marco claro y parantes */
+      function ventana(ax, ay, bx, by, yBase, h, o) {
         o = o || {};
-        const f = span(v, side, c0, c1), dx = f[2] - f[0], dy = f[3] - f[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = uy, ny = -ux, ang = Math.atan2(uy, ux);
-        const at = (s, off) => [f[0] + ux * s + nx * off, f[1] + uy * s + ny * off];
-        wallPlane('ventana', f[0], f[1], f[2], f[3], yBase, h, 0.045);                     /* vidrio 4,5 cm por delante del revoque */
-        if (L >= 2.4 && !o.full) {
-          const c = L * 0.36;
-          wallPlane('cortina', f[0], f[1], f[0] + ux * c, f[1] + uy * c, yBase, h, 0.015, [o.u || 0, 0]);
-          wallPlane('cortina', f[2] - ux * c, f[3] - uy * c, f[2], f[3], yBase, h, 0.015, [(o.u || 0) + 1.7, 0]);
-          wallPlane('carpinteria', f[0] + ux * c, f[1] + uy * c, f[2] - ux * c, f[3] - uy * c, yBase, h, 0.012);
-        } else wallPlane('cortina', f[0], f[1], f[2], f[3], yBase, h, 0.015, [o.u || 0, 0]);
-        /* marco perimetral 7 cm × 9 cm de fondo y parantes cada ≈ 1,2 m */
-        const fr = 0.07, dp = 0.09, mid = at(L / 2, dp / 2);
-        box('carpinteria', mid[0], mid[1], yBase - fr, L + 2 * fr, fr, dp, ang);
-        box('carpinteria', mid[0], mid[1], yBase + h, L + 2 * fr, fr, dp, ang);
-        const l = at(-fr / 2, dp / 2), r = at(L + fr / 2, dp / 2);
-        box('carpinteria', l[0], l[1], yBase - fr, fr, h + 2 * fr, dp, ang); box('carpinteria', r[0], r[1], yBase - fr, fr, h + 2 * fr, dp, ang);
-        const n = o.panes || Math.max(1, Math.round(L / 1.2));
-        for (let i = 1; i < n; i++) { const p = at(L * i / n, dp / 2); box('carpinteria', p[0], p[1], yBase, 0.05, h, dp, ang); }
-        const sl = at(L / 2, 0.07); box('piedraClara', sl[0], sl[1], yBase - fr - 0.05, L + 2 * fr + 0.1, 0.05, 0.14, ang);
+        const L = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / L, uy = (by - ay) / L, nx = uy, ny = -ux, ang = Math.atan2(uy, ux), fr = 0.055, dp = 0.07;
+        const at = (s, off) => [ax + ux * s + nx * off, ay + uy * s + ny * off];
+        wallPlane('ventana', ax, ay, bx, by, yBase, h, 0.04); wallPlane('cortina', ax, ay, bx, by, yBase, h, 0.012, [o.u || 0, 0]);
+        const mid = at(L / 2, dp / 2), l = at(-fr / 2, dp / 2), r = at(L + fr / 2, dp / 2);
+        box('losa', mid[0], mid[1], yBase - fr, L + 2 * fr, fr, dp, ang); box('losa', mid[0], mid[1], yBase + h, L + 2 * fr, fr, dp, ang);
+        box('losa', l[0], l[1], yBase, fr, h, dp, ang); box('losa', r[0], r[1], yBase, fr, h, dp, ang);
+        const n = o.panes || 2; for (let i = 1; i < n; i++) { const p = at(L * i / n, dp / 2); box('losa', p[0], p[1], yBase, 0.045, h, dp, ang); }
       }
-      /* altura de losa de cada volumen: el cuerpo principal se limita a 3,1 m (escala del render: remate ≈ 3,4 con el
-         parapeto de 0,3, por debajo de las alas de 3,2–3,3 + 0,25); el resto usa la altura de PW_DATA */
-      const hv = v => (v === vPrincipal ? Math.min(v.h, 3.1) : v === vCochera ? Math.min(v.h, 2.8) : v.h);   /* carport bajo (viga a ≈ 2,7 m), como en el render */
-      /* volumen de una planta: muros de revoque hasta el parapeto (ph), zócalo apenas más oscuro hasta el terreno y losa
-         clara retranqueada 20 cm dentro del parapeto; cap: babeta fina y clara sobre el parapeto (opcional, no se usa) */
-      function volume(v, ph, cap) {
-        const h = hv(v), top = hb + h;
-        box('plinto', cx(v), cy(v), gmin - 0.35, wx(v) + 0.04, (hb + 0.15) - (gmin - 0.35), wy(v) + 0.04);
-        box('revoque', cx(v), cy(v), hb - 0.3, wx(v), h + 0.3 + ph, wy(v));
-        box('losa', cx(v), cy(v), top - 0.05, wx(v) - 0.4, 0.15, wy(v) - 0.4);
-        if (cap) {   /* babeta clara de 10 cm × 2,5 cm sobre el parapeto (los tramos E/W se acortan en las esquinas) */
-          const t = 0.10, y = top + ph;
-          box('losa', cx(v), v.y0 + 0.04, y, wx(v) + 0.04, 0.025, t); box('losa', cx(v), v.y1 - 0.04, y, wx(v) + 0.04, 0.025, t);
-          box('losa', v.x0 + 0.04, cy(v), y, t, 0.025, wy(v) - 2 * t + 0.04); box('losa', v.x1 - 0.04, cy(v), y, t, 0.025, wy(v) - 2 * t + 0.04);
-        }
-      }
-      /* puerta doble oscura: tramo (ax,ay)→(bx,by) de la fachada (normal exterior a la derecha), marco, dos hojas de
-         antracita con paño de vidrio oscuro en los 2/3 superiores (panel ciego abajo) y tiradores verticales a 0,45 h */
-      function glassDoor(ax, ay, bx, by, yBase, h) {
-        const len = Math.hypot(bx - ax, by - ay), ang = Math.atan2(by - ay, bx - ax), ux = (bx - ax) / len, uy = (by - ay) / len, nx = Math.sin(ang), ny = -Math.cos(ang);
-        const mx = (ax + bx) / 2, my = (ay + by) / 2, g0 = yBase + h * 0.34, g1 = yBase + h - 0.14, gw = len / 4 - 0.14;
-        box('carpinteria', mx + nx * 0.04, my + ny * 0.04, yBase - 0.02, len + 0.14, h + 0.08, 0.08, ang);
-        for (const k of [-1, 1]) {
-          const lx = mx + ux * k * len / 4, ly = my + uy * k * len / 4;
-          box('carpinteria', lx + nx * 0.085, ly + ny * 0.085, yBase, len / 2 - 0.02, h, 0.05, ang);
-          wallPlane('vidrioPuerta', lx - ux * gw, ly - uy * gw, lx + ux * gw, ly + uy * gw, g0, g1 - g0, 0.115);
-          box('hierro', lx - ux * k * 0.07 + nx * 0.145, ly - uy * k * 0.07 + ny * 0.145, yBase + h * 0.45 - 0.17, 0.025, 0.34, 0.025, ang);
-        }
-      }
-      const sconces = [];  /* apliques de pared: [x, y, yCentroDelVidrio] (halo de noche) */
-      /* farol de pared de cuatro caras (0,18 × 0,38: placa y brazo de hierro, cuerpo de vidrio cálido, capucha y remate),
-         el mismo diseño que las linternas del portón a escala 0,6; y = altura del centro; ang = normal de la fachada */
+      const sconces = [];  /* faroles de pared: [x, y, yCentroDelVidrio] (halo de noche) */
+      /* farol de pared de cuatro caras: el mismo diseño que las linternas del portón a escala 0,6; y = altura del centro; ang = normal de la fachada */
       function sconce(px, py, y, ang) {
         const nx = Math.sin(ang), ny = -Math.cos(ang), ox = px + nx * 0.15, oy = py + ny * 0.15;
         box('hierro', px + nx * 0.01, py + ny * 0.01, y - 0.06, 0.08, 0.12, 0.02, ang);
         box('hierro', px + nx * 0.08, py + ny * 0.08, y - 0.015, 0.03, 0.03, 0.16, ang);
         sconces.push([ox, oy, lanternHead(ox, oy, y - 0.19, 0.6)]);
       }
-      /* maceta negra con planta densa: cilindro de antracita, cogollo y dos verticilos de hojas anchas (tarjetas verdes
-         abiertas en abanico, inclinación rz y giro ry: la base de cada hoja queda en el centro de la maceta) */
-      function planter(px, py, yBase, seed) {
-        const r = makeRng(seed);
-        add('carpinteria', new THREE.CylinderGeometry(0.26, 0.21, 0.52, low ? 8 : 12, 1), mat4(px, yBase + 0.26, -py));
-        add('planta', new THREE.SphereGeometry(0.22, 6, 5), mat4(px, yBase + 0.62, -py, 0, 1, 0.7, 1));
-        const n = low ? 7 : 11;
-        const leaf = (a, tilt, len, w) => { const k = len / 2 * Math.sin(tilt); box('planta', px - Math.cos(a) * k, py + Math.sin(a) * k, yBase + 0.56 - len / 2 * (1 - Math.cos(tilt)), w, len, 0.012, -a, { rz: tilt }); };
-        for (let i = 0; i < n; i++) leaf(i / n * Math.PI * 2 + r() * 0.4, 0.45 + r() * 0.45, 0.6 + r() * 0.4, 0.17);      /* verticilo alto */
-        for (let i = 0; i < n; i++) leaf((i + 0.5) / n * Math.PI * 2 + r() * 0.3, 0.85 + r() * 0.3, 0.4 + r() * 0.18, 0.14);  /* verticilo bajo, más abierto */
-      }
+      const OESTE = -Math.PI / 2, ESTE = Math.PI / 2;
 
-      /* --- volúmenes de una planta (losa plana y parapeto claro, sin remate oscuro): el cuerpo principal a 3,1 + 0,3 --- */
-      if (vPrincipal) volume(vPrincipal, 0.3, false);
-      if (vEste) volume(vEste, 0.25, false);
-      if (vSur) volume(vSur, 0.25, false);
-      vols.forEach(v => { if (v.pergola || v === vPrincipal || v === vEste || v === vSur || v === vCochera) return; volume(v, 0.25, false); });
-      /* --- cuerpo principal: entrada en la fachada oeste (hacia la calle) --- */
-      const dy0 = 15.7, dy1 = 17.3;                                /* puerta doble de 1,6 m centrada en y 16,5 */
-      if (vPrincipal) {
-        const v = vPrincipal, h = hv(v);
-        win(v, 'W', 19.3, 22.4, hb + 0.8, 1.7);                   /* ventanal junto a la entrada (dintel 2,5, bajo el alero) */
-        win(v, 'S', 45.9, 47.7, hb + 0.9, 1.4);                   /* patio lateral sur */
-        win(v, 'E', 22.2, 24.0, hb + 0.9, 1.5);                   /* hacia el jardín este */
-        win(v, 'N', 53.1, 54.3, hb + 1.3, 1.0);                   /* junto a la cochera */
-        win(v, 'N', 47.6, 49.6, hb + 1.6, 0.8);                   /* alta, al fondo de la cochera */
-        glassDoor(v.x0, dy1, v.x0, dy0, hb, 2.15);
-        sconce(v.x0, dy1 + 0.55, hb + 2.05, -Math.PI / 2); sconce(v.x0, dy0 - 0.55, hb + 2.05, -Math.PI / 2);   /* −π/2: miran al oeste */
-        /* chimenea: conducto esbelto de hierro (ø 0,26 × 1,1) con sombrerete, en la esquina NE de la losa principal */
-        const chs = low ? 8 : 10;
-        add('hierro', new THREE.CylinderGeometry(0.13, 0.13, 1.1, chs, 1), mat4(53.4, hb + h + 0.1 + 0.55, -23.3));
-        add('alero', new THREE.CylinderGeometry(0.21, 0.19, 0.06, chs, 1), mat4(53.4, hb + h + 1.2 + 0.03, -23.3));
-      }
-      /* --- ala este (quincho / deck seco): ventanal hacia el deck de la pileta, un farol --- */
-      if (vEste) {
-        const v = vEste;
-        win(v, 'E', 16.8, 20.6, hb + 0.35, 2.3, { u: 3 });
-        win(v, 'N', 56.8, 58.6, hb + 0.9, 1.4); win(v, 'S', 56.8, 58.6, hb + 0.9, 1.4);
-        sconce(v.x1, 21.3, hb + 2.05, Math.PI / 2);                /* mira al este */
-      }
-      /* --- cuerpo sur (dormitorios): ventana hacia la calle flanqueada por faroles, dos al sur, una al este --- */
-      if (vSur) {
-        const v = vSur;
-        win(v, 'W', 11.5, 13.5, hb + 0.85, 1.5);
-        win(v, 'S', 49.0, 50.6, hb + 0.9, 1.4); win(v, 'S', 52.3, 53.9, hb + 0.9, 1.4);
-        win(v, 'E', 11.9, 13.4, hb + 0.9, 1.4);
-        sconce(v.x0, 11.0, hb + 2.05, -Math.PI / 2); sconce(v.x0, 14.0, hb + 2.05, -Math.PI / 2);
-      }
-      /* --- cochera abierta (carport): piso de adoquines que continúa el driveway y pérgola liviana de acero antracita gris
-             (dos vigas longitudinales 0,10 × 0,25, travesaños 0,06 × 0,14 cada ≈ 1,15 m) sobre tres pilares del lado norte;
-             la viga sur apoya en el muro norte del cuerpo principal; sin paredes --- */
-      if (vCochera) {
-        const v = vCochera, top = hb + hv(v);
-        box('adoquin', cx(v), cy(v), gmin - 0.35, wx(v), (hb - 0.02) - (gmin - 0.35), wy(v));
-        box('piedraClara', cx(v), v.y1 - 0.08, hb - 0.1, wx(v), 0.12, 0.16);                         /* cordón norte */
-        box('alero', cx(v), v.y0 + 0.12, top - 0.25, wx(v) + 0.1, 0.25, 0.1);
-        box('alero', cx(v), v.y1 - 0.17, top - 0.25, wx(v) + 0.1, 0.25, 0.1);
-        const n = Math.max(3, Math.round(wx(v) / 1.15));
-        for (let k = 0; k <= n; k++) box('alero', v.x0 + 0.08 + (wx(v) - 0.16) * k / n, cy(v), top - 0.18, 0.06, 0.14, wy(v) - 0.1);
-        [[v.x0 + 0.17, v.y1 - 0.17], [cx(v), v.y1 - 0.17], [v.x1 - 0.17, v.y1 - 0.17]].forEach(p => box('alero', p[0], p[1], hb - 0.02, 0.12, hv(v) - 0.23, 0.12));
-      }
-      /* --- acceso: tarima de piedra clara frente a la puerta, alero delgado sobre dos parantes, macetas y camino de losas.
-             La huella del volumen "acceso / pérgola oeste" queda en césped (el prisma del lote), salvo la tarima --- */
-      if (vPrincipal) {
-        const v = vPrincipal, sw = 0.36, px0 = v.x0 - 3.0, ty0 = 14.3, ty1 = 18.7;
-        /* tarima 3,0 × 4,4 m a nivel de piso (hb), centrada en la puerta (y 16,5) */
-        /* la tarima queda un peldaño por debajo del umbral (hb − 0,15) para que sus cantos laterales sean bajos */
-        box('piedraClara', (px0 + v.x0) / 2, (ty0 + ty1) / 2, gmin - 0.35, v.x0 - px0, (hb - 0.15) - (gmin - 0.35), ty1 - ty0);
-        /* dos escalones de 0,36 m hacia el oeste, a todo el ancho de la tarima; la contrahuella se reparte el desnivel real
-           hasta el césped (prisma del lote: elevación + 0,2) para que el escalón inferior quede apenas por encima del pasto */
-        const sy0 = ty0, sy1 = ty1, sx = px0 - sw * 2;
-        const lawn = Math.max(elevation(sx, sy0), elevation(sx, sy1), elevation(sx, (sy0 + sy1) / 2)) + 0.2;
-        const rise = Math.min(0.17, Math.max(0.08, (hb - 0.17 - lawn) / 2));
-        for (let k = 1; k <= 2; k++) box('piedraClara', px0 - sw * (k - 0.5), (sy0 + sy1) / 2, gmin - 0.35, sw, (hb - 0.15 - rise * k) - (gmin - 0.35), sy1 - sy0);
-        /* macetas sobre la tarima, a ±0,75 m de la puerta */
-        planter(v.x0 - 0.6, dy1 + 0.75, hb, 71); planter(v.x0 - 0.6, dy0 - 0.75, hb, 72);
-        /* alero: losa delgada (0,15 m) de antracita gris pegada a la fachada oeste, que cubre la puerta y el ventanal
-           (y 14,6–22,8), vuela 2,2 m y remata a hb + 2,75 (bajo el parapeto); dos parantes de 0,10 m en las esquinas exteriores */
-        const ay0 = 14.6, ay1 = 22.8, cd = 2.2, th = 0.15, aTop = hb + 2.75;
-        box('alero', v.x0 - cd / 2 + 0.03, (ay0 + ay1) / 2, aTop - th, cd + 0.06, th, ay1 - ay0);
-        [[v.x0 - cd + 0.05, ay0 + 0.2], [v.x0 - cd + 0.05, ay1 - 0.2]].forEach(p => { const b = elevation(p[0], p[1]) + 0.05; box('alero', p[0], p[1], b, 0.10, aTop - th - b, 0.10); });
-        /* camino de losas de piedra sobre el césped, desde la vereda hasta los escalones, alineado con la puerta (y 16,5) */
+      if (vols.length) {
+        /* --- techo de chapa clara: una sola agua (5,7 %) del frente hacia la pileta, con cenefa pizarra en todo el borde --- */
+        const xf = 44.05, xr = 54.95, zt = x => hb + 3.6 - 0.057 * (x - xf), gr = 0.3;
+        const techo = [[xf, 15.72], [50.45, 15.72], [50.45, 14.3], [xr, 14.3], [xr, 22], [50.6, 22], [50.6, 24.85], [45.02, 24.85], [45.02, 22.95], [xf, 22.95]];
+        plano('losa', techo, null, zt); faja('alero', techo, x => zt(x) - gr, zt); plano('sofito', techo, null, x => zt(x) - gr, true);
+        caja('alero', xr - 0.08, 14.3, xr + 0.12, 22, hb + 2.5, hb + 2.78);                                   /* canaleta sobre la galería */
+        if (!low) {   /* nervios de la chapa, en el sentido de la caída */
+          const rz = -Math.atan(0.057);
+          for (let y = 14.6; y < 24.8; y += 0.48) { const a = y < 15.72 ? 50.45 : y < 22.95 ? xf : 45.02, b = y < 22 ? xr : 50.6, m = (a + b) / 2; box('losa', m, y, zt(m) - 0.005, b - a - 0.04, 0.045, 0.04, 0, { rz }); }
+        }
+        /* --- estar, comedor y cocina: muros de 20 cm y el interior a la vista por el vidrio de la galería --- */
+        const alto = hb + 3.24;
+        faja('revoque', [[45.4, 24.62], [45.4, 22.69], [44.46, 22.69], [44.46, 15.7]], gmin, alto, true);     /* frente, con el quiebre junto a la cochera */
+        faja('revoque', [[50.6, 24.62], [45.4, 24.62]], gmin, alto, true); faja('revoque', [[44.46, 15.7], [50.6, 15.7]], hb + 2.5, alto, true);
+        plano('piso', [[44.66, 15.72], [50.5, 15.72], [50.5, 24.42], [45.6, 24.42], [45.6, 22.49], [44.66, 22.49]], null, hb + 0.004);
+        faja('interior', [[50.5, 15.74], [44.66, 15.74], [44.66, 22.49], [45.6, 22.49], [45.6, 24.42], [50.5, 24.42]], hb, hb + 2.95, true);
+        caja('carpinteria', 46.2, 16.6, 47.1, 18.9, hb, hb + 0.72); caja('puerta', 47.6, 20, 48.6, 21.7, hb, hb + 0.76); caja('carpinteria', 46.6, 22.9, 49.2, 23.5, hb, hb + 0.92);
+        caja('puerta', 44.66, 16.72, 44.71, 18.18, hb, hb + 2.08); wallPlane('cortina', 44.68, 19.98, 44.68, 21.85, hb + 0.96, 0.98, 0);       /* la puerta y la ventana del frente, vistas desde adentro */
+        caja('hierro', 47.2, 15.75, 48.2, 15.8, hb + 0.3, hb + 0.95); caja('hierro', 47.15, 15.75, 48.3, 15.84, hb + 1.5, hb + 2.12);          /* hogar y televisor */
+        /* --- frente: ventana, puerta doble de madera entre dos faroles y pérgola de entrada sobre un solo poste --- */
+        const X = 44.46;
+        ventana(X, 21.85, X, 19.98, hb + 0.96, 0.98);
         {
-          const y = 16.5, lot1 = D.lots.find(l => l.id === 1), side = lot1 && (lot1.sides || []).filter(s => s.calle).sort((a, b) => b.len - a.len)[0];
-          let xs = px0 - 4; if (side && Math.abs(side.b[1] - side.a[1]) > 1e-6) xs = side.a[0] + (side.b[0] - side.a[0]) * (y - side.a[1]) / (side.b[1] - side.a[1]);
-          for (let s = xs + 0.55; s < sx - 0.45; s += 0.95) box('piedraClara', s, y, elevation(s, y) + 0.2, 0.7, 0.06, 0.55, 0, { off: [s, 0] });
-        }
-      }
-
-      /* pileta: vaso con venecitas (1,5 m), borde de piedra clara, deck de madera con veta, reposeras y sombrilla */
-      if (H.pool) {
-        const p = H.pool, pcx = (p.x0 + p.x1) / 2, pcy = (p.y0 + p.y1) / 2, pw = p.x1 - p.x0, pd = p.y1 - p.y0;
-        const dk = p.deck || { x0: p.x0 - 1, y0: p.y0 - 1, x1: p.x1 + 1, y1: p.y1 + 1 };
-        let pb = -1e9; [[dk.x0, dk.y0], [dk.x1, dk.y0], [dk.x0, dk.y1], [dk.x1, dk.y1]].forEach(c => pb = Math.max(pb, elevation(c[0], c[1])));
-        const top = vols.length ? hb + 0.12 : pb + 0.45, bw = 0.35, base = pb - 0.5;
-        const bx0 = p.x0 - bw, bx1 = p.x1 + bw, by0 = p.y0 - bw, by1 = p.y1 + bw;
-        /* deck: marco de tablas entre el rectángulo del deck y el borde de piedra */
-        box('deck', (dk.x0 + bx0) / 2, (dk.y0 + dk.y1) / 2, base, Math.max(0.05, bx0 - dk.x0), top - base, dk.y1 - dk.y0);
-        box('deck', (dk.x1 + bx1) / 2, (dk.y0 + dk.y1) / 2, base, Math.max(0.05, dk.x1 - bx1), top - base, dk.y1 - dk.y0);
-        box('deck', (bx0 + bx1) / 2, (dk.y0 + by0) / 2, base, bx1 - bx0, top - base, Math.max(0.05, by0 - dk.y0));
-        box('deck', (bx0 + bx1) / 2, (dk.y1 + by1) / 2, base, bx1 - bx0, top - base, Math.max(0.05, dk.y1 - by1));
-        /* borde de piedra clara, 3 cm por encima del deck, redondeado hacia el agua con un escalón fino */
-        box('piedraClara', (bx0 + p.x0) / 2, pcy, base, bw, top + 0.03 - base, by1 - by0);
-        box('piedraClara', (bx1 + p.x1) / 2, pcy, base, bw, top + 0.03 - base, by1 - by0);
-        box('piedraClara', pcx, (by0 + p.y0) / 2, base, pw, top + 0.03 - base, bw);
-        box('piedraClara', pcx, (by1 + p.y1) / 2, base, pw, top + 0.03 - base, bw);
-        /* vaso: piso + 4 paredes mirando hacia adentro, con venecitas */
-        const depth = 1.5, floorY = top - depth;
-        flatPlane('poolTile', pcx, pcy, floorY, pw, pd);
-        wallPlane('poolTile', p.x1, p.y0, p.x0, p.y0, floorY, depth, 0);   /* pared sur, mira al norte (adentro) */
-        wallPlane('poolTile', p.x0, p.y1, p.x1, p.y1, floorY, depth, 0);   /* pared norte */
-        wallPlane('poolTile', p.x0, p.y0, p.x0, p.y1, floorY, depth, 0);   /* pared oeste, mira al este */
-        wallPlane('poolTile', p.x1, p.y1, p.x1, p.y0, floorY, depth, 0);   /* pared este */
-        /* escalones de ingreso en la esquina */
-        [[0.0, 0.26], [0.3, 0.52], [0.6, 0.78]].forEach(s => box('piedraClara', p.x0 + 0.65, p.y0 + 0.2 + s[0] * 1.1 + 0.3, top - s[1], 1.3, 0.1, 0.6));
-        /* lámina de agua 12 cm bajo el borde */
-        flatPlane('agua', pcx, pcy, top - 0.12, pw, pd);
-        /* reposeras con colchoneta y sombrilla sobre el deck (lado norte) */
-        if (dk.y1 - by1 > 0.5 || dk.x1 - bx1 > 0.5) {
-          const ly = by1 + Math.max(0.4, (dk.y1 - by1) / 2), lx0 = pcx - 1.3;
-          for (let k = 0; k < 2; k++) {
-            const lx = lx0 + k * 1.45;
-            box('madera', lx, ly, top + 0.24, 0.68, 0.05, 1.9, 0, { grain: true });
-            box('tela', lx, ly - 0.15, top + 0.29, 0.6, 0.07, 1.4);
-            box('tela', lx, ly + 0.55, top + 0.29, 0.6, 0.07, 0.5, 0, { rx: -0.9 });
-            box('madera', lx, ly + 0.62, top + 0.3, 0.68, 0.04, 0.5, 0, { grain: true, rx: -0.9 });
-            for (const q of [-1, 1]) { box('carpinteria', lx + q * 0.3, ly - 0.6, top, 0.04, 0.26, 0.04); box('carpinteria', lx + q * 0.3, ly + 0.6, top, 0.04, 0.26, 0.04); }
+          const y0 = 16.72, y1 = 18.18, h = 2.08, m = (y0 + y1) / 2, w = (y1 - y0) / 2;
+          caja('puerta', X - 0.07, y0 - 0.09, X + 0.02, y1 + 0.09, hb - 0.02, hb + h + 0.09);
+          for (const k of [-1, 1]) {
+            const c = m + k * w / 2, a = c - w / 2 + 0.13, b = c + w / 2 - 0.13;
+            caja('puerta', X - 0.12, c - w / 2 + 0.012, X - 0.05, c + w / 2 - 0.012, hb, hb + h);
+            wallPlane('vidrioPuerta', X, b, X, a, hb + 0.62, h - 0.82, 0.125);
+            for (let i = 1; i < 4; i++) box('hierro', X - 0.135, a + (b - a) * i / 4, hb + 0.62, 0.014, h - 0.82, 0.014);
+            for (const q of [0.9, 1.3, 1.68]) box('hierro', X - 0.135, c, hb + q, 0.014, 0.014, b - a);
+            box('hierro', X - 0.15, m + k * 0.07, hb + 0.95, 0.03, 0.26, 0.03);
           }
-          const ux = lx0 + 2.3;
-          add('hierro', new THREE.CylinderGeometry(0.025, 0.03, 2.3, 6, 1), mat4(ux, top + 1.15, -ly));
-          add('tela', new THREE.ConeGeometry(1.15, 0.38, 8, 1, true), mat4(ux, top + 2.12, -ly));
-          add('hierro', new THREE.SphereGeometry(0.04, 6, 5), mat4(ux, top + 2.34, -ly));
-          /* mesita baja de madera entre las reposeras */
-          box('madera', lx0 + 0.72, ly - 0.2, top + 0.3, 0.45, 0.04, 0.45, 0, { grain: true });
-          box('carpinteria', lx0 + 0.72, ly - 0.2, top, 0.3, 0.3, 0.3);
+          sconce(X, 18.72, hb + 1.98, OESTE); sconce(X, 16.2, hb + 1.98, OESTE);
+        }
+        const P0 = byName('acceso'), zp = hb + 2.63;
+        caja('piedraClara', P0.x0, P0.y0, X, P0.y1, gmin, hb - 0.04);                                        /* piso del acceso y su escalón */
+        caja('piedraClara', P0.x0 - 0.36, P0.y0 + 0.3, P0.x0, P0.y1, gmin, (hb - 0.04 + cesped(P0.x0 - 0.4, 17.4)) / 2 + 0.02);
+        [P0.x0 + 0.12, (P0.x0 + X) / 2, X - 0.08].forEach(x => caja('alero', x - 0.05, P0.y0 + 0.02, x + 0.05, P0.y1 + 0.35, zp - 0.17, zp - 0.02));
+        for (let i = 0; i <= 8; i++) { const y = P0.y0 + 0.1 + i * 0.45; caja('alero', P0.x0 - 0.12, y - 0.03, X, y + 0.03, zp - 0.02, zp + 0.09); }
+        caja('alero', P0.x0 + 0.06, P0.y1 - 0.26, P0.x0 + 0.19, P0.y1 - 0.13, gmin, zp - 0.17);
+        /* camino de losas hasta la vereda, alineado con la puerta */
+        {
+          const y = 17.45, lot1 = D.lots.find(l => l.id === 1), side = lot1 && (lot1.sides || []).filter(s => s.calle).sort((a, b) => b.len - a.len)[0];
+          let xs = P0.x0 - 6; if (side && Math.abs(side.b[1] - side.a[1]) > 1e-6) xs = side.a[0] + (side.b[0] - side.a[0]) * (y - side.a[1]) / (side.b[1] - side.a[1]);
+          for (let s = xs + 0.55; s < P0.x0 - 0.8; s += 0.86) box('piedraClara', s, y, cesped(s, y) - 0.02, 0.62, 0.06, 1.15, 0, { off: [s, 0] });
+        }
+        /* --- dormitorios: bloque alto al frente y cuerpo bajo detrás, los dos de techo plano --- */
+        const d1 = byName('dormitorio 1'), d2 = byName('dormitorio 2'), bn = byName('baño');
+        cuerpo('revoque', [[d1.x0, d1.y0], [d1.x1, d1.y0], [d1.x1, d1.y1], [d1.x0, d1.y1]], hb + d1.h, 0.35);
+        cuerpo('revoque', [[bn.x0, bn.y0], [d2.x0, bn.y0], [d2.x0, d2.y0], [d2.x1, d2.y0], [d2.x1, d2.y1], [bn.x1, d2.y1], [bn.x1, bn.y1], [bn.x0, bn.y1]], hb + d2.h, 0.28);
+        ventana(d1.x0, 14.14, d1.x0, 12.9, hb + 1.1, 0.95, { u: 2 }); sconce(d1.x0, 15.15, hb + 2.15, OESTE);
+        ventana(46, bn.y0, 46.8, bn.y0, hb + 1.55, 0.5, { panes: 1, u: 3 }); ventana(50, d2.y0, 51.4, d2.y0, hb + 1.0, 1.05, { u: 4 });
+        ventana(d2.x1, 12.05, d2.x1, 13.3, hb + 0.02, 2.2, { u: 5 }); sconce(d2.x1, 11.45, hb + 1.95, ESTE);
+        /* equipos de aire sobre el techo plano */
+        [[51.6, 13.5], [49.9, 13.5]].forEach(p => { caja('losa', p[0] - 0.42, p[1] - 0.16, p[0] + 0.42, p[1] + 0.16, hb + d2.h - 0.18, hb + d2.h + 0.46); add('hierro', new THREE.CylinderGeometry(0.2, 0.2, 0.02, low ? 10 : 18), mat4(p[0] - 0.12, hb + d2.h + 0.15, -(p[1] + 0.165), 0, 1, 1, 1, Math.PI / 2)); });
+        /* --- pérgola de la enredadera, sobre la salida del dormitorio al jardín (el follaje lo pone PW.vegetation) --- */
+        const pv = byName('pérgola'), zv = hb + pv.h;
+        for (let i = 0; i < 8; i++) { const y = pv.y0 + 0.1 + i * (pv.y1 - pv.y0 - 0.2) / 7; caja('madera', pv.x0, y - 0.035, pv.x1 + 0.12, y + 0.035, zv, zv + 0.12, { grain: true }); }
+        caja('claro', pv.x1 - 0.12, pv.y0, pv.x1, pv.y1, zv - 0.12, zv); caja('claro', pv.x1 - 0.1, pv.y0, pv.x1, pv.y0 + 0.1, gmin, zv - 0.12);
+        caja('piedraClara', pv.x0, pv.y0 + 0.4, pv.x1 - 0.1, pv.y1, gmin, hd + 0.1);
+        /* --- galería abierta: piso claro un escalón sobre la explanada, muros blancos, tres postes finos y el vidrio sin marcos --- */
+        const G0 = byName('galería'), xg = G0.x1;
+        caja('travertino', G0.x0 - 0.12, G0.y0, xg, G0.y1, gmin, hb); caja('travertino', xg, 16.6, xg + 0.62, 20.1, gmin, hd + 0.15);
+        plano('piso', [[G0.x0, G0.y0 + 0.02], [xg - 0.14, G0.y0 + 0.02], [xg - 0.14, G0.y1], [G0.x0, G0.y1]], null, hb + 0.004);
+        caja('claro', 50.44, G0.y0 + 0.01, 50.62, 15.7, hb, hb + 2.95); caja('claro', 50.44, 20.6, 50.62, G0.y1, hb, hb + 2.95); caja('claro', 50.44, 15.7, 50.62, 20.6, hb + 2.17, hb + 2.95);
+        wallPlane('claro', d2.x1, d2.y1, 50.6, d2.y1, hb, d2.h, 0.012); caja('claro', 50.6, d2.y1 - 0.2, d2.x1, d2.y1 + 0.01, hb + 2.4, hb + 2.92);
+        caja('claro', d2.x1, 14.36, xg, 14.5, hb + 2.5, hb + 2.82); caja('claro', xg - 0.12, G0.y0, xg, G0.y1, hb + 2.5, hb + 2.72);
+        [14.56, 15.73, 20.8].forEach(y => caja('claro', xg - 0.1, y - 0.045, xg - 0.01, y + 0.045, hb, hb + 2.5));
+        wallPlane('cristal', 50.6, 15.7, 50.6, 20.6, hb + 0.02, 2.15, 0);
+        [16.9, 18.15, 19.4].forEach(y => box('losa', 50.605, y, hb + 0.02, 0.012, 2.15, 0.012)); box('hierro', 50.65, 18.05, hb + 0.95, 0.03, 0.3, 0.03);
+        /* bloque blanco del depósito, más alto que el alero, con su farol y la bajada de la canaleta */
+        const dp = byName('depósito');
+        cuerpo('claro', [[dp.x0, dp.y0], [dp.x1, dp.y0], [dp.x1, dp.y1], [dp.x0, dp.y1]], hb + dp.h, 0.2); sconce(dp.x1, 23.3, hb + 2.0, ESTE);
+        caja('puerta', 53.3, dp.y0 - 0.03, 54.05, dp.y0 + 0.02, hb, hb + 2.05);
+        add('claro', new THREE.CylinderGeometry(0.055, 0.055, hb + 2.52 - gmin, low ? 6 : 10), mat4(xg + 0.1, (hb + 2.52 + gmin) / 2, -(G0.y1 - 0.07)));
+        /* parrilla de la galería: campana, boca oscura, mesadas de granito y el conducto sobre el techo */
+        caja('claro', 51.22, 21.05, 52.4, dp.y0, hb, hb + 2.95); caja('hierro', 51.36, 21.03, 52.26, 21.06, hb + 0.86, hb + 1.42); caja('hierro', 51.36, 21.03, 52.26, 21.06, hb + 0.12, hb + 0.62);
+        caja('hierro', 50.65, 21.4, 51.22, dp.y0, hb + 0.84, hb + 0.9); caja('hierro', 52.4, 21.4, 53, dp.y0, hb + 0.84, hb + 0.9);
+        caja('alero', 51.66, 21.45, 51.98, 21.77, zt(51.8) - 0.1, hb + 4.75); caja('alero', 51.58, 21.37, 52.06, 21.85, hb + 4.75, hb + 4.81);
+        /* lámparas colgantes, dos reposeras blancas y una mesa bajo la galería */
+        if (!low) { add('hierro', new THREE.TorusGeometry(0.3, 0.014, 5, 22), mat4(51.5, hb + 2.12, -14.66)); add('hierro', new THREE.CylinderGeometry(0.07, 0.07, 0.12, 10), mat4(51.5, hb + 2.12, -14.6, 0, 1, 1, 1, Math.PI / 2)); for (let i = 0; i < 3; i++) box('hierro', 51.5, 14.65, hb + 2.02, 0.5, 0.2, 0.012, 0, { rz: i * Math.PI / 3 }); }
+        [[52.5, 16.5], [52.5, 19.1]].forEach(p => { box('hierro', p[0], p[1], hb + 2.3, 0.015, 0.5, 0.015); add('hierro', new THREE.CylinderGeometry(0.05, 0.15, 0.16, 8, 1, true), mat4(p[0], hb + 2.24, -p[1])); add('cabezal', new THREE.SphereGeometry(0.05, 6, 5), mat4(p[0], hb + 2.18, -p[1])); sconces.push([p[0], p[1], hb + 2.18]); });
+        [15.05, 15.85].forEach(y => { caja('tela', 51.9, y - 0.3, 53.2, y + 0.3, hb + 0.3, hb + 0.36); box('tela', 51.72, y, hb + 0.52, 0.72, 0.05, 0.6, 0, { rz: -0.95 }); [52.1, 53.05].forEach(x => caja('tela', x - 0.03, y - 0.28, x + 0.03, y + 0.28, hb, hb + 0.3)); });
+        caja('puerta', 52.5, 18.9, 53.5, 20.5, hb + 0.7, hb + 0.76); [[52.6, 19], [53.4, 19], [52.6, 20.4], [53.4, 20.4]].forEach(p => caja('puerta', p[0] - 0.04, p[1] - 0.04, p[0] + 0.04, p[1] + 0.04, hb, hb + 0.7));
+        /* --- cochera: pérgola pizarra de listones sobre dos postes y piso de adoquines --- */
+        const co = byName('cochera'), zc = hb + co.h, pc = cesped(co.x1, co.y1) + 0.05;
+        caja('adoquin', co.x0, co.y0, co.x1 + 0.4, co.y1, gmin, pc); caja('piedraClara', co.x0, co.y1 - 0.14, co.x1 + 0.4, co.y1, gmin, pc + 0.05);
+        caja('alero', co.x0 - 0.06, 22.75, co.x0 + 0.06, co.y1, zc - 0.25, zc); caja('alero', co.x1 - 0.06, co.y0, co.x1 + 0.06, co.y1, zc - 0.25, zc); caja('alero', co.x0, co.y1 - 0.14, co.x1, co.y1 - 0.02, zc - 0.25, zc);
+        for (let i = 1; i < 9; i++) { const x = co.x0 + (co.x1 - co.x0) * i / 9; caja('alero', x - 0.03, co.y0, x + 0.03, co.y1 - 0.1, zc - 0.16, zc - 0.02); }
+        [co.x0, co.x1].forEach(x => caja('alero', x - 0.06, co.y1 - 0.14, x + 0.06, co.y1 - 0.02, gmin, zc - 0.25));
+      }
+
+      /* hoja con forma: pecíolo fino, lámina que se ensancha y termina en punta, arqueada hacia afuera y plegada por la nervadura.
+         L largo, W ancho, a rumbo, t0 inclinación en la base, cv arqueo, pec parte del largo que es pecíolo */
+      function hoja(cubo, px, py, yb, L, W, a, t0, cv, pec, n) {
+        const pos = [], uv = [], ca = Math.cos(a), sa = Math.sin(a); let r = 0, z = 0, prev = null;
+        for (let i = 0; i <= n; i++) {
+          const s = i / n, t = t0 + cv * s * s, u = pec < 1 ? Math.max(0, (s - pec) / (1 - pec)) : 0;
+          if (i) { r += L / n * Math.sin(t); z += L / n * Math.cos(t); }
+          const w = s < pec ? W * 0.12 : W * Math.max(0.12 * (1 - u), Math.sin(Math.PI * Math.pow(u, 0.72))) / 2, al = w * 0.42;
+          const c = [px + ca * r, yb + z, -(py + sa * r)], lado = k => [c[0] - sa * w * k - ca * Math.cos(t) * al, c[1] + Math.sin(t) * al, c[2] - ca * w * k + sa * Math.cos(t) * al];
+          const f = { c, i: lado(1), d: lado(-1) };
+          if (prev) [[prev.i, prev.c, f.c], [prev.i, f.c, f.i], [prev.c, prev.d, f.d], [prev.c, f.d, f.c]].forEach(tr => tr.forEach(p => { pos.push(p[0], p[1], p[2]); uv.push(0, s); }));
+          prev = f;
+        }
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); add(cubo, g, null);
+      }
+      /* strelitzia de h metros: hojas en abanico, las de afuera más abiertas y caídas */
+      function mata(px, py, yb, seed, h) {
+        const r = makeRng(seed), n = low ? 16 : 40;
+        for (let i = 0; i < n; i++) {
+          const q = Math.sqrt((i + 0.5) / n), a = i * 2.39996 + r() * 0.35;
+          hoja('planta', px + Math.cos(a) * 0.16 * q, py + Math.sin(a) * 0.16 * q, yb - 0.04, h * (0.78 + r() * 0.34), 0.13 + r() * 0.05, a, 0.06 + 0.5 * q, 0.15 + 0.55 * q * (0.6 + r() * 0.8), 0.42, low ? 5 : 8);
         }
       }
 
-      /* driveway: cinta de adoquines que sigue el terreno desde la calle hasta la cochera, con cordón a los lados */
+      /* pileta: explanada, borde de piedra con el contorno real, vaso de venecitas con el jacuzzi redondo, agua y cantos rodados */
+      if (PL && PL.contorno) {
+        const C = PL.contorno, J = PL.jacuzzi, prof = 1.4, agua = hd - 0.13;
+        caja('travertino', EX.x0, EX.y0, EX.x1 + 0.02, EX.y1, gmin, hd);
+        plano('travertino', PL.borde, [C], hd + 0.015); faja('travertino', PL.borde, gmin, hd + 0.015); faja('travertino', C.slice().reverse(), hd - 0.06, hd + 0.015);
+        plano('poolTile', C, null, hd - prof); faja('poolTile', C.slice().reverse(), hd - prof, hd - 0.05);
+        /* banco perimetral del jacuzzi y dos escalones de ingreso */
+        const arc = (r, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [J.x + r * Math.cos(a), J.y + r * Math.sin(a)]; });
+        const b0 = -1.85, b1 = 2.35, fuera = arc(J.r - 0.01, b0, b1, 18), dentro = arc(J.r - 0.42, b0, b1, 18);
+        plano('poolTile', fuera.concat(dentro.slice().reverse()), null, hd - 0.62); faja('poolTile', dentro.slice().reverse(), hd - prof, hd - 0.62, true);
+        caja('poolTile', PL.x0, 17.83, PL.x0 + 1.15, 18.5, hd - prof, hd - 0.42); caja('poolTile', PL.x0, 18.5, PL.x0 + 1.15, 19.15, hd - prof, hd - 0.75);
+        plano('agua', C, null, agua);
+        /* cantos rodados alrededor del borde, del lado del jardín */
+        const anillo = PL.cantos, zr = hd - 0.02;
+        plano('canto', anillo, [PL.borde], (x, y) => Math.max(cesped(x, y) + 0.015, zr - 0.05));
+        if (!low) {
+          const RC = 0.07, g = keep(new THREE.IcosahedronGeometry(RC, 1)), rs = makeRng(909), sitios = [], O = PL.borde;
+          { const p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) n.setXYZ(i, p.getX(i) / RC, p.getY(i) / RC, p.getZ(i) / RC); }   /* normales de esfera: canto rodado, no facetado */
+          const mC = std({ color: 0xffffff, roughness: 0.85 }), tonos = [0x86604A, 0x7A5140, 0x97765C, 0x8F6C56, 0x684537, 0xA38D77].map(c => new THREE.Color(c));
+          for (let i = 0; i < O.length; i++) {
+            const p = O[i], q = O[(i + 1) % O.length], Q = anillo[i], R = anillo[(i + 1) % O.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+            if (i === O.length - 1) continue;                                    /* el lado de la explanada no lleva cantos */
+            for (let s = 0; s < L; s += 0.112) for (let k = 0; k < 4; k++) { const t = s / L, m = (k + 0.25 + rs() * 0.5) / 4; sitios.push([(p[0] + (q[0] - p[0]) * t) * (1 - m) + (Q[0] + (R[0] - Q[0]) * t) * m, (p[1] + (q[1] - p[1]) * t) * (1 - m) + (Q[1] + (R[1] - Q[1]) * t) * m]); }
+          }
+          const im = new THREE.InstancedMesh(g, mC, sitios.length); im.name = 'arch-cantos'; im.receiveShadow = true; im.castShadow = false;
+          sitios.forEach((p, i) => { const e = 0.75 + rs() * 0.7; im.setMatrixAt(i, mat4(p[0] + (rs() - 0.5) * 0.05, Math.max(cesped(p[0], p[1]) + 0.03, zr - 0.02), -p[1], rs() * 6.28, e, e * 0.6, e * (0.7 + rs() * 0.3))); im.setColorAt(i, tonos[Math.floor(rs() * tonos.length)]); });
+          group.add(im);
+        }
+        /* plantas de la pileta: dos strelitzias y las franjas de pasto negro junto al escalón */
+        mata(56.35, 21.95, cesped(56.35, 21.95), 71, 1.75); mata(55.5, 13.2, cesped(55.5, 13.2), 72, 1.25);
+        [[14.7, 16.45], [20.25, 21.85]].forEach(s => { const r = makeRng(80 + s[0]); for (let y = s[0]; y < s[1]; y += low ? 0.2 : 0.11) for (let k = 0; k < (low ? 7 : 16); k++) hoja('pastoNegro', EX.x0 + 0.17 + (r() - 0.5) * 0.16, y + (r() - 0.5) * 0.12, hd - 0.02, 0.2 + r() * 0.16, 0.014, r() * 6.28, 0.1 + r() * 0.35, 0.8 + r() * 1.1, 0.05, 3); });
+      }
+
+      /* entrada de autos: cinta de adoquines que sigue el terreno desde la calle hasta la cochera, con cordón a los lados */
       if (H.driveway) {
         const d = H.driveway, ax = d.from[0], ay = d.from[1], bx = d.to[0], by = d.to[1];
         const L = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / L, uy = (by - ay) / L, nx = -uy, ny = ux, hw = (d.width || 3) / 2, n = 16;
@@ -655,10 +660,10 @@
       Object.keys(buckets).forEach(k => {
         const mesh = new THREE.Mesh(keep(merge(buckets[k])), M[k]); mesh.name = 'arch-' + k;
         mesh.castShadow = shadows && !!castList[k]; mesh.receiveShadow = !!receiveList[k];
-        if (k === 'agua') mesh.renderOrder = 3; if (k === 'ventana' || k === 'vidrioPuerta') mesh.renderOrder = 4;
+        if (k === 'agua') mesh.renderOrder = 3; if (k === 'ventana' || k === 'vidrioPuerta' || k === 'cristal') mesh.renderOrder = 4;
         group.add(mesh); meshes[k] = mesh;
       });
-      /* luces nocturnas: como máximo 4 PointLight repartidas entre las linternas del portón y dos faroles de la calle */
+      /* luces nocturnas: hasta 4 PointLight entre las linternas del portón y dos faroles de la calle, más la de la galería y la de la pileta */
       const lights = [];
       {
         const cand = [];
@@ -668,6 +673,10 @@
         cand.slice(0, 4).forEach(p => {
           const pl = new THREE.PointLight(0xFFD9A0, low ? 14 : 22, 18, 2); pl.position.set(p[0], p[2], -p[1]); pl.visible = false; group.add(pl); lights.push(pl);
         });
+        if (H && H.explanada) {
+          const pg = new THREE.SpotLight(0xFFC98C, low ? 13 : 17, 10, 1.28, 0.45, 1.7); pg.position.set(52.8, hb + 2.62, -18); pg.target.position.set(52.8, hb, -18); pg.visible = false; group.add(pg, pg.target); lights.push(pg);   /* hacia abajo: no traspasa el techo */
+          if (!low && PL) { const pw = new THREE.PointLight(0x9FE3FF, 5, 7, 1.6); pw.position.set((PL.x0 + PL.x1) / 2, hd - 0.7, -(PL.y0 + PL.y1) / 2); pw.visible = false; group.add(pw); lights.push(pw); }
+        }
       }
       /* halos de luz (una sola nube de puntos aditiva, visible de noche) sobre cada farol, linterna y aplique */
       let halos = null;
@@ -695,6 +704,7 @@
         /* de noche la habitación encendida: la cortina emite con su propio mapa (pliegues visibles) y el vidrio apenas; sin sobreexposición */
         M.ventana.emissive.setHex(night ? 0xFFC98A : 0x000000); M.ventana.emissiveIntensity = night ? 0.16 : 1; M.ventana.envMapIntensity = night ? 0.25 : 1.1;
         M.vidrioPuerta.emissive.setHex(night ? 0xFFC98A : 0x000000); M.vidrioPuerta.emissiveIntensity = night ? 0.3 : 1; M.vidrioPuerta.envMapIntensity = night ? 0.2 : 1.0;
+        M.interior.emissive.setHex(night ? 0xFFC27E : 0x000000); M.interior.emissiveIntensity = night ? 0.62 : 1; M.cristal.envMapIntensity = night ? 0.2 : 1.3;
         M.cortina.emissive.setHex(night ? 0xFFCF92 : 0x000000); M.cortina.emissiveIntensity = night ? 0.7 : 1;
         M.cabezal.emissive.setHex(night ? 0xFFE3B8 : 0x000000); M.cabezal.emissiveIntensity = night ? 1.9 : 1;   /* VIS-14: bajo el umbral de bloom (2,4); el resplandor lo aporta la nube de halos */
         M.cartel.emissiveIntensity = night ? 0.75 : 0;

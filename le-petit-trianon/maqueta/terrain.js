@@ -1,5 +1,5 @@
 /* Paraways · Le Petit Trianon — terreno compartido (relieve) y utilidades de coordenadas.
-   Plano en metros: X hacia el este (lado "Derechos del vendedor"), Y hacia el fondo (norte del plano).
+   Plano en metros: X hacia el lindero este, Y hacia el fondo (norte del plano).
    Mundo three.js: x = X, y = altura, z = -Y.  1 unidad = 1 metro. */
 (function () {
   'use strict';

@@ -6,8 +6,8 @@
      exactamente en los píxeles pedidos (los de la aérea con su empuje): iteración de escala (distancia), giro (theta) y
      centro (objetivo, por rayo al suelo) sobre una copia de la cámara, sin renderizar (residuo ≈ 0,6 px por el relieve).
    - Cuadros «tilt»: interpolación (u ya suavizado por film-build.py) desde la última cenital hasta la pose de la vista
-     Maqueta del visor con el encuadre del póster (setView('maqueta') + el ajuste «fit» de poster.js con márgenes 0,12/0,15:
-     theta 0,62, phi 0,87, losa centrada), theta por el giro corto, distancia en escala logarítmica y el objetivo
+     Maqueta del visor en escritorio (theta 0,90, phi 0,98: la casa y la pileta al frente), con la losa centrada y márgenes
+     0,12/0,15 (el ajuste «fit» de poster.js); theta por el giro corto, distancia en escala logarítmica y el objetivo
      resuelto para que el centro del predio recorra la pantalla en línea recta (sin vaivén). Discos numerados de los lotes con la opacidad pedida (0 → 1).
    Luz Atardecer (?light=atardecer), modo diorama (página marfil), sin textos apoyados en el suelo (rótulos de ruta y del
    norte), bucle del visor detenido (PW.app.pause) y PW.app.settle() antes de cada captura, como poster.js y loop-frames.js.
@@ -35,10 +35,9 @@ const only = process.env.FILM_ONLY ? new Set(process.env.FILM_ONLY.split(',').fl
   await p.waitForTimeout(3800);                                     /* sombras, PMREM y entrada cinematográfica */
   const setup = await p.evaluate(() => {
     const u = document.querySelector('.pw-ui'); if (u) u.style.display = 'none';
-    const app = PW.app, cam = app.cam, T = PW.terrain, D = PW_DATA;
-    app.setView('maqueta'); app.settle(); app.pause();
-    /* encuadre final = el del póster assets/trianon-maqueta.jpg (poster.js con fit {x: 0.12, y: 0.15}): misma vista
-       Maqueta (theta 0,62, phi 0,87), losa del diorama centrada y con esos márgenes */
+    const app = PW.app, cam = app.cam, T = PW.terrain, D = PW_DATA; app.offset.x = app.offset.y = app.offset.tx = app.offset.ty = 0;
+    app.setView('maqueta'); cam.tTheta = 0.90; cam.tPhi = 0.98; cam.tween = null; app.settle(); app.pause();
+    /* encuadre final: losa del diorama centrada, con márgenes 0,12 a lo ancho y 0,15 a lo alto */
     const env = app.env(), camera = app.camera, fit = { x: 0.12, y: 0.15 };
     const pts = []; env.footprint.forEach(q => { pts.push(new THREE.Vector3(q[0], 0.4, -q[1])); pts.push(new THREE.Vector3(q[0], env.bottomY, -q[1])); });
     const bbox = () => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; pts.forEach(q => { const v = q.clone().project(camera); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }); return { x0, x1, y0, y1 }; };

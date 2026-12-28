@@ -4,8 +4,8 @@
    superpongan y que un toque en el centro y en las cuatro esquinas de cada caja llegue al enlace (elementFromPoint).
    Registra la posición de los glifos (Range) relativa a su contenedor para compararla con una referencia tomada
    antes del cambio de CSS y demostrar que el trazado no se movió (el ancho de .langs cambia con el gap y se informa).
-   Cero errores de consola a 1440×900 y 390×844 (ignora el 404 de /_vercel/insights/script.js; las fallas de red de
-   Google Fonts se listan aparte como avisos de entorno). Captura out/touch-<tag>-nav.png y out/touch-<tag>-pie.png.
+   Cero errores de consola a 1440×900 y 390×844 (ignora el 404 de /_vercel/insights/script.js).
+   Captura out/touch-<tag>-nav.png y out/touch-<tag>-pie.png.
    Uso: NODE_PATH=/opt/node22/lib/node_modules flock /tmp/pw-render.lock node touch-targets-test.js [--baseline] [es,pt,en,fr]
      --baseline → solo mide a 390×844 y guarda out/touch-baseline.json; sin él compara contra esa referencia. */
 const { chromium } = require('playwright');
@@ -19,7 +19,6 @@ const OUT = path.join(__dirname, 'out');
 fs.mkdirSync(OUT, { recursive: true });
 const REF = path.join(OUT, 'touch-baseline.json');
 const IGNORE = /_vercel\/insights\/script\.js/;
-const ENV_NET = /fonts\.googleapis\.com|fonts\.gstatic\.com/;
 const MIN = 24;
 const PAGES = [];
 for (const lang of langs) {
@@ -63,7 +62,7 @@ function measure([containerSel, linkSel, label]) {
       const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: label === 'mobile', hasTouch: label === 'mobile' });
       const errs = [];
       const env = [];
-      const push = (msg, url) => { if (IGNORE.test(url)) return; if (ENV_NET.test(url)) env.push(msg); else errs.push(msg); };
+      const push = (msg, url) => { if (!IGNORE.test(url)) errs.push(msg); };
       p.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
       p.on('console', (m) => { if (m.type() !== 'error') return; const u = (m.location() || {}).url || ''; push('console: ' + u + ' ' + m.text(), u + ' ' + m.text()); });
       p.on('requestfailed', (r) => push('requestfailed: ' + r.url() + ' ' + (r.failure() || {}).errorText, r.url()));

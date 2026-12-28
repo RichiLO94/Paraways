@@ -25,7 +25,7 @@
   const q = new URLSearchParams(location.search);
   const bg = q.get('bg'); if (bg) document.getElementById('escena').style.backgroundImage = 'url(' + JSON.stringify(bg) + ')';
   const log = n => function () { console.log('[ui] ' + n, Array.prototype.slice.call(arguments).map(a => JSON.stringify(a)).join(' ')); };
-  const ui = PW.ui.init({ data: window.PW_DATA, keys: true, fonts: q.get('fonts') === '1', embed: q.get('embed') === '1' }, {
+  const ui = PW.ui.init({ data: window.PW_DATA, keys: true, embed: q.get('embed') === '1' }, {
     onSelect: log('onSelect'), onHover: log('onHover'), onView: log('onView'), onLight: log('onLight'), onMode: log('onMode'), onCotas: log('onCotas'), onReset: log('onReset'), onHelp: log('onHelp'),
   });
   ui.setView(q.get('view') || 'maqueta'); ui.setLight(q.get('light') || 'atardecer'); ui.setMode(q.get('mode') || 'parque'); ui.setCotas(q.get('cotas') === '1');

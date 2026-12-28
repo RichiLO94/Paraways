@@ -145,22 +145,65 @@
     return P.done();
   }
 
-  /* Césped fino: dos tonos del render, parches suaves, grano de hojas, sin bandas. kind: 'light' | 'dark'; mown: franjas de corte. */
+  /* Césped: miles de hojas sueltas en todas direcciones, de abajo (oscuras) hacia arriba (claras), agrupadas en matas. Los
+     tonos salen de las fotos del lugar: verde oliva, con pasto seco intercalado. Las manchas grandes no van en el tile, porque
+     se verían repetidas cada 2,5 m: las suma pasto() en el sombreador. kind: 'light' | 'dark'; mown: franjas de corte. */
   function genLawn(S, kind, mown, seed) {
-    const patches = noiseField(S, 3, 3, 3, seed + 1), fine = noiseField(S, 96, 96, 2, seed + 2), blades = noiseField(S, 48, 160, 2, seed + 3);
-    const light = kind === 'dark' ? hex(0x8ABA5A) : hex(0xA9D074), dark = kind === 'dark' ? hex(0x66994A) : hex(0x82B256);
-    const dry = hex(0xC9C672);
-    const P = pixels(S, false);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-      const k = y * S + x;
-      let t = 0.32 + 0.5 * patches[k] + (fine[k] - 0.5) * 0.55 + (blades[k] - 0.5) * 0.35;
-      if (mown) t += Math.sin((x / S + y / S * 0.08) * Math.PI * 2 * 4) * 0.07;
-      t = clamp(t, 0, 1);
-      let r = lerp(dark[0], light[0], t), g = lerp(dark[1], light[1], t), b = lerp(dark[2], light[2], t);
-      if (hash(x, y, seed + 9) > 0.9965) { r = lerp(r, dry[0], 0.55); g = lerp(g, dry[1], 0.55); b = lerp(b, dry[2], 0.55); }
-      P.put(k, r, g, b, 255, 0);
+    const c = canvas(S), x = c.getContext('2d'), k = S / 1024, T = 22, G = 64;
+    let q = (seed * 7919) >>> 0; const R = () => { q = (Math.imul(q, 1664525) + 1013904223) >>> 0; return q / 4294967296; };
+    const mata = noiseField(G, 13, 13, 3, seed + 1), dk = kind === 'dark' ? 0.86 : 1;
+    const rampa = [[0, [54, 71, 33]], [0.32, [94, 121, 55]], [0.62, [135, 163, 78]], [0.86, [168, 188, 101]], [1, [198, 206, 130]]];
+    const tono = (t, seco) => {
+      let a = rampa[0], b = rampa[1]; for (let i = 1; i < rampa.length; i++) if (t <= rampa[i][0]) { a = rampa[i - 1]; b = rampa[i]; break; }
+      const f = (t - a[0]) / (b[0] - a[0]), v = [0, 1, 2].map(i => lerp(a[1][i], b[1][i], f) * dk);
+      if (seco) { v[0] = v[0] * 1.2 + 4; v[1] *= 0.98; v[2] *= 0.92; }
+      return 'rgb(' + v.map(n => Math.min(255, Math.round(n))).join(',') + ')';
+    };
+    x.fillStyle = tono(0.16); x.fillRect(0, 0, S, S);
+    /* se reparten por tono en cubetas: un solo trazo por tono y mitad (verde / seco) */
+    const cub = Array.from({ length: T * 2 }, () => []), n = Math.round(S > 600 ? 46000 : 17000);
+    for (let i = 0; i < n; i++) {
+      const px = R() * S, py = R() * S, m = mata[((py / S * G) | 0) * G + ((px / S * G) | 0)];
+      let t = 0.52 + (R() + R() - 1) * 0.5 + (m - 0.5) * 0.5;
+      if (mown) t += Math.sin((px / S + py / S * 0.08) * Math.PI * 8) * 0.075;
+      cub[Math.min(T - 1, Math.max(0, (t * T) | 0)) * 2 + (R() < 0.08 ? 1 : 0)].push(px, py);
     }
-    return P.done();
+    cub.forEach((l, i) => {
+      if (!l.length) return;
+      x.strokeStyle = tono(((i >> 1) + 0.5) / T, i & 1); x.lineWidth = (1.5 + 0.5 * (i % 3)) * Math.max(k, 0.62); x.beginPath();
+      for (let j = 0; j < l.length; j += 2) {
+        const a = R() * 6.2832, L = (9 + R() * 15) * Math.max(k, 0.62), dx = Math.cos(a) * L, dy = Math.sin(a) * L, px = l[j], py = l[j + 1];
+        for (const ox of px + dx < 0 || px < 24 ? [0, S] : px + dx > S || px > S - 24 ? [0, -S] : [0]) for (const oy of py + dy < 0 || py < 24 ? [0, S] : py + dy > S || py > S - 24 ? [0, -S] : [0]) { x.moveTo(px + ox, py + oy); x.lineTo(px + dx + ox, py + dy + oy); }
+      }
+      x.stroke();
+    });
+    return { map: c, bump: null };
+  }
+  /* Manchas del césped a escala de jardín (R: claro u oscuro, G: pasto seco, B: dónde entra el tile girado), leídas a dos tamaños. */
+  let manchaTex = null;
+  function pasto(THREE, m, o) {
+    o = o || {};
+    if (!manchaTex) {
+      const S = 128, c = canvas(S), x = c.getContext('2d'), im = x.createImageData(S, S), a = noiseField(S, 5, 5, 4, 911), b = noiseField(S, 4, 4, 4, 912), d = noiseField(S, 5, 5, 2, 913);
+      for (let i = 0; i < S * S; i++) { im.data[i * 4] = clamp(0.5 + (a[i] - 0.5) * 2, 0, 1) * 255; im.data[i * 4 + 1] = clamp(0.5 + (b[i] - 0.5) * 2, 0, 1) * 255; im.data[i * 4 + 2] = d[i] * 255; im.data[i * 4 + 3] = 255; }
+      x.putImageData(im, 0, 0);
+      manchaTex = new THREE.CanvasTexture(c); manchaTex.wrapS = manchaTex.wrapT = THREE.RepeatWrapping; manchaTex.colorSpace = THREE.NoColorSpace; manchaTex.generateMipmaps = true; manchaTex.minFilter = THREE.LinearMipmapLinearFilter;
+    }
+    m.onBeforeCompile = function (sh) {
+      sh.uniforms.uMancha = { value: manchaTex }; sh.uniforms.uMk = { value: new THREE.Vector2(o.tono === undefined ? 0.7 : o.tono, o.seco === undefined ? 0.34 : o.seco) };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uMancha;\nuniform vec2 uMk;')
+        .replace('#include <map_fragment>', ['#ifdef USE_MAP', '{',
+          '  vec3 pA = texture2D( uMancha, vMapUv * 0.0675 ).rgb, pB = texture2D( uMancha, vec2( vMapUv.y, -vMapUv.x ) * 0.23 + 0.41 ).rgb;',
+          /* el mismo tile girado y a otro tamaño entra por zonas: desaparece la cuadrícula del tile */
+          '  vec3 h1 = texture2D( map, vMapUv ).rgb, h2 = texture2D( map, vec2( vMapUv.x * 0.62 - vMapUv.y * 0.53, vMapUv.x * 0.53 + vMapUv.y * 0.62 ) + 0.27 ).rgb;',
+          '  vec3 h = mix( h1, h2, smoothstep( 0.4, 0.6, pB.b ) );',
+          '  float pT = pA.r * 0.55 + pB.r * 0.45 - 0.5, pS = smoothstep( 0.5, 0.82, pA.g * 0.6 + pB.g * 0.4 );',
+          '  h *= ( 1.0 + pT * uMk.x ) * 1.22;',   // el dibujo de las briznas promedia oscuro: esta ganancia devuelve el brillo visto de lejos
+          '  diffuseColor.rgb *= mix( h, h * vec3( 1.3, 1.05, 0.72 ), pS * uMk.y );',
+          '}', '#endif'].join('\n'));
+    };
+    m.customProgramCacheKey = function () { return 'pw-pasto1'; };
+    return m;
   }
 
   /* Muro de piedra apilada (gris cálido, como el muro bajo del render de la ruta) con junta en sombra. */
@@ -427,7 +470,7 @@
   /* ---------- tabla de tiles (metros por repetición) y recetas ---------- */
   const TILE = {
     cobble: { m: 2.5, bump: 0.05, rough: 0.92 },
-    lawn: { m: 4, bump: 0, rough: 1 }, lawnDark: { m: 4, bump: 0, rough: 1 }, lawnMown: { m: 4, bump: 0, rough: 1 },
+    lawn: { m: 2.5, bump: 0, rough: 1 }, lawnDark: { m: 2.5, bump: 0, rough: 1 }, lawnMown: { m: 2.5, bump: 0, rough: 1 },
     stone: { m: 2, bump: 0.06, rough: 0.95 },
     slats: { m: 1, bump: 0.02, rough: 0.9 }, slatsAlpha: { m: 1, bump: 0.02, rough: 0.9 },
     deck: { m: 1.2, bump: 0.015, rough: 0.8 },
@@ -445,9 +488,9 @@
     const S = hiRes ? 1024 : 512;
     switch (name) {
       case 'cobble': return genCobble(S, 101);
-      case 'lawn': return genLawn(512, 'light', false, 202);
+      case 'lawn': return genLawn(S, 'light', false, 202);
       case 'lawnDark': return genLawn(512, 'dark', false, 203);
-      case 'lawnMown': return genLawn(512, 'light', true, 204);
+      case 'lawnMown': return genLawn(S, 'light', true, 204);
       case 'stone': return genStone(S, 303);
       case 'slats': return genSlats(512, false, 404);
       case 'slatsAlpha': return genSlats(512, true, 404);
@@ -495,6 +538,7 @@
       get(name) { const e = ensure(name); return e.map || e.normal; },
       bump(name) { return ensure(name).bump; },
       normal(name) { return ensure(name).normal; },
+      pasto(m, o) { return pasto(THREE, m, o); },
       /* Material completo. o.repeat = [u, v] (repeticiones); si pasas o.meters = [ancho, alto] se calcula desde tile.m. */
       material(name, o) {
         o = o || {}; const e = ensure(name), T = TILE[name];
@@ -593,7 +637,7 @@
     const label = api.textPlane(D.meta.proyecto.toUpperCase(), { font: 'serif', size: 64, weight: 600, color: '#F2EDE0', bg: '#0B1738', padding: 26, radius: 6, width: 6.4, letterSpacing: 6, border: '#B8935A', borderWidth: 2 });
     label.position.set(sign.position.x, sign.position.y + 0.15, sign.position.z + 0.26); group.add(label);
 
-    /* Casa existente: volúmenes con revoque; pileta con venecitas, agua animada y deck de madera. */
+    /* Casa del lote 1: volúmenes con revoque; pileta con venecitas, agua animada y deck de madera. */
     D.house.volumes.forEach(v => {
       const w = v.x1 - v.x0, d = v.y1 - v.y0;
       if (v.pergola) { place(api.box(w, 0.25, d, 'deck'), (v.x0 + v.x1) / 2, (v.y0 + v.y1) / 2, v.h * 2 - 0.25, 0); return; }
@@ -610,7 +654,7 @@
 
     /* Etiquetas de lotes (número + superficie calculada sobre la mensura), con los textos y el formato numérico del idioma. */
     D.lots.forEach(l => {
-      const s = api.textSprite(PW.i18n.t('lot.n', { n: l.id }) + '\n' + PW.i18n.fmt(l.area_drawn, 2) + PW.i18n.t('unit.m2'),
+      const s = api.textSprite(PW.i18n.t('lot.n', { n: l.id }) + '\n' + PW.i18n.fmt(l.area_drawn, 0) + PW.i18n.t('unit.m2'),
         { font: 'serif', size: 44, weight: 600, color: '#F2EDE0', bg: 'rgba(11,23,56,0.86)', border: '#B8935A', borderWidth: 2, padding: 18, radius: 14, height: 4.2, lineHeight: 1.15 });
       s.position.set(l.label[0], elevation(l.label[0], l.label[1]) + 3.4, -l.label[1]); group.add(s);
     });
@@ -628,7 +672,7 @@
   }
 
   PW.textures = {
-    build, textSprite, textPlane, textTexture, tile: TILE, names: NAMES,
+    build, textSprite, textPlane, textTexture, pasto, tile: TILE, names: NAMES,
     /* Acceso directo a los lienzos (para pruebas): PW.textures.canvas(name, hiRes) → {map, bump, normal} */
     canvas(name, hiRes) { return recipe(name, hiRes !== false); },
   };

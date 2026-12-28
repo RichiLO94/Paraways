@@ -1,6 +1,6 @@
 /* Paraways · Le Petit Trianon — capa de interfaz (DOM) sobre el canvas 3D.
    PW.ui.init(ctx, handlers) → { setSelected, setHover, setView, setLight, setMode, setCotas, toast, setLoading, showNoWebGL, isSheetOpen, showHelp, hideHelp, destroy }
-   ctx = { data, keys?: true (teclado propio, solo cuando no hay núcleo), fonts?: false (no inyectar Google Fonts),
+   ctx = { data, keys?: true (teclado propio, solo cuando no hay núcleo),
            embed?: true (visor embebido: la marca abre el inicio del sitio en la ventana superior) }
    handlers = { onSelect(id|null), onHover(id|null), onView(name), onLight(mode), onMode(mode), onCotas(bool), onReset(), onHelp() }
    Textos y formato numérico: PW.i18n (i18n.js, cargado antes). Sin dependencias, sin fetch, sin Math.random.
@@ -14,7 +14,6 @@
   const SCRIPT_DIR = (function () { const s = document.currentScript && document.currentScript.src; return s ? s.slice(0, s.lastIndexOf('/') + 1) : ''; })();
   const WA = 'https://wa.me/595993474309';
   const PROJECT = 'Le Petit Trianon';
-  const FONTS_HREF = 'https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap';
   const VIEWS = [
     { id: 'maqueta', label: t('view.maqueta'), icon: 'cube', title: t('view.maqueta_title') },
     { id: 'plano', label: t('view.plano'), icon: 'plan', title: t('view.plano_title') },
@@ -35,10 +34,10 @@
   const MOUSE = t('help.mouse');
   const LEGEND = [['#8FBF5A', t('legend.lots')], ['#7A6E62', t('legend.street')], ['#CFC4AE', t('legend.sidewalks')], ['#5E9140', t('legend.bamboo')], ['#9CC66A', t('legend.front')]];
   const NOTE = t('note');
-  const USE_COPY = t('sheet.use');
   const M2 = t('unit.m2'), M = t('unit.m');
   const lotName = n => t('lot.n', { n });
-  const lotArea = l => lotName(l.id) + ' · ' + fmt(l.area_drawn, 2) + M2;
+  /* superficies al metro y con «≈»: son las calculadas sobre el plano; las exactas las da el título de cada lote */
+  const lotArea = l => lotName(l.id) + ' · ≈ ' + fmt(l.area_drawn, 0) + M2;
   const ICONS = {
     note: '<path d="M6.2 12.6V3.4l7.2-1.6v8.6"/><circle cx="4.2" cy="12.6" r="2"/><circle cx="11.4" cy="10.4" r="2"/>',
     cube: '<path d="M8 1.8 14 5.1v5.8L8 14.2 2 10.9V5.1z"/><path d="M8 8.1 14 5.1M8 8.1 2 5.1M8 8.1v6.1"/>',
@@ -81,23 +80,14 @@
     if (c && typeof c.lat === 'number' && typeof c.lon === 'number') { const h = t('coord.hemi').split(' '); return dms(c.lat, h[0], h[1]) + ' · ' + dms(c.lon, h[2], h[3]); }
     return c && c.texto ? c.texto.replace(/\s*·\s*/, ' · ') : '—';
   }
+  /* la marca del sitio: ocho rayos y núcleo (misma geometría que assets/paraways-mark.svg); en la carga se dibuja una vez */
   function markSVG(size, cls) {
-    let rays = '';
-    for (let i = 0; i < 8; i++) {
-      const a = i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a);
-      rays += '<line class="pw-mark-ray" style="--i:' + i + '" x1="' + (20 + c * 5.6).toFixed(2) + '" y1="' + (20 + s * 5.6).toFixed(2) + '" x2="' + (20 + c * 11.6).toFixed(2) + '" y2="' + (20 + s * 11.6).toFixed(2) + '"/>';
-    }
-    return '<svg class="pw-mark' + (cls ? ' ' + cls : '') + '" viewBox="0 0 40 40" width="' + size + '" height="' + size + '" aria-hidden="true" focusable="false"><circle class="pw-mark-ring" cx="20" cy="20" r="16"/><g class="pw-mark-rays">' + rays + '</g><circle class="pw-mark-core" cx="20" cy="20" r="2.4"/></svg>';
+    const R = [[60, 49, 60, 24], [67.8, 52.2, 85.5, 34.5], [71, 60, 96, 60], [67.8, 67.8, 85.5, 85.5], [60, 71, 60, 96], [52.2, 67.8, 34.5, 85.5], [49, 60, 24, 60], [52.2, 52.2, 34.5, 34.5]];
+    const rays = R.map((r, i) => '<line class="pw-mark-ray" style="--i:' + i + '" pathLength="1" x1="' + r[0] + '" y1="' + r[1] + '" x2="' + r[2] + '" y2="' + r[3] + '"/>').join('');
+    return '<svg class="pw-mark' + (cls ? ' ' + cls : '') + '" viewBox="22 22 76 76" width="' + size + '" height="' + size + '" aria-hidden="true" focusable="false"><g class="pw-mark-rays">' + rays + '</g><circle class="pw-mark-core" cx="60" cy="60" r="5"/></svg>';
   }
   function brand(size) { return '<span class="pw-brand-mark">' + markSVG(size || 22) + '</span><span class="pw-brand-word">paraways</span>'; }
   function waLink(text) { return WA + '?text=' + encodeURIComponent(text); }
-  function ensureFonts() {
-    if (document.querySelector('link[data-pw-fonts]')) return;
-    const head = document.head;
-    head.appendChild(el('link', { rel: 'preconnect', href: 'https://fonts.googleapis.com', 'data-pw-fonts': 'pre' }));
-    head.appendChild(el('link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous', 'data-pw-fonts': 'pre2' }));
-    head.appendChild(el('link', { rel: 'stylesheet', href: FONTS_HREF, 'data-pw-fonts': 'css' }));
-  }
   function ensureCSS() {
     const links = document.querySelectorAll('link[rel="stylesheet"]');
     for (let i = 0; i < links.length; i++) if (/(^|\/)ui\.css(\?|$)/.test(links[i].getAttribute('href') || '')) return;
@@ -136,10 +126,12 @@
       g.addEventListener('click', () => on.select(l.id));
       g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); on.select(l.id); } });
     });
-    /* casa existente: los volúmenes rectangulares del plano (más limpios que el contorno de 73 puntos a esta escala) */
-    if (D.house && D.house.volumes && D.house.volumes.length) D.house.volumes.forEach(v => svg.appendChild(s('rect', { x: v.x0, y: -v.y1, width: v.x1 - v.x0, height: v.y1 - v.y0, class: 'pw-map-house' + (v.pergola ? ' pw-map-pergola' : '') })));
-    else if (D.house && D.house.outline) svg.appendChild(s('polygon', { points: pts(D.house.outline), class: 'pw-map-house' }));
-    if (D.house && D.house.pool) { const q = D.house.pool; svg.appendChild(s('rect', { x: q.x0, y: -q.y1, width: q.x1 - q.x0, height: q.y1 - q.y0, rx: .4, class: 'pw-map-pool' })); }
+    /* la casa del lote 1: silueta cerrada, partes abiertas (galería y pérgolas) y la pileta con su contorno real */
+    if (D.house && D.house.volumes) {
+      D.house.volumes.filter(v => v.pergola || v.abierta).forEach(v => svg.appendChild(s('rect', { x: v.x0, y: -v.y1, width: v.x1 - v.x0, height: v.y1 - v.y0, class: 'pw-map-house' + (v.pergola ? ' pw-map-pergola' : '') })));
+      if (D.house.silueta) svg.appendChild(s('polygon', { points: pts(D.house.silueta), class: 'pw-map-house' }));
+    }
+    if (D.house && D.house.pool && D.house.pool.contorno) svg.appendChild(s('polygon', { points: pts(D.house.pool.contorno), class: 'pw-map-pool' }));
     if (D.front && D.front.gate) { const g = D.front.gate; svg.appendChild(s('line', { x1: g.x0, y1: -D.front.y_wall, x2: g.x1, y2: -D.front.y_wall, class: 'pw-map-gate' })); }
     /* nombre corto de la ruta (sin el «(Ruta II)» de la cabecera: a esta escala no entra en el ancho del plano) */
     svg.appendChild(s('text', { x: ((x0 + x1) / 2).toFixed(1), y: (-R.y1 - 1.9).toFixed(1), class: 'pw-map-label' }, t('map.route')));
@@ -158,7 +150,6 @@
     const H = Object.assign({ onSelect() {}, onHover() {}, onView() {}, onLight() {}, onMode() {}, onCotas() {}, onReset() {}, onHelp() {}, onMusic() {} }, handlers || {});
     const standalone = !!ctx.keys;
     const embed = !!ctx.embed;
-    if (ctx.fonts !== false) ensureFonts();
     ensureCSS();
     const old = document.querySelector('.pw-ui'); if (old) old.remove();
     const LOT = {}; D.lots.forEach(l => { LOT[l.id] = l; });
@@ -223,7 +214,8 @@
     const head = el('header', { class: 'pw-head pw-glass' + (movil || !musicOn ? '' : ' has-music') }, [
       movil ? null : musicBtn,
       brandLink,
-      el('div', { class: 'pw-eyebrow', text: t('head.eyebrow') }),
+      /* «Desarrollos seleccionados · San Bernardino»: en el teléfono, dos renglones enteros en vez de una ciudad partida */
+      el('div', { class: 'pw-eyebrow' }, t('head.eyebrow').split(' · ').reduce((o, x, i) => o.concat(i ? [el('i', { class: 'pw-punto', text: ' · ' })] : [], el('span', { text: x })), [])),
       el('h1', { class: 'pw-title', html: 'Le Petit <em>Trianon</em>' }),
       el('div', { class: 'pw-mono pw-coords' }, [coords, el('br'), lugarLinea]),
       el('div', { class: 'pw-facts', html: t('head.area') + ' <b>' + sup + M2 + '</b>' + dot + '<b>' + t('head.lots', { n: D.lots.length }) + '</b>' + dot + t('head.street') + dot + t('head.gate') }),
@@ -250,6 +242,7 @@
     /* (c) ficha del lote */
     const sheetTitleId = 'pw-sheet-title';
     const sEyebrow = el('div', { class: 'pw-eyebrow' });
+    const sUse = el('p', { text: t('sheet.use') });
     const sTitle = el('h2', { class: 'pw-sheet-title', id: sheetTitleId });
     const sAreaNum = el('span', { class: 'pw-area-num' });
     const sFrente = el('dd'), sLados = el('dd');
@@ -284,7 +277,7 @@
       el('dl', { class: 'pw-data' }, [el('dt', { text: t('sheet.front') }), sFrente, el('dt', { text: t('sheet.sides') }), sLados]),
       el('p', { class: 'pw-where', html: t('sheet.where') }),
       cta,
-      el('div', { class: 'pw-use' }, [el('div', { class: 'pw-eyebrow', text: t('sheet.use_title') }), el('p', { text: USE_COPY })]),
+      el('div', { class: 'pw-use' }, [el('div', { class: 'pw-eyebrow', text: t('sheet.use_title') }), sUse]),
       zoomBtn, quiet,
       el('nav', { class: 'pw-sheet-nav', 'aria-label': t('sheet.other') }, [prevBtn, nextBtn]),
       sheetFade,
@@ -304,7 +297,8 @@
       /* en ≤ 1200 px el «Lote N ·» del antetítulo se oculta (ya lo dice el título) para dejar sitio a los botones de la cabecera */
       sEyebrow.innerHTML = '<span class="pw-sheet-eyebrow-lot">' + lotName(+l.id) + ' · </span>' + PROJECT;
       sTitle.textContent = lotName(l.id);
-      sAreaNum.textContent = fmt(l.area_drawn, 2) + M2;
+      sUse.textContent = t(+l.id === 1 ? 'sheet.use_1' : 'sheet.use');
+      sAreaNum.textContent = '≈ ' + fmt(l.area_drawn, 0) + M2;
       sFrente.textContent = '≈ ' + fmt(l.frente_calle, 1) + M;
       const main = (l.sides || []).filter(s => s.len >= 10).map(s => fmt(s.len, 1));
       sLados.textContent = (main.length ? main.join(' · ') : t('sheet.placeholder')) + M;
@@ -514,6 +508,8 @@
     const onKbd = () => { kbd = true; }, onPtr = () => { kbd = false; };
     window.addEventListener('keydown', onKey, true); window.addEventListener('keydown', onKbd, true); window.addEventListener('pointerdown', onPtr, true);
     window.addEventListener('resize', updateSheetFade);
+    const barraRO = window.ResizeObserver ? new ResizeObserver(() => root.style.setProperty('--pw-barra', toolbar.offsetHeight + 'px')) : null;   /* alto de la barra para el CSS del teléfono */
+    if (barraRO) barraRO.observe(toolbar);
 
     root.appendChild(cornerTL); root.appendChild(sheet); root.appendChild(toolbar); root.appendChild(mapCard); root.appendChild(legend);
     if (movil && musicBtn) root.appendChild(musicBtn);
@@ -531,7 +527,7 @@
       setMusic(on) { applyMusic(!!on); }, toggleMusic, isMusicOn: () => !!(player && player.isPlaying()), isMusicArmed: () => !!(player && player.isArmed && player.isArmed()),
       toast, setLoading, showNoWebGL, showHelp, hideHelp,
       isSheetOpen() { return state.sheet; },
-      destroy() { window.removeEventListener('keydown', onKey, true); window.removeEventListener('keydown', onKbd, true); window.removeEventListener('pointerdown', onPtr, true); window.removeEventListener('resize', updateSheetFade); clearTimeout(toastTimer); toastNext = null; if (player && player.disarm) player.disarm(); root.remove(); },
+      destroy() { window.removeEventListener('keydown', onKey, true); window.removeEventListener('keydown', onKbd, true); window.removeEventListener('pointerdown', onPtr, true); window.removeEventListener('resize', updateSheetFade); if (barraRO) barraRO.disconnect(); clearTimeout(toastTimer); toastNext = null; if (player && player.disarm) player.disarm(); root.remove(); },
       root,
     };
   }
@@ -539,7 +535,7 @@
   /* Para el harness (harness.html?mods=ui): monta la interfaz sobre la escena de prueba, sin núcleo. */
   function build(ctx) {
     const q = new URLSearchParams(location.search);
-    const api = init({ data: ctx.data, keys: true, fonts: location.protocol !== 'file:', embed: q.get('embed') === '1' }, {});
+    const api = init({ data: ctx.data, keys: true, embed: q.get('embed') === '1' }, {});
     api.setView(q.get('view') || 'maqueta'); api.setLight(ctx.night ? 'noche' : (q.get('light') || 'atardecer')); api.setMode(ctx.mode || 'parque');
     if (ctx.selectedLot) api.setSelected(ctx.selectedLot);
     return { update() {}, setMode: api.setMode, setNight(n) { api.setLight(n ? 'noche' : 'atardecer'); }, dispose: api.destroy, api };
