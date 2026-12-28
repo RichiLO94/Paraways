@@ -189,7 +189,7 @@ h1 em, h2 em { font-style: italic; color: var(--wine); }
 .whatsapp-link:hover { background: rgba(184, 147, 90, 0.12); transform: translateY(-2px); }
 
 /* ── Hero ─────────────────────────────────────────────────────── */
-.hero { min-height: 100vh; padding: 0 0 62px; position: relative; overflow: hidden; }
+.hero { min-height: min(100vh, 1100px); padding: 0 0 62px; position: relative; overflow: hidden; } /* con tope: en una ventana muy alta el mapa bajaría hasta pisar la fila de datos */
 .glow {
   position: absolute; right: -12%; top: -25%;
   width: 640px; height: 640px; border-radius: 50%;
