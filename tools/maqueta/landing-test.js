@@ -405,8 +405,9 @@ const VIEWS = [[1440, 900, 'desktop'], [390, 844, 'mobile']];
       check('desktop: «Ver en 3D» del lote 3, pedido mientras la maqueta carga, la vuelve a pedir en ese lote', await p.evaluate(() => document.querySelector('.lpt-stage iframe').contentWindow.location.search), `?lang=${LANG}&embed=1&lote=3&view=lote`);
       check('desktop: «Pantalla completa» sigue los parámetros', await p.evaluate(() => document.querySelector('[data-lpt-full]').getAttribute('href')), `/le-petit-trianon/maqueta/?lang=${LANG}&lote=3&view=lote`);
       check('desktop: la fila 3 queda marcada', await p.evaluate(() => document.querySelector('.lpt2-lotes tr.is-current [data-maqueta]')?.getAttribute('data-maqueta')), 'lote=3&view=lote');
-      try { await p.waitForFunction(() => document.querySelector('.lpt-stage').classList.contains('is-ready'), null, { timeout: 60000 }); } catch (e) { results.push({ name: 'desktop: el visor cargó en el iframe', ok: false, got: e.message.split('\n')[0] }); }
-      await p.waitForTimeout(2000);
+      /* «is-ready» llega con la carga del marco; el visor termina de armarse un poco después: se espera a los dos, no un tiempo fijo */
+      try { await p.waitForFunction(() => { try { return document.querySelector('.lpt-stage').classList.contains('is-ready') && document.querySelector('.lpt-stage iframe').contentWindow.PW.app.state.ready; } catch (e) { return false; } }, null, { timeout: 60000 }); } catch (e) { results.push({ name: 'desktop: el visor cargó en el iframe', ok: false, got: e.message.split('\n')[0] }); }
+      await p.waitForTimeout(600);
       /* Con la maqueta ya abierta, otro lote no la recarga: la cámara vuela hasta él y el botón «Atrás» sigue llevando a la página anterior */
       const vivo = await p.evaluate(async () => {
         const w = document.querySelector('.lpt-stage iframe').contentWindow, S = w.PW.app.state, pasos = history.length; w.__misma = 1;

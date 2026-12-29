@@ -276,6 +276,8 @@ p.lead.line-up { animation-delay: 0.62s; }
 .stat-row div { border-left: 1px solid rgba(11, 23, 56, 0.2); padding-left: 18px; }
 .stat-row strong { display: block; font: 500 var(--t-h3)/1.15 var(--ff-display); font-variant-numeric: lining-nums; color: var(--wine); }
 .stat-row small { display: block; margin: 4px -18px 0 0; font-size: var(--t-nota); line-height: 1.45; color: var(--muted); } /* usa el aire de la columna para no partir el rótulo */
+@media (min-width: 721px) { .stat-row small { margin-right: -4px; text-wrap: balance; } } /* sin rozar el filete vecino ni salir del margen */
+@media (max-width: 720px) { .stat-row div:nth-child(2n) small { margin-right: 0; text-wrap: balance; } } /* la segunda columna no tiene aire a la derecha */
 
 /* ── Banda midnight ──────────────────────────────────────────── */
 .night { background: linear-gradient(165deg, var(--ink) 55%, #070E22); color: var(--paper); position: relative; }
@@ -492,6 +494,9 @@ p.lead.line-up { animation-delay: 0.62s; }
   .mundo path { stroke-width: 2.2; }
   .mundo .m-propia path { stroke-width: 4; }
 }
+/* teléfonos angostos: el mapa se corre a la izquierda para que ningún nombre de ciudad quede cortado */
+@media (max-width: 389px) { .contact .mundo { margin-left: calc(35% - var(--d) / 2); } }
+@media (max-width: 340px) { .mundo .m-km { font-size: 25px; } }
 @media (min-width: 1081px) and (max-width: 1240px) { .mundo .m-km { font-size: 23px; } }
 @media (prefers-reduced-motion: reduce) { .mundo path { stroke-dashoffset: 0; } }
 .contact h2 { color: var(--paper); }
@@ -1025,6 +1030,12 @@ svg.brand-mark circle { stroke-dasharray: 32; stroke-dashoffset: 32; animation: 
   color: var(--gold-ink);
 }
 .ip-common span + span::before { content: "·"; margin: 0 12px; color: var(--gold); }
+/* el punto medio cuelga delante de cada parte y se recorta al comienzo del renglón: ninguno queda suelto si la línea se parte */
+@media screen and (min-width: 901px) {
+  .ip-common { margin-left: -24px; clip-path: inset(0 0 0 24px); }
+  .ip-common > span { position: relative; padding-left: 24px; }
+  .ip-common > span + span::before { position: absolute; left: 8px; margin: 0; }
+}
 .umbral { margin: 46px 0 0; max-width: 860px; }
 .umbral-kicker {
   font: 500 var(--t-rotulo)/1.4 var(--ff-mono); letter-spacing: 0.16em; text-transform: uppercase;
@@ -1087,7 +1098,7 @@ svg.brand-mark circle { stroke-dasharray: 32; stroke-dashoffset: 32; animation: 
   font: 500 var(--t-rotulo)/1.4 var(--ff-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute-2);
 }
 .expediente td {
-  padding: 13px 12px 13px 0; vertical-align: top;
+  padding: 13px 12px 13px 0; vertical-align: top; text-wrap: balance;
   border-bottom: 1px solid rgba(11, 23, 56, 0.1);
   font-size: var(--t-ficha); line-height: 1.5; color: var(--muted);
 }
@@ -1119,7 +1130,7 @@ svg.brand-mark circle { stroke-dasharray: 32; stroke-dashoffset: 32; animation: 
 .fit li { position: relative; padding-left: 30px; line-height: 1.58; color: var(--muted); }
 .fit li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--gold-ink); }
 .fit.yes li::before { background: var(--gold); border-color: var(--gold); }
-.fit.no li::before { top: 13px; width: 11px; height: 1.5px; border: 0; border-radius: 0; background: var(--wine); }
+.fit.no li::before { top: 13px; width: 11px; height: 0; border: 0; border-top: 1.5px solid var(--wine); border-radius: 0; } /* borde y no fondo: todos con el mismo grosor */
 @media (max-width: 720px) { .fit-grid { grid-template-columns: 1fr; gap: 28px; } }
 
 /* ── Mapa de Paraguay en línea fina (ancla de lugar): contorno real, Asunción en bordó vivo ── */
@@ -1167,6 +1178,7 @@ svg.brand-mark circle { stroke-dasharray: 32; stroke-dashoffset: 32; animation: 
 .diag-opt[aria-pressed="true"] { background: var(--wine); border-color: var(--wine); color: var(--paper); }
 .diag-card {
   position: relative; min-height: 380px;
+  scroll-margin-top: 64px; /* al llevar la página hasta el resultado, la barra fija no tapa el rótulo */
   background: var(--wine); color: var(--paper);
   padding: 30px clamp(24px, 3.5vw, 40px) 30px;
   box-shadow: 14px 16px 0 rgba(184, 147, 90, 0.3), 0 38px 74px -32px rgba(107, 16, 24, 0.6);
@@ -1308,6 +1320,10 @@ svg.brand-mark circle { stroke-dasharray: 32; stroke-dashoffset: 32; animation: 
   .nav-links a { padding: 8px 0; margin: -8px 0; }
   footer a { padding: 6px 0; margin: -6px 0; }
 }
+@media (min-width: 375px) and (max-width: 720px) { /* donde hay lugar, los idiomas llegan también a 44 px de ancho */
+  .langs { gap: 26px; margin-right: 9px; }
+  .langs a { padding: 16px 13px; margin: -16px -13px; }
+}
 
 /* ── Portátiles con la barra del navegador a la vista (alto útil ≤ 880 px) ──
    La portada se compacta para que la fila de datos entre en el primer pantallazo. */
@@ -1327,4 +1343,9 @@ svg.brand-mark circle { stroke-dasharray: 32; stroke-dashoffset: 32; animation: 
   .hero .regla { margin-top: 22px; }
   .stat-row { margin-top: 4.4vh; }
   .carta { --d: min(52vw, 84vh); top: 56%; } /* el contorno del país no llega a la fila de datos */
+  /* el mapa se achica: los nombres crecen para seguir por encima de 12 px, y ríos y coordenadas (ya están en la regla) se retiran */
+  .carta .c-ciudad { font-size: 38px; }
+  .carta .c-lugar, .carta .c-pais { font-size: 33px; }
+  .carta .c-pais { letter-spacing: 0.24em; }
+  .carta .c-dato, .carta .c-agua { display: none; }
 }

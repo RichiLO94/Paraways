@@ -17,7 +17,7 @@ const ROUTES = { es: '/', pt: '/pt/', en: '/en/', fr: '/fr/' };
 const BASE = process.env.PW_BASE || 'http://127.0.0.1:8765';
 const OUT = path.join(__dirname, 'out');
 fs.mkdirSync(OUT, { recursive: true });
-const AVISO = { es: /^No se pudo enviar la consulta/, pt: /^Não foi possível enviar a consulta/, en: /^Your enquiry could not be sent/, fr: /^Votre demande n’a pas pu être envoyée/ };
+const AVISO = { es: /^No se pudo enviar la consulta/, pt: /^Não foi possível enviar a mensagem/, en: /^Your enquiry could not be sent/, fr: /^Votre demande n’a pas pu être envoyée/ };
 const IGNORE = /_vercel\/insights\/script\.js/;
 const TERCEROS = (u) => !u.startsWith(BASE) && !u.startsWith('data:') && !u.startsWith('blob:');
 /* Copy por idioma: pie de la foto, «una casa» en el h2 y en el enlace de la tarjeta, CTA y términos retirados (banda y enlace). */

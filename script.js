@@ -61,8 +61,8 @@ const FORM_TEXTS = {
   },
   pt: {
     sending: 'Enviando…',
-    ok: 'Obrigado. Nossa equipe recebeu a sua consulta e vai responder em até 48 horas.',
-    fail: 'Não foi possível enviar a consulta. Tente novamente ou escreva para o nosso e-mail.',
+    ok: 'Obrigado. Nossa equipe recebeu a sua mensagem e vai responder em até 48 horas.',
+    fail: 'Não foi possível enviar a mensagem. Tente novamente ou escreva para o nosso e-mail.',
   },
   en: {
     sending: 'Sending…',
@@ -438,16 +438,18 @@ if (!reducedMotion) {
       fab.classList.toggle('is-hidden', e.isIntersecting);
     }, { rootMargin: '0px 0px -30% 0px', threshold: 0 }).observe(stop);
   }
-  /* En móvil, el FAB cede el paso a los CTAs con los que compite en pantalla. */
-  if (matchMedia('(max-width: 720px)').matches) {
-    const yielding = new Set();
-    document.querySelectorAll('.diag-actions, .diag-qs, .ip-actions, .lpt-stage__open').forEach((el) => {
-      new IntersectionObserver(([e]) => {
-        if (e.isIntersecting) yielding.add(el); else yielding.delete(el);
-        fab.classList.toggle('is-yield', yielding.size > 0);
-      }, { threshold: 0 }).observe(el);
-    });
-  }
+  /* El FAB cede el paso a lo que compite con él en pantalla: en móvil, los CTAs; en pantallas más anchas, el visor 3D,
+     que tiene su propio botón de consulta en esa misma esquina. */
+  const rivals = matchMedia('(max-width: 720px)').matches
+    ? '.diag-actions, .diag-qs, .ip-actions, .lpt-stage__open'
+    : '.lpt-stage__media';
+  const yielding = new Set();
+  document.querySelectorAll(rivals).forEach((el) => {
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) yielding.add(el); else yielding.delete(el);
+      fab.classList.toggle('is-yield', yielding.size > 0);
+    }, { threshold: 0 }).observe(el);
+  });
 
   /* El mensaje prellenado nombra la sección desde la que se escribe. */
   if (i18n.text) {

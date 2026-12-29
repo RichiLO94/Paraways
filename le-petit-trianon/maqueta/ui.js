@@ -312,7 +312,7 @@
     }
     function openSheet(id) {
       const wasOpen = state.sheet;
-      fillSheet(LOT[id]); state.sheet = true; sheet.classList.add('is-open'); sheet.setAttribute('aria-hidden', 'false'); root.classList.add('is-sheet');
+      fillSheet(LOT[id]); state.sheet = true; sheet.scrollTop = 0; sheet.classList.add('is-open'); sheet.setAttribute('aria-hidden', 'false'); root.classList.add('is-sheet');
       if (kbd && !wasOpen) sheet.focus({ preventScroll: true });   /* solo al abrirla: no robar el foco a un botón ya enfocado */
       updateSheetFade(); requestAnimationFrame(updateSheetFade);
     }

@@ -299,6 +299,8 @@
   --pw-text: #F2EDE0; --pw-tinta: #F2EDE0; --pw-muted: #CFAD74; --pw-chip-bg: rgba(242, 237, 224, .06); --pw-hover-bg: rgba(184, 147, 90, .26);
   --pw-shadow: 0 12px 32px rgba(0, 0, 0, .35), 0 1px 2px rgba(0, 0, 0, .3);
 }
+/* la tarjeta de ayuda sigue siendo de marfil: su tinta también */
+.pw-ui[data-light="noche"] .pw-help-card { --pw-tinta: #1A1A1A; --pw-text: #1A1A1A; --pw-muted: #5A4119; }
 .pw-ui[data-light="noche"] .pw-glass { box-shadow: var(--pw-shadow), inset 0 1px 0 rgba(255, 255, 255, .08); }
 .pw-ui[data-light="noche"] .pw-brand { color: var(--pw-oro-claro); }
 .pw-ui[data-light="noche"] .pw-mark-ray { stroke: var(--pw-oro); }
@@ -386,8 +388,9 @@
     transform: translateY(100%); opacity: 1; transition: transform .36s cubic-bezier(.2, .7, .2, 1), visibility 0s .36s;
   }
   .pw-sheet.is-open { transform: none; }
-  .pw-sheet-handle { display: block; width: 44px; height: 4px; border-radius: 2px; background: rgba(242, 237, 224, .38); margin: 2px auto 10px; }
-  .pw-sheet-head { touch-action: none; }
+  .pw-sheet-handle { position: relative; display: block; width: 44px; height: 4px; border-radius: 2px; background: rgba(242, 237, 224, .38); margin: 2px auto 10px; }
+  .pw-sheet-handle::before { content: ""; position: absolute; inset: -12px -60px; } /* el asa se puede tomar sin puntería */
+  .pw-sheet-handle, .pw-sheet-head { touch-action: none; }
   .pw-sheet-title { font-size: 26px; margin: 4px 0 10px; }
   .pw-area-num { font-size: 34px; }
   .pw-data { padding: 11px 0; gap: 5px 14px; }
@@ -418,17 +421,20 @@
   /* aquí la leyenda no ocupa la esquina inferior derecha: la ficha solo debe respetar la barra (≈ 55 px) y un margen */
   .pw-sheet { max-height: calc(100% - var(--pw-gap) - 76px); }
 }
-/* ── escritorio ancho, marco bajo (visor embebido: ≈ 630 px en pantallas de 900): la columna izquierda (cabecera, lotes y
+/* ── marco bajo (visor embebido: ≈ 630 px en pantallas de 900): la columna izquierda (cabecera, lotes y
    plano) no entraba y el plano tapaba los botones 1–4; se retiran las coordenadas y la nota, que la página repite abajo ── */
-@media (min-width: 1201px) and (max-height: 720px) {
+@media (min-width: 961px) and (max-height: 720px) {
   .pw-title { font-size: 32px; margin: 6px 0 8px; }
   .pw-coords, .pw-map .pw-note { display: none; }
   .pw-map { width: 214px; }
 }
-@media (min-width: 1201px) and (max-height: 600px) { .pw-brand { margin-bottom: 8px; } .pw-title { font-size: 28px; margin: 4px 0 6px; } .pw-corner-tl { gap: 8px; } .pw-map { width: 164px; } .pw-map-north-x { display: none; } }
+/* 1366×768 y alrededores: el plano chico y la barra entran lado a lado en los cuatro idiomas (la portuguesa y la inglesa son las más largas) */
+@media (min-width: 1201px) and (max-width: 1400px) { .pw-tb { padding: 0 10px; } .pw-tb-help { padding: 0; } }
+@media (min-width: 1201px) and (max-width: 1300px) { .pw-map { width: 168px; } .pw-map .pw-note { display: none; } .pw-tb { padding: 0 8px; } .pw-tb-help { padding: 0; } }
+@media (min-width: 961px) and (max-height: 600px) { .pw-brand { margin-bottom: 8px; } .pw-title { font-size: 28px; margin: 4px 0 6px; } .pw-corner-tl { gap: 8px; } .pw-map { width: 164px; } .pw-map-north-x { display: none; } }
 /* ── escritorio ancho pero bajo (visor embebido en pantallas de 768 px de alto: marco de ≈ 540 px): ficha compacta, con los
    valores del teléfono apaisado, para que el CTA entre en su sitio sin desplazarse ni montarse sobre el texto ── */
-@media (min-width: 1201px) and (max-height: 600px) {
+@media (min-width: 961px) and (max-height: 600px) {
   .pw-sheet { padding-top: 18px; }
   .pw-sheet-title { font-size: 26px; margin: 4px 0 10px; }
   .pw-area { margin-bottom: 10px; }
@@ -450,9 +456,10 @@
   .pw-sep { display: none; }
   .pw-tb { padding: 0 8px; }
 }
-/* ── teléfono apaisado (721–960 px de ancho, ≤ 520 px de alto): cabecera compacta de móvil, sin minimapa (los chips eligen el lote),
-   ficha a la derecha con la altura que deja la barra, tipografía de la ficha como en móvil ── */
-@media (min-width: 721px) and (max-width: 960px) and (max-height: 520px) {
+@media (min-width: 721px) and (max-width: 760px) { .pw-tb { padding: 0 5px; } .pw-tb-help { padding: 0; } } /* la barra sigue en una fila también en portugués y en inglés */
+/* ── teléfono apaisado y visor embebido en tableta (721–960 px de ancho, ≤ 600 px de alto): cabecera compacta de móvil, sin minimapa
+   (tapaba los botones de los lotes, que son los que eligen), ficha a la derecha con la altura que deja la barra, tipografía como en móvil ── */
+@media (min-width: 721px) and (max-width: 960px) and (max-height: 600px) {
   .pw-ui { --pw-gap: 12px; }
   .pw-corner-tl { gap: 8px; max-width: min(360px, calc(100% - 400px)); }
   .pw-head { padding: 11px 14px 12px; }
@@ -466,11 +473,20 @@
   .pw-facts { font-size: 11px; line-height: 1.45; }
   .pw-map { display: none; }
   .pw-sheet { max-height: calc(100% - var(--pw-gap) - 68px); }
-  .pw-sheet-title { font-size: 26px; margin: 4px 0 10px; }
+  .pw-sheet-title { font-size: 26px; margin: 2px 0 6px; }
+  .pw-area { margin-bottom: 8px; }
   .pw-area-num { font-size: 34px; }
-  .pw-data { padding: 11px 0; gap: 5px 14px; }
+  .pw-data { padding: 6px 0; gap: 5px 14px; }
   .pw-use { margin-top: 10px; }
   .pw-cta { margin-top: 14px; }
+}
+@media (min-width: 721px) and (max-width: 960px) and (max-height: 380px) { /* los más bajos (360 px): el botón no se monta sobre los datos */
+  .pw-sheet { padding-top: 10px; }
+  .pw-sheet-title { font-size: 22px; margin: 0 0 4px; }
+  .pw-area { margin-bottom: 6px; }
+  .pw-area-num { font-size: 28px; }
+  .pw-data { padding: 5px 0; row-gap: 3px; }
+  .pw-cta { min-height: 44px; }
 }
 /* ── pantallas táctiles: el estado :hover no debe quedar pegado tras tocar ── */
 @media (hover: none) {

@@ -3,7 +3,7 @@
    Requiere el servidor local del repo (python3 -m http.server 8765 desde la raíz); las tipografías son las del sitio (assets/fonts).
    El fondo es la foto real de la casa (assets/trianon-foto-casa.jpg): las capturas salen en 24 bits (~830 KB);
    para publicarlas, pasarlas por png-optimize.py (paleta 256 con libimagequant, ≈280 KB):
-     python3.12 -I png-optimize.py <salida>/og-trianon-es.png ../../assets/og-trianon-es.png
+     python3.12 -I png-optimize.py <salida>/og-trianon-es.png ../../assets/og-trianon-es.png --tope=90
    Ejecutar siempre envuelto en: flock /tmp/pw-render.lock node og-render.js … */
 const fs = require('fs');
 const { chromium } = require('playwright');

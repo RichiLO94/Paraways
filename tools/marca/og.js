@@ -1,6 +1,7 @@
 /* Tarjetas para compartir de la portada (1200×630), una por idioma, desde tools/marca/og.html.
      python3 -m http.server 8765        (desde la raíz del repo, en otra terminal)
      NODE_PATH=/opt/node22/lib/node_modules node tools/marca/og.js [carpeta=assets] [idiomas=es,pt,en,fr]
+   Después, cada una pasa por tools/maqueta/png-optimize.py, que la reduce a paleta y controla que no queden puntos ajenos.
    Las de Le Petit Trianon salen de tools/maqueta/og-render.js. */
 const path = require('path');
 const { chromium } = require('playwright');

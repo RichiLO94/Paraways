@@ -48,6 +48,9 @@ a { color: inherit !important; text-decoration: none !important; }
   font-size: 7.5pt !important; line-height: 1.4 !important; color: #7A5C28 !important; margin: 0 0 2mm !important; break-after: avoid;
 }
 .marginalia { position: static !important; display: block !important; float: none !important; text-align: left !important; transform: none !important; width: auto !important; height: auto !important; color: #7A5C28 !important; opacity: 1 !important; font-size: 13pt !important; line-height: 1 !important; margin: 0 0 1.5mm !important; padding: 0 !important; break-after: avoid; }
+.marginalia::after { display: none !important; }
+.why > li { break-inside: avoid; }
+.inc li::before, .lpt2-dash li::before, .fit li::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; } /* las viñetas salen aunque el navegador no imprima fondos */
 .section-lead, .lead, .lpt2-hero__lead, .lpt-band__lead { font-size: 11pt !important; line-height: 1.5 !important; }
 
 /* rejillas: dos columnas de papel y sin partir fichas */
@@ -98,10 +101,11 @@ tr { display: table-row !important; } thead { display: table-header-group !impor
 
 /* preguntas: todas abiertas */
 .faq-list { margin: 4mm 0 0 !important; columns: 1; }
-.faq-list details { border: 0 !important; border-top: 0.5pt solid var(--hilo) !important; padding: 2mm 0 2.5mm !important; }
+.faq-list details { border: 0 !important; border-top: 0.5pt solid var(--hilo) !important; padding: 1.7mm 0 2mm !important; }
 .faq-list summary { font-size: 10.5pt !important; font-weight: 500; padding: 0 !important; list-style: none; }
 .faq-list summary::after, .faq-list summary::before, .faq-list summary::marker { content: none !important; }
-.faq-list .faq-a { margin: 1.2mm 0 0 !important; padding: 0 !important; }
+.faq-list .faq-a { margin: 0.8mm 0 0 !important; padding: 0 !important; }
+.faq-list .faq-a, .faq-list .faq-a p { line-height: 1.47 !important; }
 details::details-content { content-visibility: visible; display: block; height: auto; }
 
 /* fotos */
@@ -144,7 +148,7 @@ figcaption { font-size: 7.5pt !important; line-height: 1.4 !important; margin: 1
 /* cierre: contacto en una línea y aviso legal */
 .contact, .lpt2-cierre { break-inside: avoid; }
 .contact h2 { margin-bottom: 0 !important; }
-footer { padding-top: 6mm !important; margin-top: 8mm !important; border-top: 0.6pt solid #B8935A !important; break-inside: avoid; break-before: avoid; }
+footer { padding-top: 4mm !important; margin-top: 6mm !important; border-top: 0.6pt solid #B8935A !important; break-inside: avoid; break-before: avoid; }
 footer .brand, footer nav { display: none !important; }
 footer .wrap > .disclaimer { padding-right: 0 !important; flex: 0 0 100% !important; margin-top: 1.6mm !important; }
 footer p, footer small, footer span, footer a { font-size: 7.5pt !important; line-height: 1.45 !important; }

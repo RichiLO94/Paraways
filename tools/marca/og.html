@@ -47,6 +47,7 @@
       document.documentElement.lang = l;
       ['rot', 'a', 'b', 'pie'].forEach(function (k, i) { document.getElementById(k).textContent = t[i]; });
       document.getElementById('coord').textContent = '25°16′S · 57°38′' + t[4];
+      if (l === 'pt') document.getElementById('asu').textContent = 'Assunção';
     })();
   </script>
 </body>
