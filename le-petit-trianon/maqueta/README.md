@@ -127,12 +127,13 @@ Cuando pueden correr varios renders a la vez (varias terminales, varios asistent
 ```sh
 flock /tmp/pw-render.lock node test-interactions.js        # visor completo: hover, clic, teclado, vistas, arrastre; 16 comprobaciones → "pass": "16/16"
 flock /tmp/pw-render.lock node ui-interact-test.js         # PW.ui sin WebGL (dev/ui-test.html): chips, minimapa, teclado, ficha, ayuda, móvil; 47 aserciones, se detiene en la primera que falla
-flock /tmp/pw-render.lock node i18n-test.js                # ?lang=pt|en|fr&lote=3, embed=1, view= y light=, idioma inválido; 36 comprobaciones; sale con 1 si algo falla
+node marco-test.js                                         # la interfaz en los 19 tamaños de marco en que se abre dentro de la página, en los cuatro idiomas: barra en una fila, nada se pisa, lotes a mano; 76 comprobaciones en 5 s
+flock /tmp/pw-render.lock node i18n-test.js                # ?lang=pt|en|fr&lote=3, embed=1, view= y light=, idioma inválido; 47 comprobaciones; sale con 1 si algo falla
 flock /tmp/pw-render.lock node architecture-test.js        # API y ciclo de vida de PW.architecture en el harness (luces de noche, dispose)
 flock /tmp/pw-render.lock node textures-dispose-test.js    # PW.textures: memoización, espacios de color, dispose(), sprites de texto
 ```
 
-Las tres primeras imprimen un JSON con cada comprobación y la lista `errors` (errores de consola y de página); las dos últimas, un JSON con `result` y `errors`. Todas deben terminar con `errors: []`. Antes de cualquier prueba, `node --check <archivo>.js` en cada archivo tocado. Capturas: `out/test-*.png` y `out/visor-{pt,en,fr}.png`.
+Las cuatro primeras imprimen un JSON con cada comprobación y la lista `errors` (errores de consola y de página); las dos últimas, un JSON con `result` y `errors`. Todas deben terminar con `errors: []`. Antes de cualquier prueba, `node --check <archivo>.js` en cada archivo tocado. Capturas: `out/test-*.png` y `out/visor-{pt,en,fr}.png`.
 
 ### Capturas
 
