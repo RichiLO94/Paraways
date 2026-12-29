@@ -441,7 +441,7 @@ if (!reducedMotion) {
   /* El FAB cede el paso a lo que compite con él en pantalla: en móvil, los CTAs; en pantallas más anchas, el visor 3D,
      que tiene su propio botón de consulta en esa misma esquina. */
   const rivals = matchMedia('(max-width: 720px)').matches
-    ? '.diag-actions, .diag-qs, .ip-actions, .lpt-stage__open'
+    ? '.diag-actions, .diag-qs, .ip-actions, .lpt-stage__media'
     : '.lpt-stage__media';
   const yielding = new Set();
   document.querySelectorAll(rivals).forEach((el) => {

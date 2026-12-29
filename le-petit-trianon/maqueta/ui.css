@@ -135,7 +135,7 @@
 .pw-sheet-title { font-family: var(--pw-serif); font-weight: 500; font-size: 32px; line-height: 1; letter-spacing: -.01em; margin: 6px 0 14px; color: #fff; }
 .pw-area { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
 .pw-area-num { font-family: var(--pw-serif); font-size: 42px; line-height: 1; letter-spacing: -.015em; color: var(--pw-oro-claro); font-variant-numeric: lining-nums; }
-.pw-area .pw-mono { color: rgba(242, 237, 224, .62); }
+.pw-area .pw-mono { color: rgba(242, 237, 224, .62); text-wrap: balance; }
 .pw-data { display: grid; grid-template-columns: auto 1fr; gap: 7px 16px; margin: 0; padding: 14px 0; border-top: 1px solid rgba(184, 147, 90, .28); border-bottom: 1px solid rgba(184, 147, 90, .28); }
 .pw-data dt { font-family: var(--pw-mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--pw-oro-claro); padding-top: 3px; }
 .pw-data dd { margin: 0; font-size: 13.5px; font-weight: 500; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -449,6 +449,7 @@
   .pw-sheet { --pw-sheet-pb: 16px; width: 340px; padding: 18px 20px var(--pw-sheet-pb); }
   .pw-sheet-fade::before { left: -20px; right: -20px; }
   .pw-corner-tl { max-width: calc(100% - 400px); }
+  .pw-data dt { letter-spacing: .03em; }
   .pw-head { width: auto; }
   .pw-head .pw-eyebrow { white-space: normal; font-size: 10px; letter-spacing: .14em; }
   .pw-chips { padding: 6px 10px; gap: 5px; }

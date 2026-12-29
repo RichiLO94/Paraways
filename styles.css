@@ -277,7 +277,7 @@ p.lead.line-up { animation-delay: 0.62s; }
 .stat-row strong { display: block; font: 500 var(--t-h3)/1.15 var(--ff-display); font-variant-numeric: lining-nums; color: var(--wine); }
 .stat-row small { display: block; margin: 4px -18px 0 0; font-size: var(--t-nota); line-height: 1.45; color: var(--muted); } /* usa el aire de la columna para no partir el rótulo */
 @media (min-width: 721px) { .stat-row small { margin-right: -4px; text-wrap: balance; } } /* sin rozar el filete vecino ni salir del margen */
-@media (max-width: 720px) { .stat-row div:nth-child(2n) small { margin-right: 0; text-wrap: balance; } } /* la segunda columna no tiene aire a la derecha */
+@media (max-width: 720px) { .stat-row small { text-wrap: balance; } .stat-row div:nth-child(2n) small { margin-right: 0; } } /* la segunda columna no tiene aire a la derecha */
 
 /* ── Banda midnight ──────────────────────────────────────────── */
 .night { background: linear-gradient(165deg, var(--ink) 55%, #070E22); color: var(--paper); position: relative; }
@@ -496,7 +496,6 @@ p.lead.line-up { animation-delay: 0.62s; }
 }
 /* teléfonos angostos: el mapa se corre a la izquierda para que ningún nombre de ciudad quede cortado */
 @media (max-width: 389px) { .contact .mundo { margin-left: calc(35% - var(--d) / 2); } }
-@media (max-width: 340px) { .mundo .m-km { font-size: 25px; } }
 @media (min-width: 1081px) and (max-width: 1240px) { .mundo .m-km { font-size: 23px; } }
 @media (prefers-reduced-motion: reduce) { .mundo path { stroke-dashoffset: 0; } }
 .contact h2 { color: var(--paper); }

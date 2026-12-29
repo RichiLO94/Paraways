@@ -195,6 +195,7 @@ html.lpt2-lock { overflow: hidden; }
   .lpt2-oferta b { font-size: 1.0625rem; }
   .lpt2-oferta li > span:last-child { line-height: 1.42; }
 }
+@media screen and (min-width: 1024px) and (max-width: 1060px) { .lpt2-oferta { column-gap: 14px; padding-inline: 18px; } .lpt2-oferta li { padding-left: 14px; } }
 
 /* ── I · La propiedad: galería real ──────────────────────────── */
 /* Doce columnas. La casa grande (8) con el portón y la piscina al lado (4 + 4); debajo, el interior en cuatro tomas
@@ -257,7 +258,7 @@ html.lpt2-lock { overflow: hidden; }
 .lpt2-incluye { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); padding: 42px 0 46px; }
 .lpt2-incluye h3, .lpt2-uso h3 { margin: 0 0 18px; font: 500 var(--t-h3)/1.18 var(--ff-display); letter-spacing: -0.01em; }
 .lpt2-dash { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(24px, 3vw, 44px); }
-.lpt2-dash li { position: relative; padding: 11px 0 12px 26px; border-top: 1px solid var(--line); font-size: var(--t-ficha); line-height: 1.5; color: var(--text); }
+.lpt2-dash li { position: relative; padding: 11px 0 12px 26px; border-top: 1px solid var(--line); font-size: var(--t-ficha); line-height: 1.5; color: var(--text); text-wrap: balance; }
 .lpt2-dash li::before { content: ""; position: absolute; left: 0; top: calc(11px + 0.72em); width: 13px; height: 0; border-top: 1.5px solid var(--gold); }
 .lpt2-dash li:first-child { grid-column: 1 / -1; font-weight: 500; color: var(--ink); text-wrap: balance; }
 .lpt2-precio { border-left: 2px solid var(--wine); padding-left: clamp(24px, 2.6vw, 38px); }
@@ -344,6 +345,7 @@ html.lpt2-lock { overflow: hidden; }
 .lpt2-plano path, .lpt2-plano rect { fill: none; stroke: rgba(242, 237, 224, 0.4); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
 .lpt2-plano .pl-calle { fill: rgba(242, 237, 224, 0.075); stroke: rgba(242, 237, 224, 0.22); }
 .lpt2-plano .pl { cursor: pointer; }
+.lpt2-plano .pl:focus { outline: none; }
 .lpt2-plano .pl > path { fill: rgba(242, 237, 224, 0.025); stroke: rgba(207, 173, 116, 0.75); transition: fill 0.3s; }
 .lpt2-plano .pl:hover > path, .lpt2-plano .pl.is-on > path { fill: rgba(207, 173, 116, 0.24); }
 .lpt2-plano .pl.is-current > path { fill: rgba(207, 173, 116, 0.42); }
